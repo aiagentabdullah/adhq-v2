@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220"><title>ADHQ | Executive Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">AD</div><div class="eyebrow">SECURE WORKSPACE</div>
+    <h1 data-i18n="signin">مركز القيادة التنفيذي</h1><p class="muted" data-i18n="signinSub">سجّل الدخول بحساب الشركة للمتابعة.</p>
+    <form id="loginForm">
+      <label data-i18n="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required placeholder="name@company.com">
+      <label data-i18n="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary full" id="loginBtn" type="submit" data-i18n="signIn">تسجيل الدخول</button>
+    </form><div id="loginMsg" class="message" role="status"></div>
+  </div>
+</div>
+<div id="app" class="shell hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><span class="brand-mark small">AD</span><div><b>ADHQ</b><small>AI COMPANY HQ</small></div></div>
+    <div class="org-label" id="orgName">Company Workspace</div>
+    <nav id="nav">
+      <button class="nav-item active" data-page="overview">◫ <span data-i18n="overview">نظرة عامة</span></button>
+      <button class="nav-item" data-page="agents">◇ <span data-i18n="agents">وكلاء الذكاء</span></button>
+      <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام</span></button>
+      <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">الموافقات</span></button>
+      <button class="nav-item" data-page="meetings">▦ <span data-i18n="meetings">الاجتماعات</span></button>
+      <button class="nav-item" data-page="projects">▣ <span data-i18n="projects">المشاريع</span></button>
+    </nav>
+    <div class="side-bottom"><div class="user-chip"><span class="avatar">CEO</span><div><b id="userEmail">Account</b><small id="userRole">Member</small></div></div><button id="signOut" class="ghost full" data-i18n="signOut">تسجيل الخروج</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow" data-i18n="workspace">EXECUTIVE WORKSPACE</div><h1 id="pageTitle">نظرة عامة</h1></div><div class="top-actions"><span class="live-dot" data-i18n="connected">متصل بقاعدة البيانات</span><button id="langBtn" class="ghost">EN</button><button id="refreshBtn" class="ghost" data-i18n="refresh">تحديث</button></div></header>
+    <div id="notice" class="notice hidden"></div>
+    <section id="page-overview" class="page">
+      <div class="welcome"><div><div class="eyebrow" data-i18n="overviewLabel">COMPANY PERFORMANCE</div><h2 data-i18n="welcome">مرحباً بك في مركز القيادة</h2><p data-i18n="welcomeSub">صورة تشغيلية مباشرة من مساحة عمل شركتك.</p></div><div class="date-pill" id="today"></div></div>
+      <div class="stats">
+        <article class="stat"><span data-i18n="enabledAgents">وكلاء مفعّلون</span><strong id="statAgents">--</strong><small data-i18n="agentsCount">من قاعدة البيانات</small></article>
+        <article class="stat"><span data-i18n="activeTasks">مهام نشطة</span><strong id="statTasks">--</strong><small data-i18n="inProgress">قيد التنفيذ</small></article>
+        <article class="stat"><span data-i18n="pendingApprovals">موافقات معلّقة</span><strong id="statApprovals">--</strong><small data-i18n="awaitingReview">تنتظر المراجعة</small></article>
+        <article class="stat"><span data-i18n="projects">المشاريع</span><strong id="statProjects">--</strong><small data-i18n="registered">مسجلة</small></article>
+      </div>
+      <div class="grid-two"><article class="panel"><div class="panel-head"><h3 data-i18n="recentTasks">أحدث المهام</h3><button class="text-btn" data-goto="tasks" data-i18n="viewAll">عرض الكل</button></div><div id="recentTasks" class="list empty">—</div></article>
+      <article class="panel"><div class="panel-head"><h3 data-i18n="leadership">فريق القيادة الذكي</h3><button class="text-btn" data-goto="agents" data-i18n="viewAll">عرض الكل</button></div><div id="leadership" class="list empty">—</div></article></div>
+    </section>
+    <section id="page-agents" class="page hidden"><div class="section-intro"><div><h2 data-i18n="agents">وكلاء الذكاء</h2><p data-i18n="agentsDesc">الوكلاء المسجلون وحالة تفعيلهم.</p></div></div><div id="agentsList" class="agent-grid"></div></section>
+    <section id="page-tasks" class="page hidden"><div class="section-intro"><div><h2 data-i18n="tasks">المهام</h2><p data-i18n="tasksDesc">إنشاء المهام ومتابعة حالتها.</p></div><button id="newTaskBtn" class="primary" data-i18n="newTask">+ مهمة جديدة</button></div><div id="tasksList" class="panel table-panel"></div></section>
+    <section id="page-approvals" class="page hidden"><div class="section-intro"><div><h2 data-i18n="approvals">الموافقات</h2><p data-i18n="approvalsDesc">الإجراءات التي تتطلب مراجعة بشرية.</p></div></div><div id="approvalsList" class="panel table-panel"></div></section>
+    <section id="page-meetings" class="page hidden"><div class="section-intro"><div><h2 data-i18n="meetings">الاجتماعات</h2><p data-i18n="meetingsDesc">سجل اجتماعات الشركة ومحاضرها.</p></div><button id="newMeetingBtn" class="primary" data-i18n="newMeeting">+ اجتماع جديد</button></div><div id="meetingsList" class="panel table-panel"></div></section>
+    <section id="page-projects" class="page hidden"><div class="section-intro"><div><h2 data-i18n="projects">المشاريع</h2><p data-i18n="projectsDesc">المشاريع المسجلة في مساحة العمل.</p></div></div><div id="projectsList" class="panel table-panel"></div></section>
+    <footer>ADHQ · <span data-i18n="footer">مساحة عمل آمنة. الإجراءات الحساسة تتطلب موافقة بشرية.</span></footer>
+  </main>
+</div>
+<dialog id="taskDialog"><form method="dialog" id="taskForm" class="dialog-card"><button class="close" value="cancel">×</button><h2 data-i18n="createTask">إنشاء مهمة</h2><label data-i18n="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="300" required><label data-i18n="description">الوصف</label><textarea id="taskDesc" rows="4"></textarea><label data-i18n="priority">الأولوية</label><select id="taskPriority"><option value="normal">Normal</option><option value="high">High</option><option value="critical">Critical</option><option value="low">Low</option></select><div class="dialog-actions"><button class="ghost" value="cancel" data-i18n="cancel">إلغاء</button><button id="saveTask" class="primary" value="default" data-i18n="save">حفظ</button></div><div id="taskMsg" class="message"></div></form></dialog>
+<dialog id="meetingDialog"><form method="dialog" id="meetingForm" class="dialog-card"><button class="close" value="cancel">×</button><h2 data-i18n="createMeeting">إنشاء اجتماع</h2><label data-i18n="meetingTitle">عنوان الاجتماع</label><input id="meetingTitle" required><label data-i18n="agenda">جدول الأعمال</label><textarea id="meetingAgenda" rows="4"></textarea><div class="dialog-actions"><button class="ghost" value="cancel" data-i18n="cancel">إلغاء</button><button id="saveMeeting" class="primary" value="default" data-i18n="save">حفظ</button></div><div id="meetingMsg" class="message"></div></form></dialog>
+<script type="module" src="./assets/app.js"></script>
+</body></html>
