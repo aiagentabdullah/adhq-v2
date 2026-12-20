@@ -71,7 +71,7 @@ $("runAgentBtn").addEventListener("click",async()=>{
  try{
   const {data,error}=await db.functions.invoke("hq-core-v2",{body:{task}});
   if(error){let detail=error.message||"Request failed";try{if(error.context instanceof Response){const payload=await error.context.json();detail=payload.error||detail}}catch{}throw new Error(detail)}
-  if(data.requires_approval){msg($("agentRunMsg"),tr("approvalCreated"),true);$("agentRunResult").textContent=data.message||""}
+  if(data.requires_approval){msg($("agentRunMsg"),tr("approvalCreated"),true);$("agentRunResult").textContent=data.message||"";$("agentRunResult").classList.remove("hidden")}
   else{$("agentRunResult").textContent=data.final_report||"No report returned";$("agentRunResult").classList.remove("hidden");msg($("agentRunMsg"),(lang==="ar"?"اكتملت المهمة. الوكلاء المشاركون: ":"Completed. Agents: ")+(data.specialists||[]).join(", "),true)}
   await loadData();
  }catch(err){msg($("agentRunMsg"),(lang==="ar"?"تعذر تشغيل الوكلاء: ":"Could not run agents: ")+(err.message||"Unknown error"))}
