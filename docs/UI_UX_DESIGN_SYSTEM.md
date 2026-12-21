@@ -6,7 +6,7 @@ This project uses a design-system-first workflow informed by [UI UX Pro Max](htt
 
 - Product: executive AI company command center for desktop and mobile.
 - Visual direction: premium enterprise, calm, precise, data-forward, and restrained.
-- Brand character: deep evergreen navigation, warm ivory/neutral canvas, clear white surfaces, and a restrained brass accent.
+- Brand character: midnight navy foundations, executive slate surfaces, warm-gold accents, and platinum typography.
 - Arabic is the primary interface language; English must remain equally usable.
 - Arabic typography: IBM Plex Sans Arabic. Latin typography: Inter.
 - Preserve the existing information architecture, Supabase integration, authentication, role access, approvals, voice meetings, project research, and 3D company world.
@@ -15,17 +15,18 @@ This project uses a design-system-first workflow informed by [UI UX Pro Max](htt
 
 | Role | Token | Default |
 |---|---|---|
-| App canvas | `--bg` | `#f4f6f5` |
-| Raised canvas | `--bg-soft` | `#e9efeb` |
-| Navigation | `--sidebar` | `#142b25` |
-| Surface | `--surface` | `#ffffff` |
-| Primary text | `--text` | `#182b25` |
-| Secondary text | `--muted` | `#607269` |
-| Primary action | `--accent` | `#24765d` |
-| Accent hover | `--accent-dark` | `#185840` |
-| Accent tint | `--accent-soft` | `#e7f2ec` |
-| Borders | `--line` | `#e1e9e4` |
-| Focus | `--focus-ring` | visible green focus ring |
+| App canvas | `--bg` | `#0B1220` |
+| Raised canvas | `--bg-soft` | `#101A2B` |
+| Navigation | `--sidebar` | `#081321` |
+| Surface | `--surface` | `#131F31` |
+| Primary text | `--text` | `#EDF2F8` |
+| Secondary text | `--muted` | `#A2AFC1` |
+| Primary action | `--accent` | `#D8B56D` |
+| Accent hover | `--accent-dark` | `#B9954E` |
+| Accent tint | `--accent-soft` | `rgba(216,181,109,.13)` |
+| Platinum highlight | `--brand-platinum` | `#C7B27F` |
+| Borders | `--line` | `#26364B` |
+| Focus | `--focus-ring` | visible warm-gold focus ring |
 
 ## Component rules
 
