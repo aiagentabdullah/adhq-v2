@@ -537,3 +537,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .nav-item.active{box-shadow:inset 0 -2px 0 #d8b56d}
 }
 @media(max-width:580px){.brand-mark-login{width:72px;height:72px}}
+
+
+/* Approved skill lab: reusable procedural learning without autonomous code execution. */
+.skill-lab-panel{display:flex;align-items:flex-start;gap:16px;padding:20px 22px;margin:0 0 18px;border:1px solid rgba(216,181,109,.22);background:linear-gradient(115deg,rgba(216,181,109,.075),rgba(15,25,42,.45))}
+.skill-lab-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;color:var(--brand-gold,#d8b56d);background:rgba(216,181,109,.12);font-size:24px}
+.skill-lab-copy{min-width:0;flex:1}
+.skill-lab-copy h3{margin:5px 0 7px}
+.skill-lab-copy p{margin:0;color:var(--text-muted,#aab4c4);line-height:1.8}
+.skill-lab-flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;color:var(--brand-gold,#d8b56d);font-size:12px;font-weight:700}
+.skill-lab-flow span{padding:5px 9px;border:1px solid rgba(216,181,109,.2);border-radius:20px;background:rgba(216,181,109,.055)}
+.skill-lab-flow i{font-style:normal;opacity:.65}
+.learning-playbook{margin:12px 0;padding:12px 14px;border-inline-start:3px solid var(--brand-gold,#d8b56d);border-radius:8px;background:rgba(216,181,109,.055)}
+.learning-playbook p{margin:7px 0 0;white-space:pre-line;line-height:1.85;color:var(--text-muted,#c2cad5)}
+@media(max-width:640px){.skill-lab-panel{padding:15px}.skill-lab-flow{gap:6px}.skill-lab-flow span{font-size:11px}}

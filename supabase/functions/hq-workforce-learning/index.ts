@@ -377,7 +377,7 @@ ${researchContext}
 {
  "executive_summary":"ملخص تنفيذي موجز",
  "achievements":[{"agent_id":"UUID","agent_name":"اسم الوكيل","achievement":"إنجاز مثبت","evidence":"الدليل"}],
- "new_skills":[{"agent_id":"UUID","agent_name":"اسم الوكيل","skill_name":"اسم مهارة محددة","category":"تصنيف","learning_type":"new_skill|improvement|knowledge_gap|process_improvement","evidence":"ما يثبت ظهورها في العمل","recommended_action":"الخطوة التالية","confidence":0.0}],
+ "new_skills":[{"agent_id":"UUID","agent_name":"اسم الوكيل","skill_name":"اسم مهارة محددة","category":"تصنيف","learning_type":"new_skill|improvement|knowledge_gap|process_improvement","evidence":"ما يثبت ظهورها في العمل","recommended_action":"دليل عملي قابل لإعادة الاستخدام يتضمن متى تستخدم المهارة، خطوات التنفيذ، طريقة التحقق، والحدود","confidence":0.0}],
  "improvements":[{"agent_id":"UUID","agent_name":"اسم الوكيل","area":"مجال التحسن","observation":"ملاحظة مدعومة"}],
  "risks":[{"title":"الخطر","impact":"الأثر","mitigation":"المعالجة"}],
  "recommendations":[{"title":"التوصية","priority":"high|normal|low","reason":"السبب"}],
@@ -386,6 +386,9 @@ ${researchContext}
 }
 قواعد صارمة:
 - لا تنسب مهارة أو إنجازاً لوكيل دون دليل واضح في سجل تشغيله.
+- استخرج المهارات القابلة لإعادة الاستخدام من المهام المعقدة متعددة الخطوات التي لها نتيجة تشغيل موثقة؛ لا تصنع مهارات من مجرد وجود اتجاه عام أو خبر RSS.
+- اكتب recommended_action كدليل مهارة عملي: متى تستخدمها، خطوات مرقمة، فحص جودة النتيجة، وحدود ما لا يجوز للوكيل فعله. اجعله واضحاً وقابلاً للتطبيق في تشغيلات لاحقة.
+- إذا كانت النتيجة فاشلة، اقترح تحسيناً فقط عندما يوضح سجل التشغيل سبباً قابلاً للمعالجة؛ لا تعرض الفشل كخبرة ناجحة.
 - لا تكرر capability موجودة كأنها مهارة جديدة.
 - إذا لم توجد تشغيلات، اذكر بوضوح عدم وجود نشاط كافٍ، واجعل achievements وnew_skills وimprovements فارغة.
 - confidence رقم بين 0 و1. لا تضع مهارات بثقة أقل من 0.65.
@@ -447,7 +450,7 @@ ${researchContext}
             skill_category: safeText(skill.category || "general", 80),
             learning_type: ["new_skill","improvement","knowledge_gap","process_improvement"].includes(skill.learning_type) ? skill.learning_type : "new_skill",
             evidence: safeText(skill.evidence, 1600),
-            recommended_action: safeText(skill.recommended_action, 1000),
+            recommended_action: safeText(skill.recommended_action, 1400),
             confidence: Math.min(1, Math.max(0, Number(skill.confidence) || 0.65)),
             status: "proposed"
           });
