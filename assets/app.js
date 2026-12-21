@@ -121,8 +121,9 @@ function setupCurrencySearch(selectId,searchId){
   else{select.value=matches[0].value}
  });
  select.addEventListener("change",()=>{
-  search.value="";
+  const selected=select.value;search.value="";
   select.replaceChildren(...allOptions.map(option=>option.cloneNode(true)));
+  select.value=selected;
  });
 }
 async function loadCurrencyTools(){
