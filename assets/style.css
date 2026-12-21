@@ -349,3 +349,17 @@ footer{border-color:#263a52;color:#7f93a9}
 #studyDialog .dialog-card input,#studyDialog .dialog-card textarea{background:#0d1b2c;color:#e8eef6;border-color:#304861}
 #studyDialog .muted{font-size:11px;line-height:1.8}
 @media(max-width:620px){.study-record{align-items:flex-start;flex-direction:column}.study-record-side{width:100%;display:flex;align-items:center;justify-content:space-between}.project-actions{width:100%}.project-actions button{flex:1}}
+
+/* Daily AI trend radar */
+.workforce-trend-radar{display:grid;gap:10px;margin-top:18px}
+.trend-radar-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid #315b65;border-radius:12px;background:linear-gradient(100deg,#173b3a,#152b40)}
+.trend-radar-head b{font-size:11px;color:#a1e5c8;letter-spacing:.5px}
+.trend-radar-head small{font-size:10px;color:#9eb6c7}
+.trend-signal{padding:15px;border:1px solid #2b455d;border-radius:13px;background:#102136}
+.trend-signal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.trend-signal-head b{font-size:12px;color:#f0f6fa}
+.trend-signal p{font-size:11px;line-height:1.8;color:#c0cfdd;margin:8px 0}
+.trend-signal p b{color:#91dfc1}
+.trend-signal-meta{display:flex;gap:8px;flex-wrap:wrap;color:#9eb3c6;font-size:10px;margin-top:8px}
+.trend-signal>a{color:#82d9ba;font-size:10px;text-decoration:none}
+@media(max-width:650px){.trend-radar-head{align-items:flex-start;flex-direction:column}.trend-signal-head{flex-direction:column}}
