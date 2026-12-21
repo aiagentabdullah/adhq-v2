@@ -807,7 +807,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .currency-picker-trigger>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .currency-picker-menu{position:absolute;z-index:40;inset-inline:0;top:calc(100% + 7px);padding:10px;border:1px solid #465b75;border-radius:13px;background:#111f32;box-shadow:0 18px 42px rgba(0,0,0,.38)}
 .currency-picker-menu.hidden{display:none}
-.currency-picker-menu .currency-search{width:100%;min-height:42px;margin:0 0 8px;padding:9px 11px;background:#0a1728;color:#f1f5fa}
+.currency-picker-menu .currency-search{width:100%;min-height:42px;margin:0 0 8px;padding:9px 11px;background:transparent!important;color:#f1f5fa;border:1px solid #35465b;box-shadow:none!important;border-radius:8px}
+.currency-picker-menu .currency-search:focus{background:transparent!important;border-color:#b88b58;box-shadow:none!important;outline:2px solid rgba(184,139,88,.22);outline-offset:1px}
+.currency-picker-menu .currency-search::placeholder{color:#aab8c9;opacity:1}
 .currency-picker-options{display:grid;gap:3px;max-height:245px;overflow-y:auto;overscroll-behavior:contain}
 .currency-picker-option{width:100%;min-height:39px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#dce6f1;font:inherit;font-size:12px;text-align:start;cursor:pointer}
 .currency-picker-option:hover,.currency-picker-option.is-selected{background:rgba(215,184,121,.13);border-color:rgba(215,184,121,.25);color:#f2d99f}
