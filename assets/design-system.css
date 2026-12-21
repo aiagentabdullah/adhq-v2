@@ -195,3 +195,7 @@ button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
 @media(hover:none){
   .panel:hover,.stat:hover,.agent-card:hover,.command-tile:hover{transform:none;box-shadow:inherit}
 }
+
+.skip-link{position:fixed;z-index:1000;top:10px;inset-inline-start:10px;padding:10px 14px;border-radius:9px;background:#fff;color:#185840;border:2px solid var(--accent);font-size:12px;font-weight:700;transform:translateY(-160%);transition:transform .18s}
+.skip-link:focus{transform:translateY(0)}
+#mainContent:focus{outline:none}
