@@ -56,7 +56,7 @@
  const sar=v=>Number.isFinite(Number(v))?new Intl.NumberFormat("ar-SA",{maximumFractionDigits:0}).format(Number(v))+" ر.س":"غير متاح";
  const list=(items,mapper)=>arr(items).length?'<ul class="si-list">'+items.map(x=>'<li>'+esc(mapper?mapper(x):(typeof x==="string"?x:x.title||x.item||x.phase||JSON.stringify(x)))+'</li>').join("")+'</ul>':'<p>لا تتوفر بيانات كافية في هذا القسم.</p>';
  const section=(title,body)=>'<section class="si-panel"><h2>'+title+'</h2>'+body+'</section>';
- function range(v){return v? sar(v.low)+" – "+sar(v.high):"غير متاح"}
+ function range(v){return v && (Number(v.low)>0 || Number(v.high)>0) ? sar(v.low)+" – "+sar(v.high) : "غير متاح"}
  function table(headers,rows){return '<div class="si-table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join("")+'</tr>').join(""):'<tr><td colspan="'+headers.length+'">لا توجد بيانات موثقة كافية.</td></tr>')+'</tbody></table></div>'}
  function render(study){
   const d=study.study_data||{}, market=d.market||{}, ops=d.operations||{}, fin=d.finance||{}, calc=fin.calculated||{}, rec=d.recommendation||{}, scenarios=arr(calc.scenarios);
