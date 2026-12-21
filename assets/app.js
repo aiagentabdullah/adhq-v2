@@ -184,8 +184,8 @@ $("currencyAmount").addEventListener("input",()=>{
  currencyMessage("");
  if(currencyPairKey===$("currencyFrom").value+"/"+$("currencyTo").value)renderCurrencyAmount(amount,$("currencyTo").value);
 });
-$("currencyFrom").addEventListener("change",()=>updateCurrencyRate(false));
-$("currencyTo").addEventListener("change",()=>updateCurrencyRate(false));
+$("currencyFrom").addEventListener("change",()=>{ $("currencyFromValue").textContent=$("currencyFrom").selectedOptions[0]?.textContent||$("currencyFrom").value;updateCurrencyRate(false) });
+$("currencyTo").addEventListener("change",()=>{ $("currencyToValue").textContent=$("currencyTo").selectedOptions[0]?.textContent||$("currencyTo").value;updateCurrencyRate(false) });
 $("currencyRefresh").addEventListener("click",()=>updateCurrencyRate(true));
 $("currencySwap").addEventListener("click",()=>{
  const from=$("currencyFrom").value;$("currencyFrom").value=$("currencyTo").value;$("currencyTo").value=from;updateCurrencyRate(false);
