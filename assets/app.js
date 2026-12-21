@@ -1,4 +1,5 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const createClient = window.supabase?.createClient;
+if (typeof createClient !== "function") { const el=document.getElementById("loginMsg"); if(el) el.textContent="تعذر تحميل مكتبة تسجيل الدخول. حدّث الصفحة وتحقق من الاتصال."; throw new Error("Supabase browser library failed to load"); }
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_iTlw4aMze0fRi710eoRo-Q_MqyXpQEc";
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
