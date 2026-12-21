@@ -85,11 +85,12 @@ Deno.serve(async (req: Request) => {
       }, 502, origin);
     }
 
+    const organization = Array.isArray(member.organizations) ? member.organizations[0] : member.organizations;
     return reply({
       token: tokenData.name,
       model: MODEL,
       expires_at: tokenData.expireTime || new Date(now + 30 * 60 * 1000).toISOString(),
-      organization_name: member.organizations?.name || "ADHQ"
+      organization_name: organization?.name || "ADHQ"
     }, 200, origin);
   } catch (error) {
     console.error("Voice token error", error);
