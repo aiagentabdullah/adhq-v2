@@ -254,7 +254,7 @@ async function geminiWithRetry(prompt: string, system: string, grounded = false,
     catch (error) {
       lastError = error;
       const message = error instanceof Error ? error.message : String(error);
-      const transient = /GEMINI_HTTP_(429|500|502|503|504)|AbortError|aborted|timed out/i.test(message);
+      const transient = /GEMINI_HTTP_(500|502|503|504)|AbortError|aborted|timed out/i.test(message);
       if (!transient || attempt === 1) throw error;
       console.warn("hq-project-study Gemini transient failure; retrying", { attempt: attempt + 1, message: safeText(message, 300) });
       await new Promise(resolve => setTimeout(resolve, 1800));
