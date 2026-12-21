@@ -306,3 +306,30 @@ footer{border-color:#263a52;color:#7f93a9}
 @media(max-width:850px){.sidebar{background:linear-gradient(90deg,#091523,#10263a);border-bottom-color:#263a52}.nav-item.active{box-shadow:inset 0 -2px 0 var(--accent)}}
 @media(max-width:700px){.minutes-meta-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.minutes-section-head{align-items:flex-start}.summary-button{width:100%}.meeting-record{border-color:#26394f}}
+
+
+/* Workforce Development dashboard */
+.workforce-stats{margin:18px 0}
+.workforce-summary-panel{margin:18px 0;padding:22px}
+.workforce-summary{font-size:14px;line-height:2;color:#e1edf5;white-space:pre-wrap;overflow-wrap:anywhere}
+.workforce-grid{align-items:start}
+.learning-list,.workforce-reports{display:grid;gap:12px}
+.learning-card,.workforce-report{padding:14px;border:1px solid #2b4058;border-radius:13px;background:#102036}
+.learning-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.learning-card-head b{color:#eef5fb;font-size:13px}
+.learning-card-head small{display:block;color:#8fa5ba;margin-top:5px;font-size:10px}
+.learning-card p,.workforce-report p{font-size:11px;line-height:1.8;color:#bac9d8;margin:10px 0}
+.learning-card>small{color:#83d9b9;font-size:10px}
+.learning-actions{display:flex;gap:8px;margin-top:12px}
+.learning-actions button{padding:7px 12px;font-size:10px}
+.learning-approved{background:#17483d;color:#9ae7c8}
+.learning-rejected{background:#452b34;color:#efb1b2}
+.learning-proposed{background:#4b3b24;color:#e8c58e}
+.workforce-report summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;color:#e5eef6;font-size:12px;list-style:none}
+.workforce-report summary::-webkit-details-marker{display:none}
+.workforce-report summary small{color:#91a7bb;font-size:10px}
+.workforce-report[open]{border-color:#42617c}
+.workforce-report h4{font-size:11px;color:#81d8b8;margin:12px 0 4px}
+.workforce-report ul{padding-inline-start:20px;color:#b9cad8;font-size:11px;line-height:1.9}
+.workforce-footnote{font-size:10px;color:#8fa4b9;line-height:1.8;margin-top:14px}
+@media(max-width:700px){.workforce-grid{grid-template-columns:1fr}.learning-card-head{flex-direction:column}.workforce-report summary{flex-direction:column}}
