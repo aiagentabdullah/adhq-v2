@@ -72,7 +72,8 @@ function render(){
  $("tasksList").innerHTML=table(["taskTitle","status","priority","created"],cache.tasks.map(t=>[esc(t.title),`<span class="badge">${esc(tr(t.status)||t.status)}</span>`,esc(t.priority),date(t.created_at)]));
  $("approvalsList").innerHTML=cache.approvals.length?`<div class="approval-records">${cache.approvals.map(a=>`<article class="approval-record"><div class="approval-info"><b>${esc(a.action_type)}</b><p>${esc(a.description)}</p><small>${date(a.created_at)} · ${esc(a.status)}</small></div><div class="approval-actions"><span class="badge ${a.status==="pending"?"off":""}">${esc(tr(a.status)||a.status)}</span>${a.status==="pending"&&["owner","admin"].includes(role)?`<button class="primary approval-decision" data-approval-id="${esc(a.id)}" data-decision="approved">اعتماد الطلب</button><button class="ghost approval-decision" data-approval-id="${esc(a.id)}" data-decision="rejected">رفض</button>`:""}</div></article>`).join("")}</div>`:empty();
  $("meetingsList").innerHTML=cache.meetings.length?`<div class="meeting-records">${cache.meetings.map(m=>{const parsed=parseMeetingMinutes(m.minutes);return `<article class="meeting-record"><div class="meeting-record-main"><b>${esc(m.title)}</b><small>${esc(m.meeting_type||"general")} · ${date(m.created_at)} · ${esc(tr(m.status)||m.status)}</small>${m.agenda?`<p class="meeting-agenda-preview">${esc(m.agenda)}</p>`:""}${parsed.summary?`<p class="meeting-summary-preview">${esc(parsed.summary.slice(0,170))}${parsed.summary.length>170?"…":""}</p>`:""}</div><span class="badge ${parsed.summary?"summary-badge":""}">${parsed.summary?tr("summaryReady"):esc(tr(m.status)||m.status)}</span><button class="text-btn" data-minutes-id="${esc(m.id)}">${tr("viewMeeting")}</button></article>`}).join("")}</div>`:empty();
- $("projectsList").innerHTML=table(["projects","status","created"],cache.projects.map(p=>[esc(p.name),esc(p.status),date(p.created_at)]));
+ const projectStatusOptions=[["active","نشط"],["study_in_progress","قيد الدراسة"],["under_review","قيد المراجعة"],["study_partial","الدراسة مكتملة جزئياً"],["approved_for_execution","معتمد للتنفيذ"],["in_progress","قيد التنفيذ"],["completed","تم التنفيذ"],["on_hold","متوقف"]];
+ $("projectsList").innerHTML=cache.projects.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>المشروع</th><th>الحالة</th><th>تاريخ الإنشاء</th></tr></thead><tbody>'+cache.projects.map(p=>'<tr><td>'+esc(p.name)+'</td><td><select class="project-status-select" data-project-status="'+esc(p.id)+'" '+(!["owner","admin"].includes(role)?"disabled":"")+'>'+projectStatusOptions.map(([value,label])=>'<option value="'+value+'" '+(p.status===value?"selected":"")+'>'+label+'</option>').join("")+'</select></td><td>'+date(p.created_at)+'</td></tr>').join("")+'</tbody></table></div>':empty();
  $("studyRecords").innerHTML=cache.studies.length?cache.studies.map(s=>`<article class="study-record"><div class="study-record-main"><b>${esc(s.title)}</b><small>${esc(s.business_type||"دراسة مشروع")} · ${esc(s.city||"")} · ${date(s.created_at)}</small><p>${esc(s.executive_summary||"الدراسة قيد الإعداد أو لم يتوفر ملخص بعد.")}</p></div><div class="study-record-side"><span class="badge ${s.status==="completed"?"summary-badge":""}">${s.status==="researching"?"قيد البحث":s.status==="completed"?"مكتملة":s.status==="partial"?"مكتملة جزئياً":s.status==="failed"?"تعذر الإكمال":"بانتظار البدء"}</span><a class="text-btn" href="./study.html?id=${encodeURIComponent(s.id)}">فتح لوحة الدراسة ↗</a></div></article>`).join(""):`<div class="empty-state">لا توجد دراسات محفوظة حتى الآن. ابدأ دراسة مشروعك الأولى.</div>`;
  renderWorkforce();
 }
@@ -291,20 +292,40 @@ $("generateMeetingSummary").addEventListener("click",async()=>{
 $("closeMinutes").addEventListener("click",()=> $("minutesDialog").close());
 
 $("newProjectBtn").addEventListener("click",()=>{$("projectMsg").textContent="";$("projectDialog").showModal()});
-$("newStudyBtn").addEventListener("click",()=>{$("studyMsg").textContent="";$("studyForm").reset();$("studyCity").value="الرياض";$("studyDialog").showModal()});
+$("newStudyBtn").addEventListener("click",()=>{
+ $("studyMsg").textContent="";$("studyForm").reset();$("studyCity").value="الرياض";
+ $("studyProjectId").innerHTML='<option value="">دراسة مستقلة غير مرتبطة</option>'+cache.projects.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
+ $("studyDialog").showModal()
+});
+$("studyProjectId").addEventListener("change",()=>{
+ const p=cache.projects.find(x=>x.id===$("studyProjectId").value);
+ if(p)$("studyTitle").value=p.name;
+});
 $("studyForm").addEventListener("submit",async e=>{
  if(e.submitter?.value==="cancel")return;e.preventDefault();
  const title=$("studyTitle").value.trim();if(!title)return;
  const btn=$("launchStudyBtn");btn.disabled=true;btn.textContent="جارٍ البحث...";
  msg($("studyMsg"),"بدأ فريق السوق والتشغيل والمالية البحث والتحليل. قد يستغرق إعداد الدراسة بعض الوقت.",true);
  try{
-  const payload={action:"create",title,business_type:$("studyBusinessType").value.trim()||title,city:$("studyCity").value.trim()||"الرياض",initial_budget_sar:$("studyBudget").value||null,target_customer:$("studyCustomers").value.trim(),business_model:$("studyModel").value.trim(),constraints:$("studyConstraints").value.trim()};
+  const payload={action:"create",title,project_id:$("studyProjectId").value||null,business_type:$("studyBusinessType").value.trim()||title,city:$("studyCity").value.trim()||"الرياض",initial_budget_sar:$("studyBudget").value||null,target_customer:$("studyCustomers").value.trim(),business_model:$("studyModel").value.trim(),constraints:$("studyConstraints").value.trim()};
   const {data,error}=await db.functions.invoke("hq-project-study",{body:payload});
   if(error){let detail=error.message||"Request failed";try{if(error.context instanceof Response){const x=await error.context.json();detail=x.error||detail}}catch{}throw new Error(detail)}
   if(!data?.study_id)throw new Error(data?.error||"لم يتم استلام رقم الدراسة");
   window.location.href="./study.html?id="+encodeURIComponent(data.study_id);
  }catch(err){msg($("studyMsg"),"تعذر إنشاء الدراسة: "+(err.message||"خطأ غير معروف"))}
  finally{btn.disabled=false;btn.textContent="ابدأ البحث والتحليل"}
+});
+$("projectsList").addEventListener("change",async e=>{
+ const select=e.target.closest("[data-project-status]");if(!select)return;
+ if(!["owner","admin"].includes(role)){await loadData();return}
+ const projectId=select.dataset.projectStatus,newStatus=select.value;
+ const labels={active:"نشط",study_in_progress:"قيد الدراسة",under_review:"قيد المراجعة",study_partial:"الدراسة مكتملة جزئياً",approved_for_execution:"معتمد للتنفيذ",in_progress:"قيد التنفيذ",completed:"تم التنفيذ",on_hold:"متوقف"};
+ const confirmText=newStatus==="completed"?"هل تؤكد أن تنفيذ المشروع اكتمل فعلياً؟":newStatus==="approved_for_execution"?"هل تعتمد انتقال المشروع إلى مرحلة التنفيذ؟":"تأكيد تحديث حالة المشروع إلى: "+(labels[newStatus]||newStatus)+"؟";
+ if(!confirm(confirmText)){await loadData();return}
+ select.disabled=true;
+ const {data,error}=await db.from("projects").update({status:newStatus}).eq("id",projectId).eq("organization_id",org.id).select("id").maybeSingle();
+ if(error||!data){showNotice("تعذر تحديث حالة المشروع: "+(error?.message||"لم يتم تحديث أي سجل"));await loadData();return}
+ await loadData();
 });
 $("projectForm").addEventListener("submit",async e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const name=$("projectName").value.trim();if(!name)return;const b=$("saveProject");b.disabled=true;const {error}=await db.from("projects").insert({organization_id:org.id,name,description:$("projectDescription").value.trim()||null,status:$("projectStatus").value});b.disabled=false;if(error){msg($("projectMsg"),tr("failed")+error.message);return}$("projectDialog").close();$("projectForm").reset();await loadData()});
 $("approvalsList").addEventListener("click",async e=>{const b=e.target.closest("[data-approval-id]");if(!b)return;const decision=b.dataset.decision;const id=b.dataset.approvalId;const action=decision==="approved"?"اعتماد الطلب":"رفض الطلب";if(!confirm(action+"؟ هذا يسجل قرار المراجعة فقط ولا ينفذ أي إجراء خارجي."))return;const notes=prompt("ملاحظات القرار (اختياري):","")||"";b.disabled=true;const {error}=await db.from("approvals").update({status:decision,reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),decision_notes:notes}).eq("id",id).eq("organization_id",org.id).eq("status","pending");if(error){b.disabled=false;showNotice("تعذر حفظ قرار المراجعة: "+error.message);return}showNotice("تم تسجيل قرار المراجعة. لم يتم تنفيذ أي إجراء خارجي.");await loadData()});

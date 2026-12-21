@@ -382,7 +382,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "list") {
       const { data, error } = await adminDb.from("project_studies")
-        .select("id,title,business_type,city,status,progress,executive_summary,created_at,completed_at")
+        .select("id,project_id,title,business_type,city,status,progress,executive_summary,created_at,completed_at")
         .eq("organization_id", organizationId).order("created_at", { ascending: false }).limit(100);
       if (error) throw new Error("STUDY_LIST_FAILED: " + error.message);
       return reply({ ok: true, studies: data || [] }, 200, origin);
@@ -402,7 +402,14 @@ Deno.serve(async (req: Request) => {
     const businessType = safeText(body.business_type || title, 120).trim();
     const city = safeText(body.city || "الرياض", 100).trim();
     const initialBudget = body.initial_budget_sar == null || body.initial_budget_sar === "" ? null : number(body.initial_budget_sar);
+    const projectId = safeText(body.project_id, 80).trim();
     if (!title || title.length < 3) return reply({ error: "PROJECT_TITLE_REQUIRED" }, 400, origin);
+    if (projectId && !/^[0-9a-f-]{36}$/i.test(projectId)) return reply({ error: "INVALID_PROJECT_ID" }, 400, origin);
+    if (projectId) {
+      const { data: linkedProject, error: projectLookupError } = await adminDb.from("projects")
+        .select("id,status").eq("id", projectId).eq("organization_id", organizationId).maybeSingle();
+      if (projectLookupError || !linkedProject) return reply({ error: "PROJECT_NOT_FOUND" }, 404, origin);
+    }
     const requestContext = {
       target_customer: safeText(body.target_customer, 500),
       business_model: safeText(body.business_model, 500),
@@ -411,11 +418,17 @@ Deno.serve(async (req: Request) => {
       requested_language: "ar"
     };
     const { data: study, error: createError } = await adminDb.from("project_studies").insert({
-      organization_id: organizationId, requested_by: userData.user.id, title, business_type: businessType,
+      organization_id: organizationId, requested_by: userData.user.id, project_id: projectId || null, title, business_type: businessType,
       city, initial_budget_sar: initialBudget, request_context: requestContext, status: "researching", progress: 5, model: MODEL
     }).select("id").single();
     if (createError || !study) throw new Error("STUDY_CREATE_FAILED: " + (createError?.message || "no id"));
     const studyId = study.id;
+    if (projectId) {
+      const { error: projectStatusError } = await adminDb.from("projects").update({ status: "study_in_progress" })
+        .eq("id", projectId).eq("organization_id", organizationId)
+        .not("status", "in", '("completed","approved_for_execution","in_progress")');
+      if (projectStatusError) console.warn("hq-project-study-project-status-update-failed", safeText(projectStatusError.message, 240));
+    }
 
     try {
       const { data: agents, error: agentsError } = await adminDb.from("ai_agents")
@@ -523,6 +536,8 @@ Deno.serve(async (req: Request) => {
           error: "AI_PROVIDER_TEMPORARILY_UNAVAILABLE"
         }).eq("id", studyId).eq("organization_id", organizationId);
         if (partialSaveError) throw new Error("STUDY_SAVE_FAILED: " + partialSaveError.message);
+        if (projectId) await adminDb.from("projects").update({ status: "study_partial" })
+          .eq("id", projectId).eq("organization_id", organizationId).eq("status", "study_in_progress");
         return reply({ ok: true, study_id: studyId, status: "partial", progress: 100, summary, study_data: fallbackData, warning: "AI_PROVIDER_TEMPORARILY_UNAVAILABLE" }, 200, origin);
       }
       await adminDb.from("project_studies").update({ progress: 72, updated_at: new Date().toISOString() })
@@ -586,12 +601,16 @@ Deno.serve(async (req: Request) => {
         progress: 100, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: synthesisError ? "SYNTHESIS_FALLBACK" : null
       }).eq("id", studyId).eq("organization_id", organizationId);
       if (saveError) throw new Error("STUDY_SAVE_FAILED: " + saveError.message);
+      if (projectId) await adminDb.from("projects").update({ status: status === "completed" ? "under_review" : "study_partial" })
+        .eq("id", projectId).eq("organization_id", organizationId).eq("status", "study_in_progress");
       return reply({ ok: true, study_id: studyId, status, progress: 100, summary, study_data: studyData }, 200, origin);
     } catch (error) {
       const message = safeText(error instanceof Error ? error.message : error, 1000);
       await adminDb.from("project_studies").update({
         status: "failed", progress: 100, error: message, updated_at: new Date().toISOString()
       }).eq("id", studyId).eq("organization_id", organizationId);
+      if (projectId) await adminDb.from("projects").update({ status: "active" })
+        .eq("id", projectId).eq("organization_id", organizationId).eq("status", "study_in_progress");
       throw error;
     }
   } catch (error) {

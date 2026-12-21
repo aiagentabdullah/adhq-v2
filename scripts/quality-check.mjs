@@ -117,6 +117,19 @@ if (!readFileSync(path.join(root, "study.html"), "utf8").includes("Number(v.low)
   fail.push("Partial studies must not present unavailable financial estimates as zero-cost values.");
 }
 
+if (!readFileSync(path.join(root, "index.html"), "utf8").includes('id="studyProjectId"') ||
+    !appSource.includes('project_id:$("studyProjectId").value||null') ||
+    !studySource.includes('project_id: projectId || null')) {
+  fail.push("Project studies must support an explicit, organization-scoped link to an existing project.");
+}
+if (!studySource.includes('status: "study_in_progress"') ||
+    !studySource.includes('status: status === "completed" ? "under_review" : "study_partial"') ||
+    !appSource.includes('data-project-status=') ||
+    !appSource.includes('approved_for_execution') ||
+    !appSource.includes('newStatus==="completed"')) {
+  fail.push("Project lifecycle must distinguish research, review, approval, execution, and actual completion.");
+}
+
 const browserSources = files.filter(file => /\.(?:html|js|mjs|cjs)$/i.test(file) && !file.includes(path.sep + "supabase" + path.sep));
 const browserText = browserSources.map(file => readFileSync(file, "utf8")).join("\n");
 if (/\bAIza[0-9A-Za-z_-]{20,}\b/.test(browserText) || /\bsb_secret_[A-Za-z0-9_-]+\b/.test(browserText)) {
