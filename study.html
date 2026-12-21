@@ -52,6 +52,7 @@
  const id=new URLSearchParams(location.search).get("id");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const arr=v=>Array.isArray(v)?v:[];
+  const safeHttpUrl=value=>{try{const url=new URL(String(value??""));return url.protocol==="https:"?url.href:""}catch{return ""}};
  const sar=v=>Number.isFinite(Number(v))?new Intl.NumberFormat("ar-SA",{maximumFractionDigits:0}).format(Number(v))+" ر.س":"غير متاح";
  const list=(items,mapper)=>arr(items).length?'<ul class="si-list">'+items.map(x=>'<li>'+esc(mapper?mapper(x):(typeof x==="string"?x:x.title||x.item||x.phase||JSON.stringify(x)))+'</li>').join("")+'</ul>':'<p>لا تتوفر بيانات كافية في هذا القسم.</p>';
  const section=(title,body)=>'<section class="si-panel"><h2>'+title+'</h2>'+body+'</section>';
@@ -67,7 +68,7 @@
   const bars=scenarios.map(s=>({name:s.name,value:Math.max(0,s.monthly_revenue_sar||0)}));
   const maxBar=Math.max(1,...bars.map(x=>x.value));
   const barHtml=bars.length?'<div class="si-bars">'+bars.map(x=>'<div class="si-bar-row"><span>'+esc(x.name)+'</span><div class="si-bar-track"><i style="width:'+Math.max(2,Math.round(x.value/maxBar*100))+'%"></i></div><b>'+sar(x.value)+'</b></div>').join("")+'</div>':'<p>لم تتوفر سيناريوهات رقمية كافية.</p>';
-  const competitorRows=competitors.map(c=>[esc(c.name),esc(c.coverage||"غير محدد"),esc(c.positioning||"—"),esc(c.price_examples||"غير منشور"),c.source_url?'<a href="'+esc(c.source_url)+'" target="_blank" rel="noopener">المصدر</a>':"غير موثق"]);
+  const competitorRows=competitors.map(c=>[esc(c.name),esc(c.coverage||"غير محدد"),esc(c.positioning||"—"),esc(c.price_examples||"غير منشور"),safeHttpUrl(c.source_url)?'<a href="'+esc(safeHttpUrl(c.source_url))+'" target="_blank" rel="noopener noreferrer">المصدر</a>':"غير موثق"]);
   const team=arr(d.research?.teams);
   root.innerHTML=
    '<section class="si-hero"><div class="si-eyebrow">ADHQ · INVESTMENT INTELLIGENCE</div><h1>'+esc(study.title)+'</h1><p>'+esc(d.executive_summary||study.executive_summary||"اكتملت الدراسة. راجع الأقسام أدناه.")+'</p><div class="si-meta"><span class="si-chip">'+esc(study.business_type||"دراسة مشروع")+'</span><span class="si-chip">'+esc(study.city||"السعودية")+'</span><span class="si-chip">'+esc(new Date(study.created_at).toLocaleDateString("ar-SA"))+'</span><span class="si-status">'+(study.status==="completed"?"مكتملة":study.status==="partial"?"مكتملة جزئياً":study.status==="researching"?"قيد البحث":"حالة الدراسة: "+esc(study.status))+'</span></div></section>'+
@@ -88,7 +89,7 @@
    '<div class="si-grid">'+section("خطة العمل القادمة",list(d.next_steps))+
    section("افتراضات وفجوات البيانات",'<h3>الافتراضات</h3>'+list(d.assumptions)+'<h3>بيانات تحتاج تحققاً</h3>'+list(d.data_gaps))+'</div>'+
    section("فريق التحليل",'<div class="si-cards">'+team.map(t=>'<article class="si-card"><b>'+esc(t.team)+'</b><small>'+esc(arr(t.agents).join(" · "))+'</small><span class="si-status">'+(t.status==="completed"?"اكتمل التحليل":"تعذر إكمال هذا المسار")+'</span></article>').join("")+'</div>')+
-   section("المصادر وروابط التحقق",'<div class="si-sources">'+sources.map((s,i)=>'<div class="si-source"><span>'+(i+1)+'. '+esc(s.title||s.url)+'</span><a href="'+esc(s.url)+'" target="_blank" rel="noopener">فتح المصدر ↗</a></div>').join("")+'</div>')+
+   section("المصادر وروابط التحقق",'<div class="si-sources">'+sources.map((s,i)=>'<div class="si-source"><span>'+(i+1)+'. '+esc(s.title||s.url)+'</span><a href="'+esc(safeHttpUrl(s.url))+'" target="_blank" rel="noopener noreferrer">فتح المصدر ↗</a></div>').join("")+'</div>')+
    '<div class="si-note">تنبيه مالي: '+esc(arr(d.caveats).join(" "))+' لا تعتمد على الدراسة وحدها لاتخاذ قرار استثماري نهائي. احصل على عروض أسعار فعلية، وتحقق من اشتراطات الجهات الرسمية، واختبر الطلب في الأحياء المستهدفة.</div>'+
    section("الملخص التنفيذي للدراسة",'<p>'+esc(d.executive_summary||study.executive_summary||"")+'</p><h3>قرار الفريق</h3><p>'+esc(decision)+'</p><h3>أهم الخطوات التالية</h3>'+list(d.next_steps));
  }
