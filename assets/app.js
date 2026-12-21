@@ -127,12 +127,12 @@ async function updateCurrencyRate(force=false){
  const from=$("currencyFrom").value,to=$("currencyTo").value;
  const amount=Number($("currencyAmount").value);
  if(!Number.isFinite(amount)||amount<=0){currencyCurrentRate=null;$("currencyOutput").textContent="—";currencyMessage(tr("currencyInvalidAmount"),true);return}
- if(from===to){currencyCurrentRate=1;currencyPairKey=from+"/"+to;$("currencyRate").textContent=tr("currencyRateLabel")+": 1";$("currencyUpdated").textContent="";$("currencyPair").textContent=currencyPairKey;$("currencyOutput").textContent=currencyFormat(amount,to);currencyMessage(tr("currencySamePair"),true);return}
+ if(from===to){currencyCurrentRate=1;currencyPairKey=from+"/"+to;$("currencyRate").textContent=tr("currencyRateLabel")+": 1";$("currencyUpdated").textContent="";$("currencyPair").textContent=currencyPairKey;$("currencyOutput").textContent=currencyFormat(amount,to);currencyMessage("");return}
  const key=from+"/"+to;
  $("currencyPair").textContent=key;
  if(force)currencyRateCache.delete(key);
  const cached=currencyRateCache.get(key);
- if(cached){currencyCurrentRate=cached.rate;currencyPairKey=key;renderCurrencyAmount(amount,to);$("currencyUpdated").textContent=tr("currencyLastUpdated")+": "+cached.date;currencyMessage("");return}
+ if(cached){currencyCurrentRate=cached.rate;currencyPairKey=key;renderCurrencyAmount(amount,to);$("currencyRate").textContent=tr("currencyRateLabel")+": 1 "+from+" = "+currencyFormat(cached.rate,to);$("currencyUpdated").textContent=tr("currencyLastUpdated")+": "+cached.date;currencyMessage("");return}
  currencyMessage(tr("currencyLoading"));
  try{
   const response=await fetch(CURRENCY_API+"/rate/"+encodeURIComponent(from)+"/"+encodeURIComponent(to),{headers:{Accept:"application/json"},cache:"no-store"});
