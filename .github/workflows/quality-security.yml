@@ -21,10 +21,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do
-            echo "Checking $file"
-            node --check "$file"
-          done < <(find assets -type f -name '*.js' -print0)
+          node scripts/quality-check.mjs
 
   edge-function-typecheck:
     name: Supabase Edge Function type check
@@ -37,7 +34,12 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check research function source (no deployment)
-        run: deno check supabase/functions/hq-project-study/index.ts
+        run: |
+          set -euo pipefail
+          for file in supabase/functions/*/index.ts; do
+            echo "Type-checking $file"
+            deno check "$file"
+          done
 
   secret-scan:
     name: Gitleaks secret scan
