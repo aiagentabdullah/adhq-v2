@@ -9,6 +9,37 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000"
 ]);
 
+async function readLimitedResponse(response: Response, maxBytes = 128_000): Promise<any> {
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new Error("GEMINI_TOKEN_RESPONSE_TOO_LARGE");
+  const reader = response.body?.getReader();
+  if (!reader) return {};
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("GEMINI_TOKEN_RESPONSE_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch { throw new Error("GEMINI_TOKEN_INVALID_JSON"); }
+}
+
 function reply(body: unknown, status = 200, origin = "") {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
@@ -96,7 +127,7 @@ Deno.serve(async (req: Request) => {
       clearTimeout(tokenTimer);
     }
 
-    const tokenData = await tokenResponse.json().catch(() => ({}));
+    const tokenData = await readLimitedResponse(tokenResponse);
     if (!tokenResponse.ok || !tokenData.name) {
       console.error("Gemini token issue", tokenResponse.status, JSON.stringify(tokenData).slice(0, 700));
       return reply({
