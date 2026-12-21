@@ -363,3 +363,5 @@ footer{border-color:#263a52;color:#7f93a9}
 .trend-signal-meta{display:flex;gap:8px;flex-wrap:wrap;color:#9eb3c6;font-size:10px;margin-top:8px}
 .trend-signal>a{color:#82d9ba;font-size:10px;text-decoration:none}
 @media(max-width:650px){.trend-radar-head{align-items:flex-start;flex-direction:column}.trend-signal-head{flex-direction:column}}
+
+.study-privacy-note{padding:11px 13px;border:1px solid #705a36;border-radius:10px;background:#2a261f;color:#e5d2a9;font-size:10px;line-height:1.8}
