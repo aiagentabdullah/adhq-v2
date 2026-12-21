@@ -63,6 +63,24 @@ if (!/safeHttpUrl\(c\.source_url\)/.test(readFileSync(path.join(root, "study.htm
   fail.push("Project study external links must be validated as HTTPS before rendering.");
 }
 
+const coreSource = readFileSync(path.join(root, "supabase/functions/hq-core-v2/index.ts"), "utf8");
+const workforceSource = readFileSync(path.join(root, "supabase/functions/hq-workforce-learning/index.ts"), "utf8");
+const voiceSource = readFileSync(path.join(root, "supabase/functions/hq-voice-token/index.ts"), "utf8");
+const studySource = readFileSync(path.join(root, "supabase/functions/hq-project-study/index.ts"), "utf8");
+const appSource = readFileSync(path.join(root, "assets/app.js"), "utf8");
+if (!coreSource.includes(String.raw`/Data\s*&\s*BI`) || !coreSource.includes(String.raw`/Business\s*Development`)) {
+  fail.push("CEO agent role matching expressions must preserve regex whitespace tokens.");
+}
+if (!workforceSource.includes("fetchAiTrendRss(searchQuery)") || workforceSource.includes("tools: [{ google_search: {} }]")) {
+  fail.push("Workforce trend discovery must use public RSS, not paid Google Search grounding.");
+}
+if (!voiceSource.includes('const MODEL = "models/gemini-4-live"') || voiceSource.includes('const MODEL = "models/gemini-live-1"') || !appSource.includes("const voiceModel=data.model||\\"models/gemini-4-live\\"")) {
+  fail.push("Voice model must be selected by the server using the free-tier-compatible model.");
+}
+if (!studySource.includes("REQUEST_TOO_LARGE") || !studySource.includes("readLimitedText(response")) {
+  fail.push("Project study endpoint must enforce request and upstream response size limits.");
+}
+
 const browserSources = files.filter(file => /\.(?:html|js|mjs|cjs)$/i.test(file) && !file.includes(path.sep + "supabase" + path.sep));
 const browserText = browserSources.map(file => readFileSync(file, "utf8")).join("\n");
 if (/\bAIza[0-9A-Za-z_-]{20,}\b/.test(browserText) || /\bsb_secret_[A-Za-z0-9_-]+\b/.test(browserText)) {
