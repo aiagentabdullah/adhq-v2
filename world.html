@@ -175,18 +175,8 @@ box(3.6,.16,.65,mat(0x4c625b),10.1,.92,.05);
 box(3.5,.045,.58,mat(0xb59b72),10.1,1.02,.05);
 for(let i=0;i<4;i++)box(.48,.28,.34,mat(0x8b7259),8.75+i*.9,1.22,.05);
 label("TEAM LOUNGE · DINING",10.1,3.15,-2.7);
-// Workstation upgrades: desk lamps, personal storage, plants and task lighting.
-avatars.forEach((a,i)=>{
-  const x=-11.5+(i%6)*4.6,z=Math.floor(i/6)===0?2.7:7.0;
-  cylinder(.035,.045,.58,gold,x+.57,1.18,z+.05,12);
-  sphere(.13,glow,x+.57,1.49,z+.05);
-  box(.42,.42,.42,mat(0x425d69,.15,.55),x-.62,.53,z+.53);
-  box(.32,.28,.32,mat(0x4d7669,.05,.82),x+.83,.48,z-.12);
-  for(let p=0;p<3;p++){
-    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.11,.42,7),mat(0x3d9874,.02,.8));
-    leaf.position.set(x+.83+(p-1)*.1,.82,z-.12);leaf.rotation.z=(p-1)*.35;scene.add(leaf);
-  }
-});
+// Workstation upgrades are added after the avatar collection is initialized.
+
 // Warm pendant lights over the meeting table, executive suite and cafe.
 function pendant(x,z,brightness=1.4){
   const cable=box(.025,1.15,.025,dark,x,3.05,z);
@@ -283,6 +273,18 @@ function pose(a,sitting){
 }
 
 agents.slice(0,18).forEach((a,i)=>{const person=createPerson(a,i);pose(person,true);avatars.push({...person,agent:a})});
+// Workstation upgrades: desk lamps, personal storage, plants and task lighting.
+avatars.forEach((a,i)=>{
+  const x=a.g.position.x,z=i<6?2.7:7.0;
+  cylinder(.035,.045,.58,gold,x+.57,1.18,z+.05,12);
+  sphere(.13,glow,x+.57,1.49,z+.05);
+  box(.42,.42,.42,mat(0x425d69,.15,.55),x-.62,.53,z+.53);
+  box(.32,.28,.32,mat(0x4d7669,.05,.82),x+.83,.48,z-.12);
+  for(let p=0;p<3;p++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.11,.42,7),mat(0x3d9874,.02,.8));
+    leaf.position.set(x+.83+(p-1)*.1,.82,z-.12);leaf.rotation.z=(p-1)*.35;scene.add(leaf);
+  }
+});
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const buildings=scene.children.filter(o=>o.isMesh&&o.geometry.type==="BoxGeometry");renderer.domElement.addEventListener("pointerdown",e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(buildings)[0];if(hit){const x=hit.object.position.x,z=hit.object.position.z;cameraTarget.set(x,0,z);}});
 const cameraTarget=new THREE.Vector3(0,0,0);
