@@ -25,7 +25,7 @@ async function loadData(){
   ["tasks",db.from("tasks").select("id,title,status,priority,created_at,assigned_agent_id,description").eq("organization_id",org.id).order("created_at",{ascending:false}).limit(100)],
   ["approvals",db.from("approvals").select("id,action_type,description,status,created_at,task_id").eq("organization_id",org.id).order("created_at",{ascending:false}).limit(100)],
   ["projects",db.from("projects").select("id,name,status,created_at").eq("organization_id",org.id).order("created_at",{ascending:false})],
-  ["meetings",db.from("meetings").select("id,title,meeting_type,status,created_at,agenda").eq("organization_id",org.id).order("created_at",{ascending:false}).limit(100)]
+  ["meetings",db.from("meetings").select("id,title,meeting_type,status,created_at,agenda,minutes,decisions,action_items,ended_at").eq("organization_id",org.id).order("created_at",{ascending:false}).limit(100)]
  ];
  let failed=false;
  for(const [key,q] of queries){const {data,error}=await q;if(error){console.warn(key,error.message);cache[key]=[];failed=true}else cache[key]=data||[]}
@@ -38,13 +38,16 @@ function render(){
  $("statTasks").textContent=cache.tasks.filter(t=>t.status==="in_progress").length;
  $("statApprovals").textContent=cache.approvals.filter(a=>a.status==="pending").length;
  $("statProjects").textContent=cache.projects.length;
+ const statuses=[["قيد التنفيذ","in_progress"],["مكتملة","completed"],["معلّقة","blocked"],["جديدة","pending"]];
+ const total=cache.tasks.length||0;
+ $("homeTaskBreakdown").innerHTML=total?statuses.map(([label,key])=>{const count=cache.tasks.filter(t=>t.status===key).length;const pct=Math.round(count/total*100);return `<div class="break-row"><div><span>${label}</span><b>${count}</b></div><div class="break-track"><i style="width:${pct}%"></i></div></div>`}).join(""):`<div class="empty-state">لا توجد مهام مسجلة حتى الآن.</div>`;
  $("today").textContent=new Date().toLocaleDateString(lang==="ar"?"ar-SA":"en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  $("recentTasks").innerHTML=cache.tasks.slice(0,5).map(t=>`<div class="row"><div><b>${esc(t.title)}</b><small>${date(t.created_at)} · ${esc(t.priority||"normal")}</small></div><span class="badge">${esc(tr(t.status)||t.status)}</span></div>`).join("")||empty();
  $("leadership").innerHTML=cache.agents.filter(a=>/CEO|CFO|COO|CTO|CHRO|CMO/i.test(a.agent_role+" "+a.name)).slice(0,6).map(a=>`<div class="row"><div><b>${esc(a.name)}</b><small>${esc(a.agent_role)}</small></div><span class="badge ${a.enabled?"":"off"}">${a.enabled?tr("online"):tr("offline")}</span></div>`).join("")||empty();
  $("agentsList").innerHTML=cache.agents.map(a=>`<article class="agent-card"><h3>${esc(a.name)}</h3><p>${esc(a.agent_role||"AI Agent")}</p><span class="badge ${a.enabled?"":"off"}">${a.enabled?tr("online"):tr("offline")}</span></article>`).join("")||empty();
  $("tasksList").innerHTML=table(["taskTitle","status","priority","created"],cache.tasks.map(t=>[esc(t.title),`<span class="badge">${esc(tr(t.status)||t.status)}</span>`,esc(t.priority),date(t.created_at)]));
  $("approvalsList").innerHTML=table(["typeTitle","description","status","created"],cache.approvals.map(a=>[esc(a.action_type),esc(a.description),`<span class="badge ${a.status==="pending"?"off":""}">${esc(tr(a.status)||a.status)}</span>`,date(a.created_at)]));
- $("meetingsList").innerHTML=table(["meetingTitle","status","created"],cache.meetings.map(m=>[esc(m.title),`<span class="badge">${esc(tr(m.status)||m.status)}</span>`,date(m.created_at)]));
+ $("meetingsList").innerHTML=cache.meetings.length?`<div class="meeting-records">${cache.meetings.map(m=>`<article class="meeting-record"><div><b>${esc(m.title)}</b><small>${esc(m.meeting_type||"general")} · ${date(m.created_at)}</small></div><span class="badge">${esc(tr(m.status)||m.status)}</span><button class="text-btn" data-minutes-id="${esc(m.id)}">عرض المحضر</button></article>`).join("")}</div>`:empty();
  $("projectsList").innerHTML=table(["projects","status","created"],cache.projects.map(p=>[esc(p.name),esc(p.status),date(p.created_at)]));
 }
 function table(keys,rows){if(!rows.length)return empty();return `<table class="data-table"><thead><tr>${keys.map(k=>`<th>${esc(tr(k))}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
@@ -156,5 +159,12 @@ $("meetingForm").addEventListener("submit",async e=>{
 });
 $("muteVoiceBtn").addEventListener("click",()=>{voiceMuted=!voiceMuted;$("muteVoiceBtn").textContent=voiceMuted?"تشغيل المايك":"كتم المايك";voiceState(voiceMuted?"الميكروفون مكتوم":"متصل. تحدث الآن.",!voiceMuted)});
 $("stopVoiceMeetingBtn").addEventListener("click",()=>finishVoiceMeeting(false));
+
+$("homeTaskBtn").addEventListener("click",()=>{$("taskMsg").textContent="";$("taskDialog").showModal()});
+$("homeVoiceBtn").addEventListener("click",()=>{$("meetingForm").dataset.mode="voice";$("meetingTitle").value="اجتماع القيادة الصوتي";$("meetingAgenda").value="";$("meetingDialog").showModal()});
+$("homeRunBtn").addEventListener("click",()=>{goto("tasks");$("agentTaskInput").focus()});
+$("meetingsList").addEventListener("click",e=>{const b=e.target.closest("[data-minutes-id]");if(!b)return;const m=cache.meetings.find(x=>x.id===b.dataset.minutesId);if(!m)return;$("minutesTitle").textContent=m.title;$("minutesContent").textContent=m.minutes||"لا يوجد محضر محفوظ لهذا الاجتماع."; $("minutesDialog").showModal()});
+$("closeMinutes").addEventListener("click",()=>$("minutesDialog").close());
+
 
 applyLang();db.auth.getSession().then(async({data})=>{if(data.session)await enterApp(data.session)});db.auth.onAuthStateChange((event,s)=>{if(event==="SIGNED_OUT"){session=null;org=null;$("app").classList.add("hidden");$("login").classList.remove("hidden")}});
