@@ -29,6 +29,49 @@ function parseJson(text: string): Record<string, unknown> {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+async function readStreamLimited(stream: ReadableStream<Uint8Array> | null, maxBytes: number, label: string): Promise<string> {
+  if (!stream) return "";
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(label + "_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function readJsonBody(req: Request, maxBytes = 16_384): Promise<Record<string, unknown>> {
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new Error("REQUEST_TOO_LARGE");
+  const raw = await readStreamLimited(req.body, maxBytes, "REQUEST");
+  if (!raw.trim()) return {};
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("INVALID_JSON");
+  return value as Record<string, unknown>;
+}
+
+async function readGeminiResponse(res: Response, maxBytes = 1_000_000): Promise<any> {
+  const raw = await readStreamLimited(res.body, maxBytes, "GEMINI_RESPONSE");
+  try { return JSON.parse(raw); } catch { throw new Error("GEMINI_INVALID_JSON"); }
+}
+
 async function askGemini(systemPrompt: string, userPrompt: string, jsonMode = false): Promise<string> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) throw new Error("GEMINI_NOT_CONFIGURED");
@@ -53,7 +96,7 @@ async function askGemini(systemPrompt: string, userPrompt: string, jsonMode = fa
         signal: controller.signal
       }
     );
-    const data = await res.json().catch(() => ({}));
+    const data = await readGeminiResponse(res);
     if (!res.ok) {
       const msg = data?.error?.message || ("Gemini HTTP " + res.status);
       throw new Error("GEMINI_PROVIDER_ERROR: " + String(msg).slice(0, 300));
@@ -101,7 +144,12 @@ Deno.serve(async (req: Request) => {
       return response({ error: "ADMIN_REQUIRED" }, 403, origin);
     }
 
-    const body = await req.json().catch(() => ({}));
+    let body: Record<string, unknown>;
+    try { body = await readJsonBody(req); }
+    catch (error) {
+      const code = error instanceof Error ? error.message : "INVALID_JSON";
+      return response({ error: code }, code === "REQUEST_TOO_LARGE" ? 413 : 400, origin);
+    }
     const taskText = typeof body.task === "string" ? body.task.trim() : "";
     if (!taskText || taskText.length > 12000) {
       return response({ error: "TASK_REQUIRED", maxLength: 12000 }, 400, origin);
