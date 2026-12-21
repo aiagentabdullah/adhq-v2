@@ -84,8 +84,14 @@ function sumRange(rows: any[], lowKey: string, highKey: string) {
 }
 function decodeSearchEntities(value: string): string {
   return value
-    .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_m, n) => {
+      const codePoint = Number(n);
+      return codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_m, n) => {
+      const codePoint = parseInt(n, 16);
+      return codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "";
+    })
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
 }
@@ -105,10 +111,15 @@ function extractSearchAnchors(html: string) {
     } catch { finalUrl = ""; }
     const title = stripSearchMarkup(match[2]);
     const snippet = stripSearchMarkup(snippets[index]?.[2] || "");
-    if (!title || !finalUrl.startsWith("https://") || !snippet) return null;
+    if (!title || !finalUrl.startsWith("https://")) return null;
     const host = new URL(finalUrl).hostname.toLowerCase();
     if (host.endsWith("duckduckgo.com")) return null;
-    return { title: title.slice(0, 240), url: finalUrl.slice(0, 1200), snippet: snippet.slice(0, 900), published_at: null };
+    return {
+      title: title.slice(0, 240),
+      url: finalUrl.slice(0, 1200),
+      snippet: (snippet || "نتيجة بحث عامة؛ افتح الرابط للتحقق من التفاصيل.").slice(0, 900),
+      published_at: null
+    };
   }).filter(Boolean);
 }
 function parseRssFeed(xml: string, provider: string) {
