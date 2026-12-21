@@ -23,6 +23,54 @@ function parseJson(raw: string): any {
   return JSON.parse(clean.slice(start, end + 1));
 }
 function safeText(value: unknown, max = 1400) { return String(value ?? "").slice(0, max); }
+
+async function readStreamLimited(stream: ReadableStream<Uint8Array> | null, maxBytes: number, label: string): Promise<string> {
+  if (!stream) return "";
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(label + "_RESPONSE_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(output);
+}
+
+async function readLimitedText(response: Response, maxBytes: number, label: string): Promise<string> {
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new Error(label + "_RESPONSE_TOO_LARGE");
+  return await readStreamLimited(response.body, maxBytes, label);
+}
+
+async function readJsonBody(req: Request, maxBytes = 16_384): Promise<Record<string, unknown>> {
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > maxBytes) throw new Error("REQUEST_TOO_LARGE");
+  const raw = await readStreamLimited(req.body, maxBytes, "REQUEST");
+  if (!raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("INVALID_JSON");
+    return parsed as Record<string, unknown>;
+  } catch {
+    throw new Error("INVALID_JSON");
+  }
+}
 function asArray(value: unknown) { return Array.isArray(value) ? value : []; }
 function number(value: unknown, fallback = 0) {
   const n = Number(value);
@@ -100,8 +148,9 @@ async function runSearchProvider(name: string, url: string, accept: string, pars
       signal: controller.signal
     });
     if (!response.ok) throw new Error(name.toUpperCase() + "_HTTP_" + response.status);
-    const body = await response.text();
-    if (body.length > 2_000_000) throw new Error(name.toUpperCase() + "_RESPONSE_TOO_LARGE");
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    if (!/(text\\/html|application\\/(?:rss\\+xml|xml)|text\\/xml)/i.test(contentType)) throw new Error(name.toUpperCase() + "_UNEXPECTED_CONTENT_TYPE");
+    const body = await readLimitedText(response, 1_500_000, name.toUpperCase());
     const sources = parser(body);
     if (!sources.length) throw new Error(name.toUpperCase() + "_EMPTY_RESULTS");
     return { name, ok: true, sources };
@@ -185,7 +234,9 @@ async function gemini(prompt: string, system: string, grounded = false, maxToken
       body: JSON.stringify(payload),
       signal: controller.signal
     });
-    const data = await res.json().catch(() => ({}));
+    const raw = await readLimitedText(res, 1_500_000, "GEMINI");
+    let data: any = {};
+    try { data = JSON.parse(raw); } catch { throw new Error("GEMINI_INVALID_JSON"); }
     if (!res.ok) throw new Error("GEMINI_HTTP_" + res.status + ": " + safeText(data?.error?.message, 260));
     const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("").trim();
     if (!text) throw new Error("GEMINI_EMPTY_RESPONSE");
@@ -284,7 +335,12 @@ Deno.serve(async (req: Request) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!serviceKey) throw new Error("SERVICE_ROLE_NOT_CONFIGURED");
     const adminDb = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const body = await req.json().catch(() => ({}));
+    let body: Record<string, unknown>;
+    try { body = await readJsonBody(req); }
+    catch (error) {
+      const code = error instanceof Error ? error.message : "INVALID_JSON";
+      return reply({ error: code }, code === "REQUEST_TOO_LARGE" ? 413 : 400, origin);
+    }
     const action = safeText(body.action || "list", 30);
     const organizationId = membership.organization_id;
 
