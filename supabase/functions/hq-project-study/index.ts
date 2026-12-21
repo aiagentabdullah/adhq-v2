@@ -64,7 +64,7 @@ function extractSearchAnchors(html: string) {
   }).filter(Boolean);
 }
 function parseRssFeed(xml: string, provider: string) {
-  const items = [...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item>/gi)].slice(0, 12);
+  const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0, 12);
   return items.map((match: any) => {
     const block = match[1];
     const field = (tag: string) => {
