@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { parseGoogleNewsRss } from "./rss.ts";
 
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
 const PUBLISHABLE_KEY = Deno.env.get("HQ_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -107,16 +108,6 @@ async function readLimitedResponseText(response: Response, maxBytes = 1_000_000)
   return new TextDecoder().decode(bytes);
 }
 
-function decodeXml(value: string) {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/\s+/g, " ").trim();
-}
-
 async function fetchAiTrendRss(query: string) {
   const url = "https://news.google.com/rss/search?q=" + encodeURIComponent(query) + "&hl=en-US&gl=US&ceid=US:en";
   const controller = new AbortController();
@@ -128,30 +119,7 @@ async function fetchAiTrendRss(query: string) {
     });
     if (!response.ok) throw new Error("TREND_RSS_HTTP_" + response.status);
     const xml = await readLimitedResponseText(response, 1_000_000);
-    const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].slice(0, 18);
-    const results = items.map((match: any) => {
-      const block = match[1];
-      const field = (tag: string) => {
-        const re = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i");
-        return decodeXml((block.match(re) || [])[1] || "");
-      };
-      const title = field("title");
-      const rawUrl = field("link");
-      let parsed: URL;
-      try { parsed = new URL(rawUrl); } catch { return null; }
-      if (parsed.protocol !== "https:" || !title) return null;
-      const dateValue = field("pubDate");
-      const parsedDate = dateValue ? new Date(dateValue) : null;
-      return {
-        title: title.slice(0, 240),
-        url: parsed.href.slice(0, 1200),
-        snippet: field("description").slice(0, 900),
-        published_at: parsedDate && Number.isFinite(parsedDate.getTime()) ? parsedDate.toISOString().slice(0, 10) : null,
-        source_name: field("source").slice(0, 180) || "Google News RSS"
-      };
-    }).filter(Boolean);
-    const seen = new Set<string>();
-    return results.filter((item: any) => !seen.has(item.url) && seen.add(item.url)).slice(0, 15);
+    return parseGoogleNewsRss(xml, 15);
   } finally {
     clearTimeout(timer);
   }
