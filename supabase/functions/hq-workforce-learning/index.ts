@@ -134,7 +134,7 @@ async function discoverAiTrends(adminDb: any, organizationId: string, agents: an
         category: safeText(trend.category || "ai", 60),
         source_name: safeText(trend.source_name || source?.title || "Web research", 180),
         source_url: sourceUrl,
-        published_at: /^\\d{4}-\\d{2}-\\d{2}$/.test(String(trend.published_at || "")) ? trend.published_at : null,
+        published_at: /^\d{4}-\d{2}-\d{2}$/.test(String(trend.published_at || "")) ? trend.published_at : null,
         relevance_score: relevance,
         affected_agent_roles: roles,
         suggested_skill: safeText(trend.suggested_skill, 220),
@@ -163,7 +163,7 @@ async function discoverAiTrends(adminDb: any, organizationId: string, agents: an
             organization_id: organizationId, agent_id: agent.id, report_date: reportDate,
             skill_name: skillName, skill_category: safeText(trend.category || "ai_trend", 80),
             learning_type: "process_improvement",
-            evidence: safeText(trend.summary, 900) + "\\n\\nSource: " + sourceUrl,
+            evidence: safeText(trend.summary, 900) + "\n\nSource: " + sourceUrl,
             recommended_action: safeText(trend.recommended_action, 900),
             confidence: relevance, status: "proposed"
           });
@@ -278,8 +278,8 @@ Deno.serve(async (req: Request) => {
         console.error("hq-trend-radar", trendRadar.error);
       }
       const researchContext = researchSources.filter((s: any) => s.available)
-        .map((s: any) => "SOURCE: " + s.title + "\\nURL: " + s.url + "\\nEXCERPT: " + s.excerpt)
-        .join("\\n\\n").slice(0, 12000);
+        .map((s: any) => "SOURCE: " + s.title + "\nURL: " + s.url + "\nEXCERPT: " + s.excerpt)
+        .join("\n\n").slice(0, 12000);
       const prompt = `تاريخ التقرير بتوقيت السعودية: ${reportDate}
 الفترة: آخر 24 ساعة من ${periodStart.toISOString()} إلى ${now.toISOString()}
 بيانات الوكلاء والتشغيل (مصدرها قاعدة ADHQ):
@@ -319,8 +319,8 @@ ${researchContext}
           .map((title: string) => sourceByTitle.get(title)).filter(Boolean).slice(0, 3);
         if (!cited.length) continue;
         const proposalTitle = safeText(proposal.title, 180).trim();
-        const evidenceText = safeText(proposal.evidence, 1000) + "\\n\\nالمصادر:\\n" +
-          cited.map((s: any) => s.title + " | " + s.url).join("\\n");
+        const evidenceText = safeText(proposal.evidence, 1000) + "\n\nالمصادر:\n" +
+          cited.map((s: any) => s.title + " | " + s.url).join("\n");
         const { data: existing } = await adminDb.from("agent_learning").select("id")
           .eq("organization_id", organizationId).eq("agent_id", proposal.agent_id)
           .eq("skill_name", proposalTitle).eq("status", "proposed").limit(1);
