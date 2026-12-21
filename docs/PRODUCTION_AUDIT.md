@@ -20,6 +20,8 @@ Scope: GitHub repository, the four active Supabase Edge Functions, public-schema
 6. **Study endpoint resource bounds:** candidate study function now rejects oversized request bodies and caps upstream search/model response bodies before parsing. Existing per-provider timeouts remain.
 7. **Voice token request:** candidate voice-token function now has a 10-second upstream timeout and handles the Supabase relationship result as either an object or an array.
 8. **Automated checks:** CI now checks standalone JavaScript, inline HTML scripts, local HTML asset references, browser-facing private-key patterns, and Deno types for every versioned Edge Function.
+9. **Workforce trend cost:** candidate workforce code removes Google Search grounding and uses public Google News RSS results as research leads, then calls the text model without a grounding tool. Upstream RSS and model responses are size-limited.
+10. **Voice model cost:** candidate voice code selects `models/gemini-4-live` and the browser now uses the model returned by the server. This is the free-tier-compatible legacy Bidi model documented by Google's official example repository; the live deployment still uses `models/gemini-live-1` until a separately approved deployment.
 
 ## Supabase security review
 
@@ -32,9 +34,14 @@ Scope: GitHub repository, the four active Supabase Edge Functions, public-schema
 
 ## Cost boundary
 
-The active AI functions call Google Gemini. The workforce function also invokes Google Search grounding. The voice function requests Gemini Live ephemeral tokens. These cloud calls may consume free quotas or incur charges depending on the Google project, model, region, and billing configuration. Source-code changes cannot prove the Google billing account is on a free-only configuration.
+**The deployed production code still has two cost blockers that the branch fixes but has not deployed:**
 
-**Do not describe the cloud AI features as guaranteed zero-cost until the Google AI Studio / Cloud billing status and quotas are verified.** A strict zero-charge guarantee requires disabling billable cloud routes or using a genuinely local model. No cloud AI route was disabled in production during this audit.
+- The deployed workforce function uses Google Search grounding with a Gemini 3.5 model. Google's developer team states that Google Search grounding is unavailable on the Gemini 3 Free Tier; free-tier requests are rejected, while paid-tier search grounding can be billable. The candidate branch replaces it with public RSS search and ungrounded text generation. See Google's [Gemini API developer forum clarification](https://discuss.ai.google.dev/t/google-search-grounding/191945).
+- The deployed voice function requests `models/gemini-live-1`. Google's official Live API examples say this model requires a paid-tier API key for the legacy Bidi API. The candidate branch switches to `models/gemini-4-live`, which the same official repository lists for Free-tier projects on legacy Bidi. See the [official Google Gemini Live API examples](https://github.com/google-gemini/gemini-live-api-examples).
+
+The ungrounded `gemini-3.5-flash-lite` text calls are listed for Free Tier, but eligibility and quotas are project-specific. Google's developer team states that a project with no linked Cloud Billing account stays on Free Tier and quota excess returns 429 rather than automatically charging. We cannot see the user's Google billing configuration from Supabase or GitHub. See [Google's Free Tier clarification](https://discuss.ai.google.dev/t/gemini-free-tier-interactions-v1-quota-applicability/211328).
+
+**Do not describe the cloud AI features as guaranteed zero-cost until the Google AI Studio / Cloud project confirms that no Cloud Billing account is linked and the project is eligible for Free Tier.** If billing is linked, even text model calls may be billed. No production AI route was changed during this audit.
 
 ## Not yet proven by static checks
 
