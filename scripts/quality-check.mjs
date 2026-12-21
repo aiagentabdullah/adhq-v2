@@ -145,3 +145,15 @@ if (fail.length) {
   process.exit(1);
 }
 console.log("Static quality checks passed.");
+
+const currencyHtml = readFileSync(path.join(root, "index.html"), "utf8");
+const currencyApp = readFileSync(path.join(root, "assets/app.js"), "utf8");
+const currencyCss = readFileSync(path.join(root, "assets/design-system.css"), "utf8");
+if (!currencyHtml.includes('id="page-currency"') || !currencyHtml.includes('id="projectsSubnav"') ||
+    !currencyApp.includes('https://api.frankfurter.dev/v2') || !currencyApp.includes('function updateCurrencyRate') ||
+    !currencyApp.includes('data.rate') || !currencyCss.includes(".nav-submenu") || !currencyCss.includes(".currency-result")) {
+  fail.push("Projects currency converter must include its nested navigation, live reference-rate retrieval, and responsive UI.");
+}
+if (currencyApp.includes("openexchangerates.org/api") || currencyApp.includes("app_id=")) {
+  fail.push("Currency converter must not depend on an API key or paid exchange-rate service.");
+}
