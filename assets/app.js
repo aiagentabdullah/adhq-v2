@@ -76,6 +76,85 @@ $("runAgentBtn").addEventListener("click",async()=>{
   await loadData();
  }catch(err){msg($("agentRunMsg"),(lang==="ar"?"تعذر تشغيل الوكلاء: ":"Could not run agents: ")+(err.message||"Unknown error"))}
  finally{btn.disabled=false;btn.textContent=tr("runAgents")}
-});$("newMeetingBtn").addEventListener("click",()=>{$("meetingMsg").textContent="";$("meetingDialog").showModal()});
-$("meetingForm").addEventListener("submit",async e=>{if(e.submitter?.value==="cancel")return;e.preventDefault();const title=$("meetingTitle").value.trim();if(!title)return;const b=$("saveMeeting");b.disabled=true;const {error}=await db.from("meetings").insert({organization_id:org.id,created_by:session.user.id,title,meeting_type:"general",agenda:$("meetingAgenda").value.trim()||null,status:"scheduled"});b.disabled=false;if(error){msg($("meetingMsg"),tr("failed")+error.message);return}msg($("meetingMsg"),tr("saved"),true);$("meetingDialog").close();$("meetingForm").reset();await loadData()});
+});// ADHQ Live Voice Meetings
+let activeMeetingId=null, liveSocket=null, micStream=null, micContext=null, micProcessor=null, micSource=null;
+let playbackContext=null, playbackCursor=0, transcriptLines=[], voiceMuted=false;
+function voiceText(text,speaker){
+ const clean=String(text||"").trim();if(!clean)return;
+ const box=$("voiceTranscript");box.querySelector(".transcript-empty")?.remove();
+ const line=document.createElement("div");line.className="transcript-line "+(speaker==="أنت"?"user-line":"ai-line");
+ const label=document.createElement("b");label.textContent=speaker;
+ const body=document.createElement("span");body.textContent=clean;line.append(label,body);box.append(line);box.scrollTop=box.scrollHeight;
+ transcriptLines.push(speaker+": "+clean);
+}
+function voiceState(text,connected=false){$("voiceStatus").textContent=text;$("voiceWave").classList.toggle("active",connected)}
+function bytesToBase64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
+function floatToPCM(data){const out=new Int16Array(data.length);for(let i=0;i<data.length;i++){const s=Math.max(-1,Math.min(1,data[i]));out[i]=s<0?s*32768:s*32767}return new Uint8Array(out.buffer)}
+function resample16k(input,rate){if(rate===16000)return input;const ratio=rate/16000,n=Math.floor(input.length/ratio),out=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(Math.floor((i+1)*ratio),input.length);let sum=0;for(let j=a;j<b;j++)sum+=input[j];out[i]=sum/Math.max(1,b-a)}return out}
+function playPCM(base64){
+ try{if(!playbackContext)playbackContext=new AudioContext({sampleRate:24000});const raw=atob(base64),pcm=new Int16Array(raw.length/2);for(let i=0;i<pcm.length;i++)pcm[i]=(raw.charCodeAt(i*2)&255)|(raw.charCodeAt(i*2+1)<<8);const buffer=playbackContext.createBuffer(1,pcm.length,24000),channel=buffer.getChannelData(0);for(let i=0;i<pcm.length;i++)channel[i]=pcm[i]/32768;const src=playbackContext.createBufferSource();src.buffer=buffer;src.connect(playbackContext.destination);playbackCursor=Math.max(playbackCursor,playbackContext.currentTime+.04);src.start(playbackCursor);playbackCursor+=buffer.duration}catch(e){console.warn("PCM playback error",e)}
+}
+async function startMic(){
+ micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ micContext=new AudioContext({sampleRate:16000});await micContext.resume();micSource=micContext.createMediaStreamSource(micStream);micProcessor=micContext.createScriptProcessor(4096,1,1);const silent=micContext.createGain();silent.gain.value=0;
+ micProcessor.onaudioprocess=e=>{if(voiceMuted||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;const pcm=floatToPCM(resample16k(e.inputBuffer.getChannelData(0),micContext.sampleRate));liveSocket.send(JSON.stringify({realtime_input:{media_chunks:[{mime_type:"audio/pcm;rate=16000",data:bytesToBase64(pcm)}]}}))};
+ micSource.connect(micProcessor);micProcessor.connect(silent);silent.connect(micContext.destination);
+}
+async function connectLiveVoice(){
+ voiceState("جارٍ تجهيز الاتصال...");
+ const {data,error}=await db.functions.invoke("hq-voice-token",{body:{}});
+ if(error||!data?.token)throw new Error(data?.error||error?.message||"تعذر إصدار رمز الصوت");
+ const url="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(data.token);
+ liveSocket=new WebSocket(url);
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(new Error("انتهت مهلة الاتصال")),15000);
+  liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:"models/gemini-2.5-flash-native-audio-preview-12-2025",generation_config:{response_modalities:["AUDIO"],speech_config:{voice_config:{prebuilt_voice_config:{voice_name:"Kore"}}},input_audio_transcription:{},output_audio_transcription:{}}}}));
+  liveSocket.onerror=()=>{clearTimeout(timer);reject(new Error("تعذر الاتصال بخدمة Gemini Live"))};
+  liveSocket.onmessage=async e=>{
+   let raw=e.data;if(raw instanceof Blob)raw=await raw.text();let p;try{p=JSON.parse(raw)}catch{return}
+   if(p.setupComplete){clearTimeout(timer);resolve()}
+   const c=p.serverContent||{};
+   const it=c.inputTranscription?.text||c.input_transcription?.text,ot=c.outputTranscription?.text||c.output_transcription?.text;
+   if(it)voiceText(it,"أنت");if(ot)voiceText(ot,"CEO / فريق القيادة");
+   if(c.interrupted)playbackCursor=playbackContext?.currentTime||0;
+   for(const part of c.modelTurn?.parts||[]){const audio=part.inlineData||part.inline_data;if(audio?.data&&(audio.mimeType||audio.mime_type||"").startsWith("audio/pcm"))playPCM(audio.data);else if(part.text)voiceText(part.text,"CEO")}
+  };
+  liveSocket.onclose=e=>{clearTimeout(timer);if(activeMeetingId)voiceState("انقطع الاتصال ("+e.code+")")};
+ });
+ await startMic();voiceState("متصل. تحدث الآن، ويمكنك مقاطعة CEO.",true);
+}
+async function beginVoiceMeeting(){
+ if(!["owner","admin"].includes(role))throw new Error("يلزم دور المالك أو المدير");
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error("المتصفح لا يدعم المايكروفون");
+ const title=$("meetingTitle").value.trim()||"اجتماع القيادة الصوتي",agenda=$("meetingAgenda").value.trim()||null;
+ const {data:row,error}=await db.from("meetings").insert({organization_id:org.id,created_by:session.user.id,title,meeting_type:"voice",agenda,status:"in_progress",started_at:new Date().toISOString()}).select("id").single();
+ if(error)throw error;activeMeetingId=row.id;transcriptLines=[];voiceMuted=false;
+ $("voiceMeetingName").textContent=title;$("voiceTranscript").innerHTML='<div class="transcript-empty">بدء الاتصال...</div>';$("voiceRoom").classList.remove("hidden");$("stopVoiceMeetingBtn").disabled=false;$("muteVoiceBtn").disabled=false;
+ $("meetingDialog").close();$("meetingForm").reset();$("meetingForm").dataset.mode="";goto("meetings");
+ try{await connectLiveVoice()}catch(e){await finishVoiceMeeting(true);throw e}
+}
+async function finishVoiceMeeting(failed=false){
+ const id=activeMeetingId;if(!id)return;
+ if(liveSocket){try{liveSocket.close(1000,"meeting ended")}catch{}liveSocket=null}
+ if(micProcessor){micProcessor.disconnect();micProcessor.onaudioprocess=null;micProcessor=null}if(micSource){micSource.disconnect();micSource=null}
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}if(micContext){await micContext.close().catch(()=>{});micContext=null}
+ if(playbackContext){await playbackContext.close().catch(()=>{});playbackContext=null;playbackCursor=0}
+ const minutes=transcriptLines.join("\n").slice(0,60000);
+ const {error}=await db.from("meetings").update({status:failed?"cancelled":"completed",minutes:minutes||"لم يتم التقاط نص الاجتماع.",decisions:[],action_items:[],ended_at:new Date().toISOString()}).eq("id",id).eq("organization_id",org.id);
+ activeMeetingId=null;$("stopVoiceMeetingBtn").disabled=true;$("muteVoiceBtn").disabled=true;$("voiceRoom").classList.add("hidden");
+ if(error)showNotice("تعذر حفظ محضر الاجتماع: "+error.message);else voiceState(failed?"تعذر بدء الاجتماع":"تم حفظ محضر الاجتماع");
+ await loadData();
+}
+$("startVoiceMeetingBtn").addEventListener("click",()=>{$("meetingForm").dataset.mode="voice";$("meetingTitle").value="اجتماع القيادة الصوتي";$("meetingAgenda").value="";$("meetingDialog").showModal()});
+$("newMeetingBtn").addEventListener("click",()=>{$("meetingForm").dataset.mode="scheduled";$("meetingMsg").textContent="";$("meetingDialog").showModal()});
+$("meetingForm").addEventListener("submit",async e=>{
+ if(e.submitter?.value==="cancel")return;e.preventDefault();
+ if($("meetingForm").dataset.mode==="voice"){try{await beginVoiceMeeting()}catch(err){msg($("meetingMsg"),"تعذر بدء الاجتماع: "+(err.message||"خطأ غير معروف"))}return}
+ const title=$("meetingTitle").value.trim();if(!title)return;const b=$("saveMeeting");b.disabled=true;
+ const {error}=await db.from("meetings").insert({organization_id:org.id,created_by:session.user.id,title,meeting_type:"general",agenda:$("meetingAgenda").value.trim()||null,status:"scheduled"});
+ b.disabled=false;if(error){msg($("meetingMsg"),tr("failed")+error.message);return}msg($("meetingMsg"),tr("saved"),true);$("meetingDialog").close();$("meetingForm").reset();$("meetingForm").dataset.mode="";await loadData();
+});
+$("muteVoiceBtn").addEventListener("click",()=>{voiceMuted=!voiceMuted;$("muteVoiceBtn").textContent=voiceMuted?"تشغيل المايك":"كتم المايك";voiceState(voiceMuted?"الميكروفون مكتوم":"متصل. تحدث الآن.",!voiceMuted)});
+$("stopVoiceMeetingBtn").addEventListener("click",()=>finishVoiceMeeting(false));
+
 applyLang();db.auth.getSession().then(async({data})=>{if(data.session)await enterApp(data.session)});db.auth.onAuthStateChange((event,s)=>{if(event==="SIGNED_OUT"){session=null;org=null;$("app").classList.add("hidden");$("login").classList.remove("hidden")}});
