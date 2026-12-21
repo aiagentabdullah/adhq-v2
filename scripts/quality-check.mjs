@@ -81,7 +81,7 @@ const brandHtml = readFileSync(path.join(root, "index.html"), "utf8");
 const brandCss = readFileSync(path.join(root, "assets/design-system.css"), "utf8");
 const brandSvg = readFileSync(path.join(root, "assets/adhq-mark.svg"), "utf8");
 if (!brandHtml.includes("./assets/adhq-mark.svg") || !brandSvg.includes("#d8b56d") ||
-    !brandCss.includes("--brand-cyan:#d8b56d") || !brandCss.includes("--brand-violet:#c7b27f")) {
+    !brandCss.includes("--brand-gold:#d8b56d") || !brandCss.includes("--brand-platinum:#c7b27f")) {
   fail.push("ADHQ executive logo or midnight/gold/platinum identity tokens are missing.");
 }
 
