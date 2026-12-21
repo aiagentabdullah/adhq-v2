@@ -333,3 +333,19 @@ footer{border-color:#263a52;color:#7f93a9}
 .workforce-report ul{padding-inline-start:20px;color:#b9cad8;font-size:11px;line-height:1.9}
 .workforce-footnote{font-size:10px;color:#8fa4b9;line-height:1.8;margin-top:14px}
 @media(max-width:700px){.workforce-grid{grid-template-columns:1fr}.learning-card-head{flex-direction:column}.workforce-report summary{flex-direction:column}}
+
+/* Project intelligence and feasibility study archive */
+.project-actions{display:flex;gap:9px;flex-wrap:wrap}
+.study-records-panel{margin-top:18px;padding:20px}
+.study-records{display:grid;gap:11px}
+.study-record{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px;border:1px solid #2b4058;border-radius:14px;background:linear-gradient(120deg,#12243a,#102033)}
+.study-record-main{min-width:0;flex:1}
+.study-record-main b{display:block;color:#f1f6fb;font-size:13px}
+.study-record-main small{display:block;color:#91a8bd;font-size:10px;margin-top:6px}
+.study-record-main p{color:#c0cfdd;font-size:11px;line-height:1.8;margin:8px 0 0;white-space:pre-wrap}
+.study-record-side{display:grid;justify-items:end;gap:10px;flex-shrink:0}
+.study-record-side a{color:#81d9bb;text-decoration:none;font-size:11px}
+#studyDialog .dialog-card{width:min(620px,calc(100vw - 28px));max-height:90vh;overflow:auto}
+#studyDialog .dialog-card input,#studyDialog .dialog-card textarea{background:#0d1b2c;color:#e8eef6;border-color:#304861}
+#studyDialog .muted{font-size:11px;line-height:1.8}
+@media(max-width:620px){.study-record{align-items:flex-start;flex-direction:column}.study-record-side{width:100%;display:flex;align-items:center;justify-content:space-between}.project-actions{width:100%}.project-actions button{flex:1}}
