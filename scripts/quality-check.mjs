@@ -71,6 +71,12 @@ const appSource = readFileSync(path.join(root, "assets/app.js"), "utf8");
 if (!coreSource.includes(String.raw`/Data\s*&\s*BI`) || !coreSource.includes(String.raw`/Business\s*Development`)) {
   fail.push("CEO agent role matching expressions must preserve regex whitespace tokens.");
 }
+if (!coreSource.includes("readJsonBody(req)") || !coreSource.includes("readGeminiResponse(res)")) {
+  fail.push("CEO endpoint must enforce request and model-response size limits.");
+}
+if (!appSource.includes("function safeHttpUrl(value)") || !voiceSource.includes("bidiGenerateContentSetup")) {
+  fail.push("Browser links must be HTTPS-validated and voice tokens must lock their setup.");
+}
 if (!workforceSource.includes("fetchAiTrendRss(searchQuery)") || workforceSource.includes("tools: [{ google_search: {} }]")) {
   fail.push("Workforce trend discovery must use public RSS, not paid Google Search grounding.");
 }
