@@ -297,7 +297,9 @@ Deno.serve(async (req: Request) => {
         .eq("organization_id", organizationId).eq("report_date", reportDate).maybeSingle();
       if (cacheError) throw new Error("REPORT_CACHE_READ_FAILED: " + cacheError.message);
       const cachedAt = cachedReport?.created_at ? new Date(cachedReport.created_at).getTime() : 0;
-      if (cachedReport?.status === "completed" && Number.isFinite(cachedAt) && cachedAt > now.getTime() - 6 * 60 * 60 * 1000) {
+      const cachedContent = cachedReport?.content && typeof cachedReport.content === "object" ? cachedReport.content : {};
+      const previousTrendFailure = Boolean((cachedContent as any).trend_radar_error);
+      if (cachedReport?.status === "completed" && !previousTrendFailure && Number.isFinite(cachedAt) && cachedAt > now.getTime() - 6 * 60 * 60 * 1000) {
         results.push({
           organization_id: organizationId,
           report_date: reportDate,
