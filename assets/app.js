@@ -207,7 +207,8 @@ $("generateMeetingSummary").addEventListener("click",async()=>{
  if(!parsed.transcript.trim()){msg($("minutesMsg"),tr("noTranscript"));return}
  const btn=$("generateMeetingSummary");btn.disabled=true;btn.textContent=tr("generatingSummary");$("minutesMsg").textContent="";
  try{
-  const task="أنت سكرتير تنفيذي محترف. أعد ملخصاً تنفيذياً منظماً للاجتماع التالي باللغة العربية. استخدم عناوين واضحة: 1) الملخص التنفيذي 2) أبرز النقاط 3) القرارات المؤكدة فقط 4) مهام المتابعة مع المسؤول والموعد إن ذُكرا 5) المسائل المفتوحة والمخاطر. لا تخترع قرارات أو أسماء أو مواعيد أو أرقاماً. إذا لم يرد بند في النص فاكتب (لم يذكر). لا تنفذ أي إجراء خارجي.\nعنوان الاجتماع: "+m.title+"\nجدول الأعمال: "+(m.agenda||"غير محدد")+"\nنص الاجتماع:\n"+parsed.transcript;
+  const transcriptForSummary=parsed.transcript.slice(0,9000);
+  const task="أنت سكرتير تنفيذي محترف. أعد ملخصاً تنفيذياً منظماً للاجتماع التالي باللغة العربية. استخدم عناوين واضحة: 1) الملخص التنفيذي 2) أبرز النقاط 3) القرارات المؤكدة فقط 4) مهام المتابعة مع المسؤول والموعد إن ذُكرا 5) المسائل المفتوحة والمخاطر. لا تخترع قرارات أو أسماء أو مواعيد أو أرقاماً. إذا لم يرد بند في النص فاكتب (لم يذكر). لا حاجة لتوزيع المهمة على مختصين، يكفي CEO. لا تنفذ أي إجراء خارجي.\nعنوان الاجتماع: "+m.title+"\nجدول الأعمال: "+(m.agenda||"غير محدد")+"\nنص الاجتماع:"+(parsed.transcript.length>9000?" (مقتطف من بداية النص بسبب حد حجم الطلب)":"")+"\n"+transcriptForSummary
   const {data,error}=await db.functions.invoke("hq-core-v2",{body:{task}});
   if(error)throw new Error(error.message||"Request failed");
   if(!data||data.requires_approval||!data.final_report)throw new Error(data?.error||"لم يرجع CEO ملخصاً صالحاً.");
