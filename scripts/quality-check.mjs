@@ -77,6 +77,9 @@ if (!coreSource.includes("readJsonBody(req)") || !coreSource.includes("readGemin
 if (!appSource.includes("function safeHttpUrl(value)") || !voiceSource.includes("bidiGenerateContentSetup")) {
   fail.push("Browser links must be HTTPS-validated and voice tokens must lock their setup.");
 }
+if (!workforceSource.includes("cachedReport") || !workforceSource.includes("6 * 60 * 60 * 1000")) {
+  fail.push("Workforce report generation must use the six-hour cache to limit repeat model calls.");
+}
 if (!workforceSource.includes("fetchAiTrendRss(searchQuery)") || workforceSource.includes("tools: [{ google_search: {} }]")) {
   fail.push("Workforce trend discovery must use public RSS, not paid Google Search grounding.");
 }
