@@ -685,3 +685,86 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .login-card{width:min(440px,calc(100vw - 28px))}
 }
 @media(prefers-reduced-motion:reduce){.panel,.stat,.agent-card,.command-tile{transition:none!important}}
+
+
+
+/* Abdullah HQ | workforce development layout correction */
+#page-workforce{min-width:0}
+#page-workforce>.section-intro{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:0 0 20px;flex-wrap:wrap
+}
+#page-workforce>.section-intro>div{min-width:0;flex:1}
+#page-workforce>.section-intro h2{margin:0 0 5px;color:#f2eee5}
+#page-workforce>.section-intro p{margin:0;max-width:680px;color:#aab7c7;line-height:1.75}
+#page-workforce>.section-intro>.primary{flex:0 0 auto;min-width:150px}
+#page-workforce .skill-lab-panel{
+  display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;
+  gap:16px;padding:22px;margin:0 0 20px;border-radius:18px;
+  border:1px solid rgba(215,184,121,.22);
+  background:linear-gradient(125deg,rgba(215,184,121,.09),rgba(18,31,49,.96) 54%,rgba(24,39,59,.96));
+  box-shadow:0 12px 30px rgba(0,0,0,.12)
+}
+#page-workforce .skill-lab-mark{width:44px;height:44px;flex:none}
+#page-workforce .skill-lab-copy{min-width:0}
+#page-workforce .skill-lab-copy .eyebrow{display:block;margin:1px 0 8px;font-size:9px;letter-spacing:.13em}
+#page-workforce .skill-lab-copy h3{margin:0 0 8px;font-size:18px;line-height:1.5;color:#f2eee5}
+#page-workforce .skill-lab-copy p{max-width:920px;margin:0;color:#b9c5d2;font-size:13px;line-height:1.9}
+#page-workforce .skill-lab-flow{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:16px}
+#page-workforce .skill-lab-flow span{display:inline-flex;align-items:center;min-height:30px;padding:5px 11px;border-radius:9px;font-size:11px}
+#page-workforce .workforce-stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+  margin:0 0 18px
+}
+#page-workforce .workforce-stats .stat{min-width:0;min-height:116px;padding:16px;border-radius:15px}
+#page-workforce .workforce-stats .stat span{display:block;min-height:2.8em;line-height:1.55}
+#page-workforce .workforce-stats .stat strong{display:block;margin:5px 0;font-size:27px;line-height:1.2}
+#page-workforce .workforce-stats .stat small{display:block;line-height:1.5}
+#page-workforce .workforce-summary-panel{margin:0 0 18px;padding:20px;border-radius:17px}
+#page-workforce .workforce-summary-panel>.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#page-workforce .workforce-summary-panel>.panel-head h3{margin:4px 0 0;font-size:17px}
+#page-workforce .workforce-summary{padding:15px 17px;border:1px solid rgba(157,177,199,.13);border-radius:12px;background:rgba(5,13,24,.28);font-size:13px;line-height:2.05}
+#page-workforce .workforce-trend-radar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+#page-workforce .workforce-trend-radar>.empty-state{grid-column:1/-1;padding:16px;border:1px dashed rgba(157,177,199,.2);border-radius:12px;color:#9eacbd;line-height:1.8}
+#page-workforce .trend-signal{min-width:0;padding:15px;border-radius:13px;overflow-wrap:anywhere}
+#page-workforce .workforce-grid{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);
+  align-items:start;gap:16px
+}
+#page-workforce .workforce-grid>.panel{min-width:0;margin:0;padding:19px;border-radius:17px}
+#page-workforce .workforce-grid .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#page-workforce .workforce-grid .panel-head h3{margin:0;font-size:16px}
+#page-workforce .learning-list,#page-workforce .workforce-reports{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0}
+#page-workforce .learning-card,#page-workforce .workforce-report{
+  min-width:0;padding:15px;border:1px solid rgba(157,177,199,.16);
+  border-radius:13px;background:linear-gradient(145deg,#17283d,#122136);
+  overflow-wrap:anywhere
+}
+#page-workforce .learning-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#page-workforce .learning-card-head>div{min-width:0;flex:1}
+#page-workforce .learning-card p,#page-workforce .workforce-report p{font-size:12px;line-height:1.9}
+#page-workforce .learning-actions{display:flex;gap:8px;flex-wrap:wrap}
+#page-workforce .workforce-report summary{align-items:flex-start;line-height:1.6}
+#page-workforce .workforce-footnote{margin:16px 2px 0;padding:12px 14px;border-inline-start:2px solid #c9a96d;border-radius:8px;background:rgba(201,169,109,.055);font-size:11px;line-height:1.9}
+@media(max-width:1050px){
+  #page-workforce .workforce-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page-workforce .workforce-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  #page-workforce>.section-intro{align-items:stretch;gap:12px}
+  #page-workforce>.section-intro>.primary{width:100%}
+  #page-workforce .skill-lab-panel{grid-template-columns:1fr;padding:16px;gap:10px}
+  #page-workforce .skill-lab-copy h3{font-size:16px}
+  #page-workforce .skill-lab-flow{gap:7px}
+  #page-workforce .skill-lab-flow i{display:none}
+  #page-workforce .workforce-stats{gap:9px}
+  #page-workforce .workforce-stats .stat{min-height:106px;padding:12px}
+  #page-workforce .workforce-stats .stat strong{font-size:23px}
+  #page-workforce .workforce-summary-panel,#page-workforce .workforce-grid>.panel{padding:14px}
+  #page-workforce .workforce-trend-radar{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:390px){
+  #page-workforce .workforce-stats{grid-template-columns:minmax(0,1fr)}
+  #page-workforce .workforce-stats .stat{min-height:0}
+  #page-workforce .workforce-stats .stat span{min-height:0}
+}
