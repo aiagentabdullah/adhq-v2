@@ -176,3 +176,4 @@ $("approvalsList").addEventListener("click",async e=>{const b=e.target.closest("
 
 
 applyLang();db.auth.getSession().then(async({data})=>{if(data.session)await enterApp(data.session)});db.auth.onAuthStateChange((event,s)=>{if(event==="SIGNED_OUT"){session=null;org=null;$("app").classList.add("hidden");$("login").classList.remove("hidden")}});
+window.__ADHQ_APP_READY__ = true;
