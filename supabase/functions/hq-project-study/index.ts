@@ -427,7 +427,7 @@ Deno.serve(async (req: Request) => {
       const { error: projectStatusError } = await adminDb.from("projects").update({ status: "study_in_progress" })
         .eq("id", projectId).eq("organization_id", organizationId)
         .not("status", "in", '("completed","approved_for_execution","in_progress")');
-      if (projectStatusError) throw new Error("PROJECT_STATUS_UPDATE_FAILED: " + projectStatusError.message);
+      if (projectStatusError) console.warn("hq-project-study-project-status-update-failed", safeText(projectStatusError.message, 240));
     }
 
     try {
