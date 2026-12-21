@@ -38,9 +38,9 @@ agents=(result.data||[]).filter(a=>a.enabled&&a.authorized);
 $("count").textContent=agents.length||0;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});}
-catch(err){worldError("المتصفح لم يتمكن من تشغيل WebGL ثلاثي الأبعاد. جرّب Chrome أو فعّل تسريع الرسومات.");throw err}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$("scene").appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07111f,.027);
-const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,200);camera.position.set(17,17,22);
+catch(err){worldError("المتصفح لم يتمكن من تشغيل WebGL ثلاثي الأبعاد. جرّب Chrome أو فعّل تسريع الرسومات.");throw err}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;$("scene").appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07111f,.019);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,200);camera.position.set(17,19,24);
 scene.add(new THREE.HemisphereLight(0xa9d8ef,0x152337,2.1));const key=new THREE.DirectionalLight(0xffe4bd,3.1);key.position.set(-8,18,10);key.castShadow=true;scene.add(key);
 const floorMat=new THREE.MeshStandardMaterial({color:0x10263a,roughness:.8,metalness:.18});const floor=new THREE.Mesh(new THREE.PlaneGeometry(42,34),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.18;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(42,42,0x28506a,0x19354b);grid.position.y=-.16;scene.add(grid);
@@ -83,8 +83,133 @@ box(3.35,1.35,.035,mat(0x123b50,.35,.22),0,1.48,-4.96);
 for(let i=0;i<5;i++)box(.42,.055,.025,glow,-1.25+i*.62,1.55+(i%2)*.22,-4.92);
 box(1.8,.95,.08,dark,-10.7,2.15,-2.2);box(1.56,.7,.025,mat(0x17465a),-10.7,2.15,-2.14);
 box(1.8,.95,.08,dark,10.7,2.15,-2.2);box(1.56,.7,.025,mat(0x17465a),10.7,2.15,-2.14);
+
 label("BOARDROOM · MEETINGS",0,3.05,-3.35);
-label("ONE TEAM · ONE HQ",0,4.35,0);
+
+// Premium interior design: zoned flooring, executive office, hospitality lounge and cafe.
+function floorZone(x,z,w,d,color,roughness=.34){
+  const base=box(w,.075,d,mat(color,.16,roughness),x,.34,z);
+  base.receiveShadow=true;
+  return base;
+}
+function cylinder(radiusTop,radiusBottom,height,material,x,y,z,segments=24){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(radiusTop,radiusBottom,height,segments),material);
+  m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function sphere(radius,material,x,y,z){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(radius,18,14),material);
+  m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
+}
+function roundedSeat(x,z,rotation=0,material=mat(0x34556a,.08,.82)){
+  const seat=box(1.45,.28,.78,material,x,.66,z);seat.rotation.y=rotation;
+  const back=box(1.45,.82,.2,material,x,.99,z-.28);back.rotation.y=rotation;
+  const cushion=box(1.12,.09,.54,mat(0x9a8061,.05,.9),x,.84,z+.02);cushion.rotation.y=rotation;
+}
+function floorInlay(x,z,w,d,color){
+  const m=box(w,.018,d,mat(color,.35,.28),x,.395,z);m.receiveShadow=true;return m;
+}
+// Distinct stone, timber and carpet surfaces make the open-plan floor legible.
+const tileA=mat(0x536777,.12,.42),tileB=mat(0x435b6b,.12,.46);
+for(let ix=0;ix<15;ix++)for(let iz=0;iz<11;iz++){
+  const x=-14+ix*2,z=-10+iz*2;
+  const tile=new THREE.Mesh(new THREE.BoxGeometry(1.94,.025,1.94),(ix+iz)%2?tileA:tileB);
+  tile.position.set(x,.315,z);tile.receiveShadow=true;scene.add(tile);
+}
+floorZone(0,5.05,28.2,10.3,0x263e4d,.48); // open office carpet
+floorZone(0,-3.35,9.1,4.25,0x53606a,.34); // boardroom stone
+floorZone(-10.3,-4.8,7.7,9.1,0x5b493c,.58); // CEO timber
+floorZone(10.2,-4.8,8.2,9.1,0x4b625f,.52); // hospitality timber
+// Subtle brass floor borders and wayfinding lines.
+for(const [x,z,w,d] of [[0,5.05,28.4,10.5],[0,-3.35,9.25,4.4],[-10.3,-4.8,7.85,9.25],[10.2,-4.8,8.35,9.25]]){
+  const edge=mat(0xb99a68,.62,.3);
+  box(w,.025,.045,edge,x,.405,z-d/2);box(w,.025,.045,edge,x,.405,z+d/2);
+  box(.045,.025,d,edge,x-w/2,.405,z);box(.045,.025,d,edge,x+w/2,.405,z);
+}
+// Executive office: glass partitions, executive desk, visitor seating and bookcase.
+for(const [x,z,w,d] of [[-10.3,-9.15,7.7,.09],[-14.15,-4.8,.09,8.7],[-6.45,-4.8,.09,8.7]]){
+  const partition=new THREE.Mesh(new THREE.BoxGeometry(w,2.45,d),roomGlass);
+  partition.position.set(x,1.55,z);partition.castShadow=true;scene.add(partition);
+}
+box(2.7,.13,1.25,mat(0x604733,.25,.35),-10.3,1.0,-5.0);
+box(2.3,.055,.9,mat(0x9a7952,.3,.35),-10.3,1.095,-5.0);
+box(1.05,.78,.08,dark,-10.3,1.55,-5.42);
+box(.92,.58,.025,mat(0x174b5c,.35,.22),-10.3,1.55,-5.37);
+roundedSeat(-10.3,-6.15,0,mat(0x253e54,.12,.7));
+roundedSeat(-12.15,-3.25,Math.PI/2,mat(0x38586b,.08,.78));
+roundedSeat(-8.45,-3.25,-Math.PI/2,mat(0x38586b,.08,.78));
+const execTable=cylinder(.62,.62,.12,gold,-10.3,.78,-3.25,32);
+cylinder(.12,.18,.72,dark,-10.3,.42,-3.25,20);
+for(let i=0;i<4;i++){
+  box(.72,.12,.12,mat(0x694c38),-13.55+i*.95,1.15,-8.65);
+  box(.72,.055,.07,mat(0xc2a16e),-13.55+i*.95,1.24,-8.65);
+}
+label("CEO · EXECUTIVE SUITE",-10.3,3.25,-4.8);
+// Bookshelf and indoor greenery.
+box(.22,1.95,.48,mat(0x634b39),-13.45,1.35,-7.0);
+for(let j=0;j<4;j++)box(.24,.045,.55,gold,-13.45,0.72+j*.42,-7.0);
+for(let j=0;j<9;j++)box(.1,.28,.12,mat([0x547d83,0xb58b5d,0x718d78][j%3]),-13.42+(j%3)*.065,.9+Math.floor(j/3)*.39,-7.0);
+// Hospitality: comfortable lounge, low tables and a dedicated coffee counter.
+for(const [x,z,rot] of [[8.0,-6.9,Math.PI/2],[12.2,-6.9,-Math.PI/2],[8.0,-3.2,Math.PI/2],[12.2,-3.2,-Math.PI/2]])roundedSeat(x,z,rot,mat(0x315d5b,.06,.82));
+box(2.4,.2,1.05,mat(0x684d39,.2,.4),10.1,.63,-5.05);
+box(2.1,.07,.82,mat(0xb18b60,.25,.3),10.1,.77,-5.05);
+for(const x of [9.15,11.05])cylinder(.035,.035,.48,gold,x,.49,-5.05,12);
+// Coffee island and display shelves along the eastern perimeter.
+box(5.8,.18,.95,mat(0x263d49,.35,.3),10.1,1.0,-9.0);
+box(5.7,.055,.88,mat(0xbaa17b,.28,.25),10.1,1.12,-9.0);
+box(1.0,.72,.62,dark,8.2,1.52,-9.0); // espresso machine
+box(.76,.48,.045,mat(0x172b39,.45,.22),8.2,1.56,-8.66);
+for(let i=0;i<3;i++){
+  cylinder(.11,.11,.2,mat(0xf0e5d0,.05,.28),9.35+i*.48,1.31,-8.78,20);
+  cylinder(.075,.075,.035,gold,9.35+i*.48,1.43,-8.78,20);
+}
+box(1.35,.55,.55,mat(0x385d53),12.05,1.43,-9.0); // chilled water / snack station
+box(1.1,.38,.035,mat(0x183c42),12.05,1.48,-8.71);
+label("CAFE · COFFEE & REFRESHMENTS",10.1,3.15,-7.1);
+// Dining table with six chairs and a compact food counter.
+box(2.7,.13,1.35,mat(0x76573e,.12,.48),10.1,.88,-1.45);
+for(const x of [9.0,11.2])for(const z of [-2.35,-.55]){
+  box(.52,.12,.52,mat(0x304b59),x,.57,z);
+  box(.52,.55,.09,mat(0x304b59),x,.88,z-.22);
+}
+box(3.6,.16,.65,mat(0x4c625b),10.1,.92,.05);
+box(3.5,.045,.58,mat(0xb59b72),10.1,1.02,.05);
+for(let i=0;i<4;i++)box(.48,.28,.34,mat(0x8b7259),8.75+i*.9,1.22,.05);
+label("TEAM LOUNGE · DINING",10.1,3.15,-2.7);
+// Workstation upgrades: desk lamps, personal storage, plants and task lighting.
+avatars.forEach((a,i)=>{
+  const x=-11.5+(i%6)*4.6,z=Math.floor(i/6)===0?2.7:7.0;
+  cylinder(.035,.045,.58,gold,x+.57,1.18,z+.05,12);
+  sphere(.13,glow,x+.57,1.49,z+.05);
+  box(.42,.42,.42,mat(0x425d69,.15,.55),x-.62,.53,z+.53);
+  box(.32,.28,.32,mat(0x4d7669,.05,.82),x+.83,.48,z-.12);
+  for(let p=0;p<3;p++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(.11,.42,7),mat(0x3d9874,.02,.8));
+    leaf.position.set(x+.83+(p-1)*.1,.82,z-.12);leaf.rotation.z=(p-1)*.35;scene.add(leaf);
+  }
+});
+// Warm pendant lights over the meeting table, executive suite and cafe.
+function pendant(x,z,brightness=1.4){
+  const cable=box(.025,1.15,.025,dark,x,3.05,z);
+  cylinder(.18,.3,.16,gold,x,2.43,z,24);
+  const lamp=new THREE.PointLight(0xffdca8,brightness,7,2);lamp.position.set(x,2.25,z);scene.add(lamp);
+  sphere(.075,mat(0xffe4b7,.05,.2),x,2.3,z);
+}
+for(const [x,z] of [[-1.8,-3.3],[0,-3.3],[1.8,-3.3]])pendant(x,z,1.5);
+for(const [x,z] of [[-12.2,-5.2],[-8.4,-5.2]])pendant(x,z,1.2);
+for(const [x,z] of [[8.6,-5.2],[10.2,-5.2],[11.8,-5.2]])pendant(x,z,1.35);
+// Linear architectural light rails illuminate the open workspace evenly.
+for(const z of [1.0,5.0,9.0]){
+  box(23,.055,.08,mat(0x9ab8bf,.55,.25),0,3.12,z);
+  for(let x=-10;x<=10;x+=4){
+    const lamp=new THREE.PointLight(0xc9f4ed,.62,8,2);lamp.position.set(x,2.85,z);scene.add(lamp);
+    box(.72,.045,.22,mat(0xdaf8ed,.25,.22),x,3.05,z);
+  }
+}
+// More balanced ambient illumination and softer daylight from the open roof.
+scene.add(new THREE.AmbientLight(0xc6dce8,.55));
+const fill=new THREE.DirectionalLight(0xc4e6ff,1.25);fill.position.set(12,13,-12);scene.add(fill);
+const warm=new THREE.DirectionalLight(0xffd5a0,.72);warm.position.set(-12,9,-3);scene.add(warm);
+
 // Landscaping stays around the perimeter of the single connected workplace.
 for(let i=0;i<30;i++){const x=(Math.random()-.5)*38,z=(Math.random()-.5)*29;if(Math.abs(x)<14&&Math.abs(z)<10)continue;box(.16,.7,.16,mat(0x80684b),x,.25,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.52,1),mat(0x236b5a));crown.position.set(x,.9,z);crown.castShadow=true;scene.add(crown)}
 // Human-like AI staff: tailored jackets, heads, hair, arms, legs and workstation props.
@@ -161,9 +286,9 @@ agents.slice(0,18).forEach((a,i)=>{const person=createPerson(a,i);pose(person,tr
 
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();const buildings=scene.children.filter(o=>o.isMesh&&o.geometry.type==="BoxGeometry");renderer.domElement.addEventListener("pointerdown",e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(buildings)[0];if(hit){const x=hit.object.position.x,z=hit.object.position.z;cameraTarget.set(x,0,z);}});
 const cameraTarget=new THREE.Vector3(0,0,0);
-$("viewAll").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,0);radius=30;$("agentDetail").classList.remove("show");renderAgents()});
-$("viewBoard").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,-3.3);radius=19;$("agentDetail").classList.remove("show");renderAgents()});
-$("viewCEO").addEventListener("click",()=>{const ceo=agents.find(a=>/ceo|chief executive|الرئيس التنفيذي/i.test((a.name||"")+" "+(a.agent_role||"")));if(ceo)focusAgent(ceo.id);else{cameraTarget.set(-11,0,-2);radius=20}});
+$("viewAll").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,0);radius=34;$("agentDetail").classList.remove("show");renderAgents()});
+$("viewBoard").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,-3.3);radius=18;$("agentDetail").classList.remove("show");renderAgents()});
+$("viewCEO").addEventListener("click",()=>{const ceo=agents.find(a=>/ceo|chief executive|الرئيس التنفيذي/i.test((a.name||"")+" "+(a.agent_role||"")));if(ceo)focusAgent(ceo.id);else{cameraTarget.set(-10.3,0,-4.8);radius=14}});
 let drag=false,lastX=0,lastY=0,theta=.68,phi=.98,radius=30;renderer.domElement.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener("pointerup",()=>drag=false);addEventListener("pointermove",e=>{if(!drag)return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.25,Math.min(1.35,phi+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("wheel",e=>{radius=Math.max(17,Math.min(48,radius+e.deltaY*.025))},{passive:true});
 function animate(t){
  requestAnimationFrame(animate);const time=t*.001,dt=Math.min(clock.getDelta(),.04);
@@ -190,7 +315,7 @@ function agentState(id){const avatar=avatars.find(x=>x.agent.id===id);if(!avatar
 function renderAgents(){const names=agents.slice(0,18).map(a=>{const state=agentState(a.id);return `<button class="agent ${selectedAgentId===a.id?"selected":""}" data-agent="${escapeHtml(a.id)}"><i class="orb"></i><div>${escapeHtml(a.name)}<small>${escapeHtml(a.agent_role||"AI Agent")}</small></div><span class="agent-status">${state}</span></button>`}).join("");$("agents").innerHTML=names||'<div class="agent">لا يوجد وكلاء مفعّلون للعرض</div>';$("agents").querySelectorAll("[data-agent]").forEach(el=>el.addEventListener("click",()=>focusAgent(el.dataset.agent)))}
 function focusAgent(id){const a=avatars.find(x=>x.agent.id===id);if(!a)return;selectedAgentId=id;cameraTarget.set(a.g.position.x,0,a.g.position.z);$("agentDetail").classList.add("show");$("detailName").textContent=a.agent.name;$("detailRole").textContent=a.agent.agent_role||"AI Agent";$("detailStatus").textContent=agentState(id);renderAgents()}
 function escapeHtml(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"An open-roof cutaway view of the corporate HQ. Every agent has a professional live-work dashboard at their workstation, with task queues, KPIs and progress indicators.":"مقر شركة مفتوح من الأعلى بلا سقف حتى تظهر جميع التفاصيل. أمام كل وكيل شاشة عمل احترافية تعرض المهام ومؤشرات الأداء ونسب الإنجاز، ويتنقل الفريق بين المكاتب وغرفة الاجتماعات.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);renderAgents()}
+function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"A complete executive workplace with professional workstations, CEO suite, boardroom, lounge, coffee bar and dining area, finished with zoned flooring and architectural lighting.":"مقر تنفيذي متكامل: مكاتب احترافية، جناح CEO، قاعة اجتماعات، صالة استراحة ومقهى ومنطقة طعام، مع أرضيات متنوعة وإضاءة معمارية واضحة.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);renderAgents()}
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";setLang();if(selectedAgentId)focusAgent(selectedAgentId)});
 setInterval(()=>{if(selectedAgentId){const a=avatars.find(x=>x.agent.id===selectedAgentId);if(a)$("detailStatus").textContent=agentState(selectedAgentId)}renderAgents()},1800);
 setLang();$("loading").classList.add("off");
