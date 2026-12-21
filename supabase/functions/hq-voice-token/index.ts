@@ -61,7 +61,11 @@ Deno.serve(async (req: Request) => {
     if (!ceo) return reply({ error: "AUTHORIZED_CEO_NOT_FOUND" }, 409, origin);
 
     const now = Date.now();
-    const tokenResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
+    const tokenController = new AbortController();
+    const tokenTimer = setTimeout(() => tokenController.abort(), 10000);
+    let tokenResponse: Response;
+    try {
+      tokenResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -72,8 +76,12 @@ Deno.serve(async (req: Request) => {
         expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
         newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
         // Keep session configuration in the WebSocket setup message; token only authenticates.
-      })
-    });
+      }),
+      signal: tokenController.signal
+      });
+    } finally {
+      clearTimeout(tokenTimer);
+    }
 
     const tokenData = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !tokenData.name) {
