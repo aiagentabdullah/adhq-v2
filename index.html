@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b1220"><title>ADHQ | Executive Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=project-intelligence-1">
+<link rel="stylesheet" href="./assets/style.css?v=project-intelligence-2">
 </head>
 <body>
 <div id="login" class="login-wrap">
@@ -62,7 +62,7 @@
         <article class="stat"><span data-i18n="skillsApproved">مهارات معتمدة</span><strong id="workforceStatApproved">0</strong><small data-i18n="activeLearning">تغذي تعليمات الوكلاء</small></article>
         <article class="stat"><span data-i18n="agentsReviewed">الوكلاء المشمولون</span><strong id="workforceStatAgents">0</strong><small data-i18n="enabledWorkforce">من القوى العاملة المفعّلة</small></article>
       </div>
-      <article class="panel workforce-summary-panel"><div class="panel-head"><div><span class="eyebrow">CEO DAILY REVIEW</span><h3 data-i18n="latestExecutiveReport">آخر تقرير تنفيذي</h3></div><span id="workforceReportDate" class="badge">—</span></div><div id="workforceSummary" class="workforce-summary" data-i18n="noWorkforceReport">لا يوجد تقرير بعد. أنشئ التقرير الأول لبدء دورة التطوير.</div><div id="workforceMsg" class="message" role="status"></div></article>
+      <article class="panel workforce-summary-panel"><div class="panel-head"><div><span class="eyebrow">CEO DAILY REVIEW</span><h3 data-i18n="latestExecutiveReport">آخر تقرير تنفيذي</h3></div><span id="workforceReportDate" class="badge">—</span></div><div id="workforceSummary" class="workforce-summary" data-i18n="noWorkforceReport">لا يوجد تقرير بعد. أنشئ التقرير الأول لبدء دورة التطوير.</div><div id="workforceTrendRadar" class="workforce-trend-radar"><div class="empty-state">سيظهر هنا أحدث ما يرصد من اتجاهات الذكاء الاصطناعي بعد تشغيل الرصد اليومي.</div></div><div id="workforceMsg" class="message" role="status"></div></article>
       <div class="grid-two workforce-grid"><article class="panel"><div class="panel-head"><h3 data-i18n="learningRegister">سجل المهارات والتطوير</h3><span class="badge">MANAGER REVIEW</span></div><div id="learningList" class="learning-list"></div></article><article class="panel"><div class="panel-head"><h3 data-i18n="reportArchive">أرشيف التقارير اليومية</h3><span class="badge">DAILY</span></div><div id="workforceReportsList" class="workforce-reports"></div></article></div>
       <p class="workforce-footnote" data-i18n="learningNote">المهارات المقترحة لا تُطبّق تلقائياً. عند اعتمادها، تُضاف كمعرفة تشغيلية مساعدة في تشغيلات الوكيل التالية، ولا تغيّر نموذج الذكاء أو صلاحياته.</p>
     </section>
@@ -101,6 +101,6 @@
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل مكتبة الدخول من CDN. تحقق من اتصال الإنترنت أو مانع المحتوى.'"></script>
-<script src="./assets/app.js?v=project-intelligence-1" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
+<script src="./assets/app.js?v=project-intelligence-2" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
 <script>setTimeout(()=>{if(!window.__ADHQ_APP_READY__){const m=document.getElementById("loginMsg");if(m&&!m.textContent)m.textContent="تعذر تشغيل التطبيق. قد يكون ملف JavaScript محجوباً أو لم يتم تحميله. حدّث الصفحة."; }},1800);</script>
 </body></html>
