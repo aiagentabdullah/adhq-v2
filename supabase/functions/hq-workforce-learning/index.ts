@@ -41,7 +41,9 @@ async function askGemini(prompt: string): Promise<any> {
       }),
       signal: controller.signal
     });
-    const data = await res.json().catch(() => ({}));
+    const rawResponse = await readLimitedResponseText(res, 1_500_000);
+    let data: any = {};
+    try { data = JSON.parse(rawResponse); } catch { throw new Error("GEMINI_INVALID_JSON"); }
     if (!res.ok) throw new Error("GEMINI_HTTP_" + res.status + ": " + String(data?.error?.message || "").slice(0, 220));
     const text = (data?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("").trim();
     if (!text) throw new Error("GEMINI_EMPTY_RESPONSE");
