@@ -1,0 +1,77 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const root = process.cwd();
+const ignored = new Set([".git", "node_modules", ".deno"]);
+const files = [];
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    if (ignored.has(name)) continue;
+    const full = path.join(dir, name);
+    const stat = statSync(full);
+    if (stat.isDirectory()) walk(full);
+    else files.push(full);
+  }
+}
+walk(root);
+
+const fail = [];
+const check = (label, source, module = true) => {
+  const args = ["--check", ...(module ? ["--input-type=module"] : [])];
+  const result = spawnSync(process.execPath, args, { input: source, encoding: "utf8" });
+  if (result.status !== 0) fail.push(label + ": " + (result.stderr || result.stdout).trim());
+};
+
+const jsFiles = files.filter(file => /\.(?:js|mjs|cjs)$/i.test(file));
+for (const file of jsFiles) {
+  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+  if (result.status !== 0) fail.push(path.relative(root, file) + ": " + (result.stderr || result.stdout).trim());
+}
+
+const htmlFiles = files.filter(file => /\.html?$/i.test(file));
+let inlineScriptCount = 0;
+let localReferenceCount = 0;
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  const relFile = path.relative(root, file);
+  const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+  for (const match of html.matchAll(scripts)) {
+    if (/\bsrc\s*=/.test(match[1]) || !match[2].trim()) continue;
+    if (/application\/ld\+json/i.test(match[1])) continue;
+    check(relFile + " inline script " + (++inlineScriptCount), match[2], true);
+  }
+
+  const refs = /<(?:script|link|img|source|a)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["'][^>]*>/gi;
+  for (const match of html.matchAll(refs)) {
+    const value = match[1].trim();
+    if (!value || value.startsWith("#") || /^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(value)) continue;
+    const clean = decodeURIComponent(value.split(/[?#]/, 1)[0]);
+    const target = path.resolve(path.dirname(file), clean || ".");
+    const resolved = existsSync(target) && statSync(target).isDirectory() ? path.join(target, "index.html") : target;
+    localReferenceCount++;
+    if (!existsSync(resolved)) fail.push(relFile + ": missing local asset " + value);
+  }
+}
+
+const htmlText = htmlFiles.map(file => readFileSync(file, "utf8")).join("\n");
+if (/@supabase\/supabase-js@(?:2|latest)(?:\/|["'])/i.test(htmlText)) {
+  fail.push("Unpinned Supabase browser SDK detected. Pin an exact version.");
+}
+if (!/safeHttpUrl\(c\.source_url\)/.test(readFileSync(path.join(root, "study.html"), "utf8")) ||
+    !/safeHttpUrl\(s\.url\)/.test(readFileSync(path.join(root, "study.html"), "utf8"))) {
+  fail.push("Project study external links must be validated as HTTPS before rendering.");
+}
+
+const browserSources = files.filter(file => /\.(?:html|js|mjs|cjs)$/i.test(file) && !file.includes(path.sep + "supabase" + path.sep));
+const browserText = browserSources.map(file => readFileSync(file, "utf8")).join("\n");
+if (/\bAIza[0-9A-Za-z_-]{20,}\b/.test(browserText) || /\bsb_secret_[A-Za-z0-9_-]+\b/.test(browserText)) {
+  fail.push("A private API key pattern was found in browser-facing source.");
+}
+
+console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
+if (fail.length) {
+  console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
+  process.exit(1);
+}
+console.log("Static quality checks passed.");
