@@ -89,9 +89,9 @@
         <div class="currency-topline"><div><span class="eyebrow" data-i18n="currencyEyebrow">CURRENCY CONVERTER</span><h3 data-i18n="currencyCardTitle">تحويل سريع وواضح</h3></div><button id="currencyRefresh" class="ghost" type="button">↻ <span data-i18n="currencyRefresh">تحديث السعر</span></button></div>
         <div class="currency-fields">
           <div class="currency-field"><label for="currencyAmount" data-i18n="currencyAmount">المبلغ</label><input id="currencyAmount" type="number" min="0" step="any" inputmode="decimal" value="1" autocomplete="off"></div>
-          <div class="currency-field"><label for="currencyFrom" data-i18n="currencyFrom">من العملة</label><select id="currencyFrom"><option value="SAR">SAR · Saudi Riyal</option></select></div>
+          <div class="currency-field"><label for="currencyFromSearch" data-i18n="currencyFrom">من العملة</label><input id="currencyFromSearch" class="currency-search" type="search" data-i18n-placeholder="currencySearchPlaceholder" placeholder="ابحث باسم العملة أو رمزها…" autocomplete="off"><select id="currencyFrom" aria-label="From currency"><option value="SAR">SAR · Saudi Riyal</option></select></div>
           <button id="currencySwap" class="currency-swap" type="button" aria-label="Swap currencies" title="Swap currencies">⇄</button>
-          <div class="currency-field"><label for="currencyTo" data-i18n="currencyTo">إلى العملة</label><select id="currencyTo"><option value="USD">USD · US Dollar</option></select></div>
+          <div class="currency-field"><label for="currencyToSearch" data-i18n="currencyTo">إلى العملة</label><input id="currencyToSearch" class="currency-search" type="search" data-i18n-placeholder="currencySearchPlaceholder" placeholder="ابحث باسم العملة أو رمزها…" autocomplete="off"><select id="currencyTo" aria-label="To currency"><option value="USD">USD · US Dollar</option></select></div>
         </div>
         <div class="currency-result" aria-live="polite">
           <span data-i18n="currencyResult">المبلغ بعد التحويل</span>
@@ -130,6 +130,6 @@
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل مكتبة الدخول من CDN. تحقق من اتصال الإنترنت أو مانع المحتوى.'"></script>
-<script src="./assets/app.js?v=project-intelligence-2" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
+<script src="./assets/app.js?v=currency-search-readable-1" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
 <script>setTimeout(()=>{if(!window.__ADHQ_APP_READY__){const m=document.getElementById("loginMsg");if(m&&!m.textContent)m.textContent="تعذر تشغيل التطبيق. قد يكون ملف JavaScript محجوباً أو لم يتم تحميله. حدّث الصفحة."; }},1800);</script>
 </body></html>
