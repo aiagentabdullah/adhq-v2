@@ -97,8 +97,8 @@ if (!appSource.includes("function safeHttpUrl(value)") || !voiceSource.includes(
 if (!workforceSource.includes("cachedReport") || !workforceSource.includes("6 * 60 * 60 * 1000")) {
   fail.push("Workforce report generation must use the six-hour cache to limit repeat model calls.");
 }
-if (!workforceSource.includes("fetchAiTrendRss(searchQuery)") || workforceSource.includes("tools: [{ google_search: {} }]")) {
-  fail.push("Workforce trend discovery must use public RSS, not paid Google Search grounding.");
+if (!workforceSource.includes("fetchAiTrendRss(query)") || !workforceSource.includes("Promise.allSettled(searchQueries.map") || workforceSource.includes("tools: [{ google_search: {} }]")) {
+  fail.push("Workforce trend discovery must use resilient public RSS searches, not paid Google Search grounding.");
 }
 if (!voiceSource.includes('const MODEL = "models/gemini-4-live"') || voiceSource.includes('const MODEL = "models/gemini-live-1"') || !appSource.includes('const voiceModel=data.model||"models/gemini-4-live"')) {
   fail.push("Voice model must be selected by the server using the free-tier-compatible model.");
