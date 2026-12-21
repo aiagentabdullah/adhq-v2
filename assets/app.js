@@ -99,7 +99,7 @@ function playPCM(base64){
 }
 async function startMic(){
  micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
- micContext=new AudioContext({sampleRate:16000});await micContext.resume();micSource=micContext.createMediaStreamSource(micStream);micProcessor=micContext.createScriptProcessor(4096,1,1);const silent=micContext.createGain();silent.gain.value=0;
+ micContext=new AudioContext({sampleRate:16000});await micContext.resume();micSource=micContext.createMediaStreamSource(micStream);micProcessor=micContext.createScriptProcessor(2048,1,1);const silent=micContext.createGain();silent.gain.value=0;
  micProcessor.onaudioprocess=e=>{if(voiceMuted||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;const pcm=floatToPCM(resample16k(e.inputBuffer.getChannelData(0),micContext.sampleRate));liveSocket.send(JSON.stringify({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:bytesToBase64(pcm)}}}))};
  micSource.connect(micProcessor);micProcessor.connect(silent);silent.connect(micContext.destination);
 }
@@ -116,6 +116,7 @@ async function connectLiveVoice(){
   liveSocket.onerror=()=>{clearTimeout(timer);reject(new Error("تعذر الاتصال بخدمة Gemini Live"))};
   liveSocket.onmessage=async e=>{
    let raw=e.data;if(raw instanceof Blob)raw=await raw.text();let p;try{p=JSON.parse(raw)}catch{return}
+   if(p.error){clearTimeout(timer);reject(new Error(p.error.message||"رفض Gemini إعداد الجلسة"));return}
    if(p.setupComplete){ready=true;clearTimeout(timer);resolve()}
    const c=p.serverContent||{};
    const it=c.inputTranscription?.text||c.input_transcription?.text,ot=c.outputTranscription?.text||c.output_transcription?.text;
