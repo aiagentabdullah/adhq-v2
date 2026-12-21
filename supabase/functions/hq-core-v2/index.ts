@@ -138,9 +138,9 @@ Deno.serve(async (req: Request) => {
         const learningContext = relevant.map((item: any) =>
           "- " + item.skill_name + " [" + item.skill_category + ", confidence " + item.confidence + "]: " +
           String(item.evidence || "").slice(0, 260) + " | Guidance: " + String(item.recommended_action || "").slice(0, 220)
-        ).join("\\n");
+        ).join("\n");
         agent.system_prompt = (agent.system_prompt || ("أنت مختص " + agent.agent_role + ".")) +
-          "\\n\\nمعرفة تشغيلية معتمدة من مدير الشركة (استخدمها كإرشادات مساعدة، وليست حقائق تتجاوز بيانات المهمة):\\n" +
+          "\n\\nمعرفة تشغيلية معتمدة من مدير الشركة (استخدمها كإرشادات مساعدة، وليست حقائق تتجاوز بيانات المهمة):\\n" +
           learningContext.slice(0, 5000);
       }
     }
@@ -250,13 +250,13 @@ Deno.serve(async (req: Request) => {
       "COO": /\\bCOO\\b|مدير العمليات|المدير التشغيلي|العمليات/i,
       "CMO": /\\bCMO\\b|مدير التسويق|التسويق|النمو التسويقي/i,
       "CTO": /\\bCTO\\b|مدير التقنية|المدير التقني|التقنية|التكنولوجيا/i,
-      "Data & BI": /Data\\s*&\\s*BI|تحليل البيانات|ذكاء الأعمال|البيانات ومؤشرات الأداء/i,
-      "Business Development": /Business\\s*Development|تطوير الأعمال|تطوير الاعمال|الشراكات والمبيعات/i,
-      "CHRO": /\\bCHRO\\b|الموارد البشرية|مدير الموارد البشرية/i,
-      "Legal & Compliance": /Legal\\s*&\\s*Compliance|الشؤون القانونية|الامتثال/i,
+      "Data & BI": /Data\s*&\s*BI|تحليل البيانات|ذكاء الأعمال|البيانات ومؤشرات الأداء/i,
+      "Business Development": /Business\s*Development|تطوير الأعمال|تطوير الاعمال|الشراكات والمبيعات/i,
+      "CHRO": /\bCHRO\b|الموارد البشرية|مدير الموارد البشرية/i,
+      "Legal & Compliance": /Legal\s*&\s*Compliance|الشؤون القانونية|الامتثال/i,
       "Cybersecurity": /Cybersecurity|الأمن السيبراني|الأمن المعلوماتي/i,
-      "Product Manager": /Product\\s*Manager|مدير المنتج|إدارة المنتج/i,
-      "Ventures Manager": /Ventures\\s*Manager|الاستثمارات والمشاريع|مدير الاستثمارات/i
+      "Product Manager": /Product\s*Manager|مدير المنتج|إدارة المنتج/i,
+      "Ventures Manager": /Ventures\s*Manager|الاستثمارات والمشاريع|مدير الاستثمارات/i
     };
     const explicitSpecialists = activeAgents.filter((a: any) =>
       a.id !== ceo.id && roleAliases[a.name]?.test(taskText)
