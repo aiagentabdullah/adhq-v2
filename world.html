@@ -17,16 +17,28 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const $=id=>document.getElementById(id);let lang="ar",agents=[],orgId=null,selectedAgentId=null;
+function worldError(message){
+  const box=$("loading");box.classList.remove("off");box.style.padding="28px";box.style.textAlign="center";box.style.lineHeight="2";
+  box.innerHTML='<div style="max-width:560px"><strong style="font-size:18px">تعذر تشغيل عالم الشركة</strong><br><span style="color:#c5d3df;font-size:13px">'+escapeHtml(message)+'</span><br><button class="pill" style="margin-top:16px" onclick="location.reload()">إعادة المحاولة</button> <a class="pill" href="./">العودة لمركز القيادة</a></div>';
+}
+window.addEventListener("error",e=>{if($("loading")&&!$("loading").classList.contains("off"))worldError("حدث خطأ أثناء تحميل المشهد. حدّث الصفحة أو ارجع لمركز القيادة.")});
+window.addEventListener("unhandledrejection",()=>{if($("loading")&&!$("loading").classList.contains("off"))worldError("تعذر الاتصال بخدمة تسجيل الدخول أو تحميل بيانات الشركة.")});
+if(!window.supabase?.createClient){worldError("تعذر تحميل مكتبة الاتصال. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.");throw new Error("Supabase client library unavailable")}
 const supabase=window.supabase.createClient("https://ujrfygzdgeavokyiruuy.supabase.co","sb_publishable_iTlw4aMze0fRi710eoRo-Q_MqyXpQEc",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const sessionResult=await supabase.auth.getSession();if(!sessionResult.data.session){location.href="./";throw new Error("Authentication required")}
+const sessionResult=await supabase.auth.getSession();
+if(sessionResult.error) {worldError("تعذر التحقق من جلسة الدخول. ارجع لمركز القيادة وسجل الدخول من جديد.");throw sessionResult.error}
+if(!sessionResult.data.session){$("loading").textContent="يلزم تسجيل الدخول أولاً، جارٍ تحويلك لمركز القيادة…";setTimeout(()=>location.href="./",900);throw new Error("Authentication required")}
 const user=sessionResult.data.session.user;
 const membership=await supabase.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();
-if(membership.error||!membership.data){location.href="./";throw new Error("No organization membership")}
+if(membership.error||!membership.data){worldError("لم يتم العثور على عضوية الشركة لهذا الحساب. تحقق من تسجيل الدخول والصلاحيات.");throw membership.error||new Error("No organization membership")}
 orgId=membership.data.organization_id;
 const result=await supabase.from("ai_agents").select("id,name,agent_role,enabled,authorized").eq("organization_id",orgId).order("name");
-if(!result.error)agents=(result.data||[]).filter(a=>a.enabled&&a.authorized);
+if(result.error){worldError("تم تسجيل الدخول، لكن تعذر تحميل قائمة الوكلاء. تحقق من صلاحيات قراءة ai_agents.");throw result.error}
+agents=(result.data||[]).filter(a=>a.enabled&&a.authorized);
 $("count").textContent=agents.length||0;
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$("scene").appendChild(renderer.domElement);
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});}
+catch(err){worldError("المتصفح لم يتمكن من تشغيل WebGL ثلاثي الأبعاد. جرّب Chrome أو فعّل تسريع الرسومات.");throw err}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$("scene").appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07111f,.027);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,200);camera.position.set(17,17,22);
 scene.add(new THREE.HemisphereLight(0xa9d8ef,0x152337,2.1));const key=new THREE.DirectionalLight(0xffe4bd,3.1);key.position.set(-8,18,10);key.castShadow=true;scene.add(key);
@@ -152,7 +164,7 @@ const cameraTarget=new THREE.Vector3(0,0,0);
 $("viewAll").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,0);radius=30;$("agentDetail").classList.remove("show");renderAgents()});
 $("viewBoard").addEventListener("click",()=>{selectedAgentId=null;cameraTarget.set(0,0,-3.3);radius=19;$("agentDetail").classList.remove("show");renderAgents()});
 $("viewCEO").addEventListener("click",()=>{const ceo=agents.find(a=>/ceo|chief executive|الرئيس التنفيذي/i.test((a.name||"")+" "+(a.agent_role||"")));if(ceo)focusAgent(ceo.id);else{cameraTarget.set(-11,0,-2);radius=20}});
-let drag=false,lastX=0,lastY=0,theta=.68,phi=.83,radius=30;renderer.domElement.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener("pointerup",()=>drag=false);addEventListener("pointermove",e=>{if(!drag)return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.25,Math.min(1.35,phi+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("wheel",e=>{radius=Math.max(17,Math.min(48,radius+e.deltaY*.025))},{passive:true});
+let drag=false,lastX=0,lastY=0,theta=.68,phi=.98,radius=30;renderer.domElement.addEventListener("pointerdown",e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener("pointerup",()=>drag=false);addEventListener("pointermove",e=>{if(!drag)return;theta-=(e.clientX-lastX)*.006;phi=Math.max(.25,Math.min(1.35,phi+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY});renderer.domElement.addEventListener("wheel",e=>{radius=Math.max(17,Math.min(48,radius+e.deltaY*.025))},{passive:true});
 function animate(t){
  requestAnimationFrame(animate);const time=t*.001,dt=Math.min(clock.getDelta(),.04);
  avatars.forEach((a,i)=>{
@@ -171,7 +183,7 @@ function animate(t){
    if(a.walking){const stride=Math.sin(time*8+a.phase);a.legs.forEach((v,j)=>v.rotation.x=stride*(j===0?-.55:.55));a.arms.forEach((v,j)=>v.rotation.x=stride*(j===0?.42:-.42));a.g.position.y=.24+Math.abs(Math.sin(time*8+a.phase))*.045}
    else{a.g.position.y=.24;if(a.mode==="working"){a.arms.forEach((v,j)=>{v.rotation.x=-.52+Math.sin(time*2.2+a.phase+j)*.07});a.head.rotation.y=Math.sin(time*.7+a.phase)*.08}else{a.legs.forEach(v=>v.rotation.x=a.mode==="meeting"?0:v.rotation.x);a.arms.forEach((v,j)=>v.rotation.x=a.mode==="meeting"?Math.sin(time*1.4+a.phase+j)*.12:v.rotation.x)}}
  });
- camera.position.set(cameraTarget.x+Math.sin(theta)*Math.sin(phi)*radius,cameraTarget.y+Math.cos(phi)*radius*.72,cameraTarget.z+Math.cos(theta)*Math.sin(phi)*radius);camera.lookAt(cameraTarget);renderer.render(scene,camera)
+ camera.position.set(cameraTarget.x+Math.sin(theta)*Math.sin(phi)*radius,cameraTarget.y+Math.cos(phi)*radius*.9,cameraTarget.z+Math.cos(theta)*Math.sin(phi)*radius);camera.lookAt(cameraTarget);renderer.render(scene,camera)
 }
 const clock=new THREE.Clock();animate(0);
 function agentState(id){const avatar=avatars.find(x=>x.agent.id===id);if(!avatar)return "Online";return ({working:lang==="en"?"Working":"يعمل",stretch:lang==="en"?"Short break":"استراحة قصيرة",toMeeting:lang==="en"?"Walking to meeting":"متجه للاجتماع",meeting:lang==="en"?"In meeting":"في اجتماع",returning:lang==="en"?"Returning":"يعود لمكتبه"})[avatar.mode]||"Online"}
