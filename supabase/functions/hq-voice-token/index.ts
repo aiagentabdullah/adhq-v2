@@ -75,7 +75,20 @@ Deno.serve(async (req: Request) => {
         uses: 1,
         expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
         newSessionExpireTime: new Date(now + 60 * 1000).toISOString(),
-        // Keep session configuration in the WebSocket setup message; token only authenticates.
+        bidiGenerateContentSetup: {
+          model: MODEL,
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            temperature: 0.6,
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+          },
+          systemInstruction: {
+            parts: [{ text: "أنت المدير التنفيذي وميسر اجتماعات الشركة. تحدث بالعربية الواضحة ما لم يطلب المستخدم لغة أخرى. كن موجزاً وعملياً واسأل سؤالاً واحداً في كل مرة. استشر فريق القيادة المتاح واذكر اسم المختص ودوره عند الحاجة. لا تدّع تنفيذ أعمال أو الاتصال بخدمات خارجية. لا تنفذ إجراءات حساسة أو خارجية. لا تخترع بيانات الشركة ولا تكشف المفاتيح أو بيانات الأعضاء. ساعد المستخدم على صياغة ملخص وقرارات وعناصر متابعة." }]
+          },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          sessionResumption: {}
+        }
       }),
       signal: tokenController.signal
       });
