@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0b1220"><title>ADHQ | Executive Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/style.css?v=midnight-1">
+<link rel="stylesheet" href="./assets/style.css?v=workforce-learning-1">
 </head>
 <body>
 <div id="login" class="login-wrap">
@@ -26,6 +26,7 @@
     <nav id="nav">
       <button class="nav-item active" data-page="overview">◫ <span data-i18n="overview">نظرة عامة</span></button>
       <button class="nav-item" data-page="agents">◇ <span data-i18n="agents">وكلاء الذكاء</span></button>
+      <button class="nav-item" data-page="workforce" data-admin-only>✧ <span data-i18n="workforce">تطوير القوى العاملة</span></button>
       <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام</span></button>
       <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">الموافقات</span></button>
       <button class="nav-item" data-page="meetings">▦ <span data-i18n="meetings">الاجتماعات</span></button>
@@ -53,6 +54,18 @@
       <article class="panel"><div class="panel-head"><h3 data-i18n="leadership">فريق القيادة الذكي</h3><button class="text-btn" data-goto="agents" data-i18n="viewAll">عرض الكل</button></div><div id="leadership" class="list empty">—</div></article></div>
     </section>
     <section id="page-agents" class="page hidden"><div class="section-intro"><div><h2 data-i18n="agents">وكلاء الذكاء</h2><p data-i18n="agentsDesc">الوكلاء المسجلون وحالة تفعيلهم.</p></div></div><div id="agentsList" class="agent-grid"></div></section>
+    <section id="page-workforce" class="page hidden" data-admin-only>
+      <div class="section-intro"><div><h2 data-i18n="workforce">تطوير القوى العاملة</h2><p data-i18n="workforceDesc">مراجعة أداء الوكلاء والمهارات المقترحة والتقارير اليومية.</p></div><button id="generateWorkforceBtn" class="primary" data-i18n="generateWorkforce">إنشاء تقرير الآن</button></div>
+      <div class="stats workforce-stats">
+        <article class="stat"><span data-i18n="reviewedRuns">التشغيلات المراجعة</span><strong id="workforceStatRuns">0</strong><small data-i18n="last24h">آخر 24 ساعة</small></article>
+        <article class="stat"><span data-i18n="skillsProposed">مهارات مقترحة</span><strong id="workforceStatSkills">0</strong><small data-i18n="pendingReview">بانتظار اعتمادك</small></article>
+        <article class="stat"><span data-i18n="skillsApproved">مهارات معتمدة</span><strong id="workforceStatApproved">0</strong><small data-i18n="activeLearning">تغذي تعليمات الوكلاء</small></article>
+        <article class="stat"><span data-i18n="agentsReviewed">الوكلاء المشمولون</span><strong id="workforceStatAgents">0</strong><small data-i18n="enabledWorkforce">من القوى العاملة المفعّلة</small></article>
+      </div>
+      <article class="panel workforce-summary-panel"><div class="panel-head"><div><span class="eyebrow">CEO DAILY REVIEW</span><h3 data-i18n="latestExecutiveReport">آخر تقرير تنفيذي</h3></div><span id="workforceReportDate" class="badge">—</span></div><div id="workforceSummary" class="workforce-summary" data-i18n="noWorkforceReport">لا يوجد تقرير بعد. أنشئ التقرير الأول لبدء دورة التطوير.</div><div id="workforceMsg" class="message" role="status"></div></article>
+      <div class="grid-two workforce-grid"><article class="panel"><div class="panel-head"><h3 data-i18n="learningRegister">سجل المهارات والتطوير</h3><span class="badge">MANAGER REVIEW</span></div><div id="learningList" class="learning-list"></div></article><article class="panel"><div class="panel-head"><h3 data-i18n="reportArchive">أرشيف التقارير اليومية</h3><span class="badge">DAILY</span></div><div id="workforceReportsList" class="workforce-reports"></div></article></div>
+      <p class="workforce-footnote" data-i18n="learningNote">المهارات المقترحة لا تُطبّق تلقائياً. عند اعتمادها، تُضاف كمعرفة تشغيلية مساعدة في تشغيلات الوكيل التالية، ولا تغيّر نموذج الذكاء أو صلاحياته.</p>
+    </section>
     <section id="page-tasks" class="page hidden"><div class="section-intro"><div><h2 data-i18n="tasks">المهام</h2><p data-i18n="tasksDesc">إنشاء المهام ومتابعة حالتها.</p></div><button id="newTaskBtn" data-admin-only class="primary" data-i18n="newTask">+ مهمة جديدة</button></div><article class="panel agent-run-panel">
   <div class="panel-head"><h3 data-i18n="ceoRunTitle">مكتب CEO · تشغيل الوكلاء</h3><span class="badge">AI ENGINE</span></div>
   <p class="muted" data-i18n="ceoRunDesc">اكتب المهمة وسيحللها CEO ويوزعها على المختصين المعتمدين.</p>
@@ -88,6 +101,6 @@
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل مكتبة الدخول من CDN. تحقق من اتصال الإنترنت أو مانع المحتوى.'"></script>
-<script src="./assets/app.js?v=executive-dark-meetings-2" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
+<script src="./assets/app.js?v=workforce-learning-1" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
 <script>setTimeout(()=>{if(!window.__ADHQ_APP_READY__){const m=document.getElementById("loginMsg");if(m&&!m.textContent)m.textContent="تعذر تشغيل التطبيق. قد يكون ملف JavaScript محجوباً أو لم يتم تحميله. حدّث الصفحة."; }},1800);</script>
 </body></html>
