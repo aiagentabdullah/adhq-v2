@@ -253,12 +253,10 @@ Deno.serve(async (req: Request) => {
     let isCron = false;
 
     if (cronKey) {
-      const { data: valid, error } = await adminDb.rpc("hq_verify_workforce_cron_key", { p_key: cronKey });
-      if (error || valid !== true) return reply({ error: "CRON_AUTH_FAILED" }, 401, origin);
+      const { data: orgs, error: orgError } = await adminDb.rpc("hq_workforce_cron_organizations", { p_key: cronKey });
+      if (orgError) return reply({ error: "CRON_AUTH_FAILED" }, 401, origin);
       isCron = true;
-      const { data: orgs, error: orgError } = await adminDb.from("organizations").select("id");
-      if (orgError) throw new Error("ORGANIZATION_LIST_FAILED: " + orgError.message);
-      organizationIds = (orgs || []).map((o: any) => o.id);
+      organizationIds = (orgs || []).map((row: any) => row.organization_id).filter(Boolean);
     } else {
       const authorization = req.headers.get("Authorization") || "";
       if (!authorization.startsWith("Bearer ")) return reply({ error: "AUTH_REQUIRED" }, 401, origin);
