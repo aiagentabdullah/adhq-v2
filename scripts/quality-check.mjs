@@ -113,6 +113,9 @@ if (!studySource.includes("mapWithConcurrency(teams, 2") || !studySource.include
 if (!readFileSync(path.join(root, "study.html"), "utf8").includes("./assets/adhq-mark.svg")) {
   fail.push("Project study page must use the shared ADHQ brand mark.");
 }
+if (!readFileSync(path.join(root, "study.html"), "utf8").includes("Number(v.low)>0 || Number(v.high)>0")) {
+  fail.push("Partial studies must not present unavailable financial estimates as zero-cost values.");
+}
 
 const browserSources = files.filter(file => /\.(?:html|js|mjs|cjs)$/i.test(file) && !file.includes(path.sep + "supabase" + path.sep));
 const browserText = browserSources.map(file => readFileSync(file, "utf8")).join("\n");
