@@ -40,6 +40,8 @@ jobs:
             echo "Type-checking $file"
             deno check "$file"
           done
+          echo "Running isolated RSS parser safety tests"
+          deno test supabase/functions/hq-workforce-learning/rss_test.ts
 
   secret-scan:
     name: Gitleaks secret scan
