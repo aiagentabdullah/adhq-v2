@@ -415,7 +415,8 @@ Deno.serve(async (req: Request) => {
         ...report,
         finance: { ...(report.finance || {}), calculated: finance },
         research: {
-          model: MODEL, researched_at: new Date().toISOString(), grounded_search: specialistResults.some((r: any) => (r.sources || []).length > 0),\n          search_diagnostics: specialistResults.map((r: any) => ({ team: r.title, providers: r.search_providers || [], failures: r.search_failures || [] })),
+          model: MODEL, researched_at: new Date().toISOString(), grounded_search: specialistResults.some((r: any) => (r.sources || []).length > 0),
+          search_diagnostics: specialistResults.map((r: any) => ({ team: r.title, providers: r.search_providers || [], failures: r.search_failures || [] })),
           teams: teamStatus, queries: [...new Set(specialistResults.flatMap((r: any) => r.queries || []))].slice(0, 30),
           sources: allSources, failed_teams: specialistResults.filter((r: any) => !r.ok).map((r: any) => ({ team: r.title, error: r.error }))
         },
