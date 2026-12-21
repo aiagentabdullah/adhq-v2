@@ -484,7 +484,7 @@ Deno.serve(async (req: Request) => {
             ok: false, error: detail
           };
         }
-      });;
+      });
       const successful = specialistResults.filter((r: any) => r.ok);
       const sources = normalizeSources(specialistResults.flatMap((r: any) => r.sources || []));
       const raw = Object.fromEntries(successful.map((r: any) => [r.key, r.data]));
