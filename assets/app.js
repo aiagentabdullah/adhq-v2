@@ -100,7 +100,7 @@ function playPCM(base64){
 async function startMic(){
  micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
  micContext=new AudioContext({sampleRate:16000});await micContext.resume();micSource=micContext.createMediaStreamSource(micStream);micProcessor=micContext.createScriptProcessor(4096,1,1);const silent=micContext.createGain();silent.gain.value=0;
- micProcessor.onaudioprocess=e=>{if(voiceMuted||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;const pcm=floatToPCM(resample16k(e.inputBuffer.getChannelData(0),micContext.sampleRate));liveSocket.send(JSON.stringify({realtime_input:{media_chunks:[{mime_type:"audio/pcm;rate=16000",data:bytesToBase64(pcm)}]}}))};
+ micProcessor.onaudioprocess=e=>{if(voiceMuted||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;const pcm=floatToPCM(resample16k(e.inputBuffer.getChannelData(0),micContext.sampleRate));liveSocket.send(JSON.stringify({realtimeInput:{audio:{mimeType:"audio/pcm;rate=16000",data:bytesToBase64(pcm)}}}))};
  micSource.connect(micProcessor);micProcessor.connect(silent);silent.connect(micContext.destination);
 }
 async function connectLiveVoice(){
@@ -111,7 +111,7 @@ async function connectLiveVoice(){
  liveSocket=new WebSocket(url);
  await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error("انتهت مهلة الاتصال")),15000);
-  liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:"models/gemini-2.5-flash-native-audio-preview-12-2025",generation_config:{response_modalities:["AUDIO"],speech_config:{voice_config:{prebuilt_voice_config:{voice_name:"Kore"}}},input_audio_transcription:{},output_audio_transcription:{}}}}));
+  liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:"models/gemini-2.5-flash-native-audio-preview-12-2025",generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}},inputAudioTranscription:{},outputAudioTranscription:{}}}}));
   liveSocket.onerror=()=>{clearTimeout(timer);reject(new Error("تعذر الاتصال بخدمة Gemini Live"))};
   liveSocket.onmessage=async e=>{
    let raw=e.data;if(raw instanceof Blob)raw=await raw.text();let p;try{p=JSON.parse(raw)}catch{return}
