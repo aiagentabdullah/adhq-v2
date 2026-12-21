@@ -15,17 +15,17 @@ function msg(el,text,ok=false){el.textContent=text;el.style.color=ok?"#5bd6b0":"
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeHttpUrl(value){try{const url=new URL(String(value??""));return url.protocol==="https:"?url.href:""}catch{return ""}}
 function cleanDisplayText(value="",max=1200){
- let text=String(value??"").replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/gi,"$1");
+ let text=String(value??"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi,"$1");
  const entities={"&nbsp;":" ","&#160;":" ","&amp;":"&","&quot;":'"',"&#39;":"'","&apos;":"'","&lt;":"<","&gt;":">"};
  for(let pass=0;pass<3;pass++){
   text=text.replace(/&(?:nbsp|amp|quot|lt|gt|apos);|&#(?:39|160);/gi,m=>entities[m.toLowerCase()]??m)
-   .replace(/&#(\\d+);/g,(_m,n)=>{const cp=Number(n);return cp>0&&cp<=0x10ffff?String.fromCodePoint(cp):" "})
+   .replace(/&#(\d+);/g,(_m,n)=>{const cp=Number(n);return cp>0&&cp<=0x10ffff?String.fromCodePoint(cp):" "})
    .replace(/&#x([0-9a-f]+);/gi,(_m,n)=>{const cp=parseInt(n,16);return cp>0&&cp<=0x10ffff?String.fromCodePoint(cp):" "})
    .replace(/<[^>]*>/g," ");
  }
- return text.replace(/\\b(?:href|target|rel|class|style)\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+)/gi," ")
-  .replace(/https?:\\/\\/[^\\s<>"]+/gi," ")
-  .replace(/\\s+/g," ").trim().slice(0,max);
+ return text.replace(/\b(?:href|target|rel|class|style)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi," ")
+  .replace(/https?:\/\/[^\s<>"]+/gi," ")
+  .replace(/\s+/g," ").trim().slice(0,max);
 }
 function date(s){try{return new Date(s).toLocaleDateString(lang==="ar"?"ar-SA":"en-US")}catch{return "—"}}
 function empty(){return `<div class="empty-state">${tr("noData")}</div>`}
