@@ -68,12 +68,12 @@ const workforceSource = readFileSync(path.join(root, "supabase/functions/hq-work
 const voiceSource = readFileSync(path.join(root, "supabase/functions/hq-voice-token/index.ts"), "utf8");
 const studySource = readFileSync(path.join(root, "supabase/functions/hq-project-study/index.ts"), "utf8");
 const appSource = readFileSync(path.join(root, "assets/app.js"), "utf8");
-const staticHtml = htmlFiles.map(file => readFileSync(file, "utf8")).join("\\n");
-const staticIds = new Set([...staticHtml.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]));
-const staticSelectors = [...appSource.matchAll(/\\$\\(["']([^"']+)["']\\)/g)].map(match => match[1]);
+const staticHtml = htmlFiles.map(file => readFileSync(file, "utf8")).join("\n");
+const staticIds = new Set([...staticHtml.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]));
+const staticSelectors = [...appSource.matchAll(/\$\(["']([^"']+)["']\)/g)].map(match => match[1]);
 const missingSelectors = [...new Set(staticSelectors.filter(id => !staticIds.has(id)))];
 if (missingSelectors.length) fail.push("App references missing HTML ids: " + missingSelectors.join(", "));
-const pageNames = [...staticHtml.matchAll(/\\bdata-page=["']([^"']+)["']/g)].map(match => match[1]);
+const pageNames = [...staticHtml.matchAll(/\bdata-page=["']([^"']+)["']/g)].map(match => match[1]);
 for (const page of new Set(pageNames)) {
   if (!staticIds.has("page-" + page)) fail.push("Navigation target is missing: page-" + page);
 }
