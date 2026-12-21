@@ -7,14 +7,14 @@ export interface TrendRssItem {
 }
 
 function decodeXml(value: string): string {
-  let text = value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1");
+  let text = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
   // Decode nested entities before stripping provider-supplied HTML markup.
   for (let pass = 0; pass < 3; pass++) {
     text = text
       .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
       .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
       .replace(/&nbsp;|&#160;/g, " ")
-      .replace(/&#(\\d+);/g, (_match, digits) => {
+      .replace(/&#(\d+);/g, (_match, digits) => {
         const codePoint = Number(digits);
         return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : " ";
       })
@@ -24,7 +24,7 @@ function decodeXml(value: string): string {
       })
       .replace(/<[^>]*>/g, " ");
   }
-  return text.replace(/\\s+/g, " ").trim();
+  return text.replace(/\s+/g, " ").trim();
 }
 
 export function parseGoogleNewsRss(xml: string, maxItems = 15): TrendRssItem[] {
