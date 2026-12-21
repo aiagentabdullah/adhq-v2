@@ -97,7 +97,7 @@ if (!appSource.includes("function safeHttpUrl(value)") || !voiceSource.includes(
 if (!workforceSource.includes("cachedReport") || !workforceSource.includes("6 * 60 * 60 * 1000")) {
   fail.push("Workforce report generation must use the six-hour cache to limit repeat model calls.");
 }
-if (!workforceSource.includes("دليل مهارة عملي") || !workforceSource.includes("مهام معقدة متعددة الخطوات") || !coreSource.includes("مكتبة مهارات ADHQ المعتمدة")) {
+if (!workforceSource.includes("دليل مهارة عملي") || !workforceSource.includes("المهام المعقدة متعددة الخطوات") || !coreSource.includes("مكتبة مهارات ADHQ المعتمدة")) {
   fail.push("Approved skill learning must create reusable playbooks and keep them bounded by human approval and safety rules.");
 }
 if (!workforceSource.includes("fetchAiTrendRss(query)") || !workforceSource.includes("Promise.allSettled(searchQueries.map") || workforceSource.includes("tools: [{ google_search: {} }]")) {
