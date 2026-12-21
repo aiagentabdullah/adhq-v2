@@ -110,19 +110,20 @@ async function connectLiveVoice(){
  const url="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(data.token);
  liveSocket=new WebSocket(url);
  await new Promise((resolve,reject)=>{
+  let ready=false;
   const timer=setTimeout(()=>reject(new Error("انتهت مهلة الاتصال")),15000);
   liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:"models/gemini-2.5-flash-native-audio-preview-12-2025",generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}},inputAudioTranscription:{},outputAudioTranscription:{}}}}));
   liveSocket.onerror=()=>{clearTimeout(timer);reject(new Error("تعذر الاتصال بخدمة Gemini Live"))};
   liveSocket.onmessage=async e=>{
    let raw=e.data;if(raw instanceof Blob)raw=await raw.text();let p;try{p=JSON.parse(raw)}catch{return}
-   if(p.setupComplete){clearTimeout(timer);resolve()}
+   if(p.setupComplete){ready=true;clearTimeout(timer);resolve()}
    const c=p.serverContent||{};
    const it=c.inputTranscription?.text||c.input_transcription?.text,ot=c.outputTranscription?.text||c.output_transcription?.text;
    if(it)voiceText(it,"أنت");if(ot)voiceText(ot,"CEO / فريق القيادة");
    if(c.interrupted)playbackCursor=playbackContext?.currentTime||0;
    for(const part of c.modelTurn?.parts||[]){const audio=part.inlineData||part.inline_data;if(audio?.data&&(audio.mimeType||audio.mime_type||"").startsWith("audio/pcm"))playPCM(audio.data);else if(part.text)voiceText(part.text,"CEO")}
   };
-  liveSocket.onclose=e=>{clearTimeout(timer);if(activeMeetingId)voiceState("انقطع الاتصال ("+e.code+")")};
+  liveSocket.onclose=e=>{clearTimeout(timer);if(!ready)reject(new Error("أغلق Gemini الاتصال قبل اكتمال الإعداد ("+e.code+")"));if(activeMeetingId)voiceState("انقطع الاتصال ("+e.code+")")};
  });
  await startMic();voiceState("متصل. تحدث الآن، ويمكنك مقاطعة CEO.",true);
 }
