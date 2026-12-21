@@ -280,6 +280,22 @@ Deno.serve(async (req: Request) => {
     const results: any[] = [];
 
     for (const organizationId of organizationIds) {
+      const { data: cachedReport, error: cacheError } = await adminDb.from("workforce_daily_reports")
+        .select("content,metrics,created_at,status")
+        .eq("organization_id", organizationId).eq("report_date", reportDate).maybeSingle();
+      if (cacheError) throw new Error("REPORT_CACHE_READ_FAILED: " + cacheError.message);
+      const cachedAt = cachedReport?.created_at ? new Date(cachedReport.created_at).getTime() : 0;
+      if (cachedReport?.status === "completed" && Number.isFinite(cachedAt) && cachedAt > now.getTime() - 6 * 60 * 60 * 1000) {
+        results.push({
+          organization_id: organizationId,
+          report_date: reportDate,
+          metrics: cachedReport.metrics || {},
+          report: cachedReport.content || {},
+          cached: true
+        });
+        continue;
+      }
+
       const [{ data: agents, error: agentsError }, { data: runs, error: runsError }] = await Promise.all([
         adminDb.from("ai_agents").select("id,name,agent_role,enabled,authorized,capabilities,system_prompt")
           .eq("organization_id", organizationId).eq("enabled", true).eq("authorized", true),
