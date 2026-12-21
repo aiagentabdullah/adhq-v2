@@ -1,0 +1,92 @@
+/* ADHQ V2 | UI UX Pro Max-inspired design layer
+   Semantic tokens and progressive visual refinements.
+   Keep this file after style.css. No runtime dependencies. */
+:root{
+  color-scheme:light;
+  --bg:#f4f6f5;
+  --bg-soft:#e9efeb;
+  --sidebar:#142b25;
+  --surface:#ffffff;
+  --surface-raised:#fbfcfb;
+  --line:#e1e9e4;
+  --line-strong:#cbd8d0;
+  --text:#182b25;
+  --muted:#607269;
+  --muted-2:#84948b;
+  --accent:#24765d;
+  --accent-dark:#185840;
+  --accent-soft:#e7f2ec;
+  --copper:#b88b58;
+  --danger:#a93f45;
+  --success:#267452;
+  --warning:#936b2e;
+  --shadow:0 14px 38px rgba(22,48,37,.075);
+  --shadow-hover:0 20px 46px rgba(22,48,37,.12);
+  --radius:16px;
+  --radius-sm:11px;
+  --focus-ring:0 0 0 3px rgba(36,118,93,.2);
+}
+html{scroll-padding-top:24px}
+body{background:radial-gradient(ellipse at 88% -12%,rgba(36,118,93,.09),transparent 38%),var(--bg);color:var(--text)}
+::selection{background:rgba(36,118,93,.18);color:var(--text)}
+button,input,textarea,select{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;box-shadow:var(--focus-ring)}
+.sidebar{background:linear-gradient(180deg,#18352c 0%,#12271f 100%);border-inline-end-color:rgba(255,255,255,.07)}
+.brand-mark{background:linear-gradient(145deg,#39866a,#1d5d46);box-shadow:0 9px 24px rgba(36,118,93,.2)}
+.nav-item{min-height:42px;border-radius:11px}
+.nav-item.active{background:rgba(123,184,148,.14);border-color:rgba(153,204,173,.14);color:#fff}
+.nav-item.active>span:first-child{color:#a6d8b9}
+.org-label{background:rgba(255,255,255,.065);border-color:rgba(255,255,255,.09)}
+.main{max-width:1720px}
+.topbar{border-bottom-color:var(--line);gap:18px}
+.topbar h1{letter-spacing:-.025em}
+.live-dot{background:#edf6f0;border-color:#d4e8da;color:#23664c}
+.live-dot:before{background:#2f9b69}
+.welcome{border:1px solid #d2e3d8;background:radial-gradient(ellipse at 92% 12%,rgba(255,255,255,.88),transparent 36%),linear-gradient(115deg,#e2efe7 0%,#f5f7f2 68%,#f4eee4 100%);box-shadow:0 10px 30px rgba(28,67,48,.045)}
+.welcome h2{color:#183b2d;letter-spacing:-.025em}
+.date-pill{border-color:#d7e4da;color:#435d4d;background:rgba(255,255,255,.78)}
+.stat,.panel,.agent-card{border-color:var(--line);box-shadow:0 5px 20px rgba(22,48,37,.035)}
+.stat{border-radius:15px}
+.stat strong{color:#183b2d;font-variant-numeric:tabular-nums}
+.stat:before{background:linear-gradient(transparent,#64a884,transparent)}
+.panel{border-radius:16px}
+.panel-head h3,.agent-card h3{color:#203b2e}
+.panel:hover{border-color:#cbded1;box-shadow:0 9px 26px rgba(22,48,37,.055)}
+.agent-card{border-radius:15px}
+.agent-card:hover{border-color:#a9cbb7;box-shadow:var(--shadow-hover)}
+.primary{background:linear-gradient(135deg,#2d8063,#1c6149);box-shadow:0 6px 16px rgba(36,118,93,.16)}
+.primary:hover{background:linear-gradient(135deg,#236f55,#174f3b)}
+.ghost{border-color:var(--line-strong);background:#fff;color:#344d40}
+.ghost:hover{background:var(--accent-soft);border-color:#b6d2c1;color:#1b6046}
+.badge{background:#eaf4ed;border-color:#d5e9da;color:#236b4d;font-weight:600}
+.badge.off{background:#fbefee;border-color:#f0d8d6;color:#a44743}
+input,textarea,select{border-color:var(--line-strong);border-radius:11px;background:#fcfdfc;color:var(--text)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:var(--focus-ring)}
+.data-table th{background:#f3f7f4;color:#53685d}
+.data-table th,.data-table td{border-bottom-color:#e8eee9}
+.data-table tbody tr:hover{background:#f5faf6}
+.row{border-bottom-color:#edf2ee}
+.notice{border-radius:12px}
+.dialog-card{border-radius:19px;box-shadow:0 24px 70px rgba(13,34,24,.22)}
+.dialog-card::backdrop{background:rgba(12,29,22,.56)}
+.command-tile{border-radius:14px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.command-tile:hover{transform:translateY(-3px);border-color:#a9cbb7;box-shadow:0 12px 28px rgba(22,48,37,.09)}
+.voice-room{border-color:#315a49;box-shadow:0 20px 48px rgba(16,43,31,.2)}
+.text-btn{font-weight:600}
+.empty-state{line-height:1.8}
+a{color:var(--accent-dark)}
+a:hover{color:var(--accent)}
+/* Motion is purposeful and never required to understand state. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:850px){
+  .sidebar{background:linear-gradient(180deg,#18352c,#12271f)}
+  .nav-item.active{box-shadow:inset 0 -2px 0 #91c8a5}
+  .main{padding-bottom:32px}
+}
+@media(max-width:580px){
+  .welcome{border-radius:14px}
+  .stat,.panel{border-radius:13px}
+  .top-actions .ghost{min-height:40px}
+}
