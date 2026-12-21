@@ -121,7 +121,7 @@ async function loadCurrencyTools(){
    currencyListLoaded=true;
   }catch(error){currencyMessage(tr("currencyLoadError"),true);return}
  }
- await updateCurrencyRate(false);
+ await updateCurrencyRate(true);
 }
 async function updateCurrencyRate(force=false){
  const from=$("currencyFrom").value,to=$("currencyTo").value;
@@ -132,14 +132,14 @@ async function updateCurrencyRate(force=false){
  $("currencyPair").textContent=key;
  if(force)currencyRateCache.delete(key);
  const cached=currencyRateCache.get(key);
- if(cached){currencyCurrentRate=cached.rate;currencyPairKey=key;renderCurrencyAmount(amount,to);$("currencyRate").textContent=tr("currencyRateLabel")+": 1 "+from+" = "+currencyFormat(cached.rate,to);$("currencyUpdated").textContent=tr("currencyLastUpdated")+": "+cached.date;currencyMessage("");return}
+ if(cached&&Date.now()-cached.fetchedAt<15*60*1000){currencyCurrentRate=cached.rate;currencyPairKey=key;renderCurrencyAmount(amount,to);$("currencyRate").textContent=tr("currencyRateLabel")+": 1 "+from+" = "+currencyFormat(cached.rate,to);$("currencyUpdated").textContent=tr("currencyLastUpdated")+": "+cached.date;currencyMessage("");return}
  currencyMessage(tr("currencyLoading"));
  try{
   const response=await fetch(CURRENCY_API+"/rate/"+encodeURIComponent(from)+"/"+encodeURIComponent(to),{headers:{Accept:"application/json"},cache:"no-store"});
   if(!response.ok)throw new Error("Rate unavailable");
   const data=await response.json();
   if(!Number.isFinite(data.rate)||data.rate<=0||data.base!==from||data.quote!==to||!data.date)throw new Error("Invalid rate response");
-  const record={rate:data.rate,date:data.date};
+  const record={rate:data.rate,date:data.date,fetchedAt:Date.now()};
   currencyRateCache.set(key,record);currencyCurrentRate=record.rate;currencyPairKey=key;
   renderCurrencyAmount(amount,to);
   $("currencyRate").textContent=tr("currencyRateLabel")+": 1 "+from+" = "+currencyFormat(record.rate,to);
