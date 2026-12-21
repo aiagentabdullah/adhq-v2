@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">ADHQ brand mark</title><desc id="desc">An abstract A monogram wrapped by an orbital ring, representing connected AI intelligence.</desc>
+<defs>
+ <linearGradient id="a" x1="36" y1="28" x2="208" y2="220" gradientUnits="userSpaceOnUse"><stop stop-color="#F7FBFF"/><stop offset=".42" stop-color="#34D5F5"/><stop offset=".72" stop-color="#3976F6"/><stop offset="1" stop-color="#8B4CF6"/></linearGradient>
+ <linearGradient id="orbit" x1="15" y1="165" x2="244" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#20C8F3"/><stop offset=".56" stop-color="#3879F6"/><stop offset="1" stop-color="#9B5CFF"/></linearGradient>
+ <linearGradient id="panel" x1="38" y1="20" x2="218" y2="238" gradientUnits="userSpaceOnUse"><stop stop-color="#15294A"/><stop offset="1" stop-color="#07142B"/></linearGradient>
+</defs>
+<rect x="7" y="7" width="242" height="242" rx="58" fill="url(#panel)"/>
+<path d="M58 191 116 65c5-11 20-11 26 0l57 126h-34l-38-88-39 88H58Z" fill="url(#a)"/>
+<path d="m99 150 17-37h27l17 37h-61Z" fill="#0A1A35"/>
+<path d="M19 153c28 46 96 66 160 39 29-12 48-33 57-58" fill="none" stroke="url(#orbit)" stroke-width="12" stroke-linecap="round"/>
+<path d="M18 153c23-43 80-73 139-65 32 4 59 18 78 39" fill="none" stroke="#E9F7FF" stroke-opacity=".72" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="215" cy="125" r="7" fill="#44D7F5"/><circle cx="215" cy="125" r="13" fill="none" stroke="#44D7F5" stroke-opacity=".35" stroke-width="2"/>
+<path d="M128 82h24m-24 14h37m-37 14h20" stroke="#B8EFFF" stroke-width="3" stroke-linecap="round"/>
+<circle cx="155" cy="82" r="3.5" fill="#B8EFFF"/><circle cx="169" cy="96" r="3.5" fill="#B8EFFF"/><circle cx="149" cy="110" r="3.5" fill="#B8EFFF"/>
+</svg>
