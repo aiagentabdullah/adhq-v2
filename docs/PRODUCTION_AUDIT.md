@@ -22,6 +22,9 @@ Scope: GitHub repository, the four active Supabase Edge Functions, public-schema
 8. **Automated checks:** CI now checks standalone JavaScript, inline HTML scripts, local HTML asset references, browser-facing private-key patterns, and Deno types for every versioned Edge Function.
 9. **Workforce trend cost:** candidate workforce code removes Google Search grounding and uses public Google News RSS results as research leads, then calls the text model without a grounding tool. Upstream RSS and model responses are size-limited.
 10. **Voice model cost:** candidate voice code selects `models/gemini-4-live` and the browser now uses the model returned by the server. This is the free-tier-compatible legacy Bidi model documented by Google's official example repository; the live deployment still uses `models/gemini-live-1` until a separately approved deployment.
+11. **Workforce scheduled-run failure:** live logs showed the cron path failing to enumerate `organizations` with a permission-denied error. The candidate now calls a new Vault-key-verified `SECURITY DEFINER` RPC to enumerate organization IDs. The migration is versioned in `supabase/migrations` but has not been applied to production.
+12. **Research parser resilience:** live logs confirmed DuckDuckGo parsing and Bing RSS often returned no usable results. The candidate DuckDuckGo parser now retains valid HTTPS results even when snippets are absent, and invalid numeric HTML entities no longer throw.
+13. **Regression tests:** added four focused RSS parser tests (CDATA/entities, invalid schemes, duplicates/limits, invalid numeric entities). The latest workflow run passes all four tests, Deno type-checking, JavaScript checks, and Gitleaks.
 
 ## Supabase security review
 
@@ -42,6 +45,13 @@ Scope: GitHub repository, the four active Supabase Edge Functions, public-schema
 The ungrounded `gemini-3.5-flash-lite` text calls are listed for Free Tier, but eligibility and quotas are project-specific. Google's developer team states that a project with no linked Cloud Billing account stays on Free Tier and quota excess returns 429 rather than automatically charging. We cannot see the user's Google billing configuration from Supabase or GitHub. See [Google's Free Tier clarification](https://discuss.ai.google.dev/t/gemini-free-tier-interactions-v1-quota-applicability/211328).
 
 **Do not describe the cloud AI features as guaranteed zero-cost until the Google AI Studio / Cloud project confirms that no Cloud Billing account is linked and the project is eligible for Free Tier.** If billing is linked, even text model calls may be billed. No production AI route was changed during this audit.
+
+## Live log observations (last 24 hours at audit time)
+
+- Recent UI reads, membership checks, and project-study POST requests returned HTTP 200 in the sampled logs.
+- Earlier project-study attempts failed because public search providers returned empty/unparseable results; one Gemini request also returned HTTP 503 due to temporary upstream demand. A later study request completed with HTTP 200.
+- Earlier workforce scheduled runs hit the organization enumeration permission error noted above.
+- Earlier voice-token attempts recorded invalid token payload fields; the candidate now uses the documented `bidiGenerateContentSetup` field. The deployed version has not been replaced.
 
 ## Not yet proven by static checks
 
