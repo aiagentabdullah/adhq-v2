@@ -775,7 +775,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nav-chevron{margin-inline-start:auto;font-size:13px;transition:transform .18s ease}
 .nav-group.is-expanded .nav-chevron{transform:rotate(180deg)}
 .nav-submenu{display:grid;gap:4px;margin-inline-start:14px;padding-inline-start:12px;border-inline-start:1px solid rgba(255,255,255,.17)}
-.nav-subitem{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#b9c6d8;text-align:start;font:500 11px inherit;cursor:pointer}
+.nav-subitem{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#b9c6d8;text-align:start;font-family:inherit;font-size:11px;font-weight:500;cursor:pointer}
 .nav-subitem:hover,.nav-subitem.active{background:rgba(91,128,207,.15);border-color:rgba(135,164,229,.16);color:#fff}
 .currency-intro{align-items:center}
 .currency-shell{max-width:940px;margin:0 auto;padding:clamp(20px,3vw,32px)}
