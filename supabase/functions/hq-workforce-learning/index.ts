@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
-const PUBLISHABLE_KEY = "sb_publishable_iTlw4aMze0fRi710eoRo-Q_MqyXpQEc";
+const PUBLISHABLE_KEY = Deno.env.get("HQ_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const MODEL = "gemini-3.5-flash-lite";
 const ALLOWED_ORIGINS = new Set(["https://aiagentabdullah.github.io"]);
 
