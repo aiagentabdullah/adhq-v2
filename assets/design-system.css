@@ -90,3 +90,108 @@ a:hover{color:var(--accent)}
   .stat,.panel{border-radius:13px}
   .top-actions .ghost{min-height:40px}
 }
+
+
+/* ADHQ V2 | Executive interface refinement
+   Consistent hierarchy across overview, workforce, agents and operations. */
+:root{
+  --sidebar-width:264px;
+  --content-gutter:clamp(16px,3vw,42px);
+  --control-height:42px;
+  --ease-standard:cubic-bezier(.2,.75,.25,1);
+}
+.shell{grid-template-columns:var(--sidebar-width) minmax(0,1fr)}
+.sidebar{padding:24px 16px}
+.side-brand{padding-bottom:25px}
+.nav-item{font-weight:500;letter-spacing:.005em;transition:background .18s var(--ease-standard),color .18s var(--ease-standard),border-color .18s var(--ease-standard)}
+.nav-item:not(.active):hover{background:rgba(255,255,255,.065);color:#f5faf6}
+.main{padding:clamp(22px,2.7vw,38px) var(--content-gutter) 36px}
+.topbar{min-height:64px;align-items:center}
+.topbar h1{font-size:clamp(21px,2vw,25px);font-weight:700}
+.eyebrow{letter-spacing:.12em;font-size:9px}
+.welcome{min-height:154px;padding:clamp(22px,2.5vw,32px);border-radius:18px}
+.welcome h2{font-size:clamp(21px,2.2vw,27px);line-height:1.45}
+.welcome p{max-width:62ch;line-height:1.8}
+.stats{gap:14px}
+.stat{min-height:132px;padding:20px 21px;display:flex;flex-direction:column;justify-content:center}
+.stat span{font-size:11px;font-weight:600}
+.stat strong{font-size:clamp(27px,2.5vw,34px);margin:10px 0 3px}
+.stat small{font-size:10px}
+.home-command-grid{gap:16px}
+.panel{padding:21px}
+.panel-head{align-items:center;margin-bottom:16px}
+.panel-head h3{font-size:14px;font-weight:700}
+.command-panel>p{font-size:11px;line-height:1.8}
+.command-buttons{gap:11px}
+.command-tile{min-height:112px;padding:16px;align-content:start}
+.command-tile>span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);font-size:17px}
+.command-tile b{font-size:12px;line-height:1.5}
+.command-tile small{line-height:1.6}
+.section-intro{padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.section-intro h2{font-size:22px;letter-spacing:-.02em}
+.section-intro p{line-height:1.8}
+.agent-grid{gap:15px}
+.agent-card{padding:20px;min-height:150px}
+.agent-card h3{font-size:14px;line-height:1.6}
+.agent-card p{line-height:1.75}
+.data-table{min-width:620px}
+.data-table th{font-size:10px;font-weight:700;letter-spacing:.02em;padding:15px 13px}
+.data-table td{font-size:11px;line-height:1.7;padding:15px 13px}
+.badge{font-size:9px;letter-spacing:.015em;padding:5px 10px}
+.primary,.ghost,.danger-btn{min-height:var(--control-height);font-size:11px}
+input,textarea,select{font-size:12px;line-height:1.6}
+textarea{resize:vertical}
+.dialog-card{max-height:min(88vh,900px);overflow:auto}
+.notice{line-height:1.8}
+#notice:empty{display:none}
+.workforce-summary,.workforce-footnote{line-height:1.9}
+.workforce-trend-radar{gap:12px}
+.trend-signal{border-radius:14px}
+.study-record{border-radius:14px}
+.voice-room{border-radius:18px}
+.voice-transcript{scrollbar-width:thin}
+footer{line-height:1.8}
+
+/* Bidirectional layout: rely on logical properties and keep controls readable. */
+html[dir="rtl"] .data-table th,html[dir="rtl"] .data-table td{text-align:right}
+html[dir="ltr"] .data-table th,html[dir="ltr"] .data-table td{text-align:left}
+html[dir="ltr"] .welcome:after{inset-inline-end:27px}
+html[dir="rtl"] input,html[dir="rtl"] textarea,html[dir="rtl"] select{text-align:start}
+button:disabled{cursor:not-allowed;opacity:.58;transform:none!important;box-shadow:none!important}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+::placeholder{color:var(--muted-2);opacity:1}
+
+/* Responsive command center: no clipped navigation or squeezed action controls. */
+@media(max-width:1100px){
+  :root{--sidebar-width:232px}
+  .main{padding-inline:22px}
+  .home-command-grid{grid-template-columns:1fr}
+}
+@media(max-width:850px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .sidebar{padding:13px 15px 10px}
+  .side-brand{padding:0 5px 12px}
+  nav{gap:5px}
+  .nav-item{min-height:40px}
+  .main{padding:22px 17px 32px}
+  .topbar{align-items:flex-start}
+  .section-intro{align-items:flex-start}
+}
+@media(max-width:580px){
+  .main{padding:17px 13px 28px}
+  .welcome{min-height:0;padding:21px 18px}
+  .stats{gap:9px}
+  .stat{min-height:112px;padding:14px}
+  .panel{padding:16px}
+  .panel-head{gap:9px}
+  .section-intro{gap:12px;flex-wrap:wrap}
+  .section-intro>button,.section-intro>.meeting-actions,.section-intro>.project-actions{width:100%}
+  .section-intro>.meeting-actions button,.section-intro>.project-actions button{flex:1}
+  .command-tile{min-height:0}
+  .table-panel{padding:5px 12px}
+  .login-card{border-radius:18px}
+  .dialog-card{padding:25px 19px}
+}
+@media(hover:none){
+  .panel:hover,.stat:hover,.agent-card:hover,.command-tile:hover{transform:none;box-shadow:inherit}
+}
