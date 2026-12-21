@@ -74,7 +74,7 @@ if (!coreSource.includes(String.raw`/Data\s*&\s*BI`) || !coreSource.includes(Str
 if (!workforceSource.includes("fetchAiTrendRss(searchQuery)") || workforceSource.includes("tools: [{ google_search: {} }]")) {
   fail.push("Workforce trend discovery must use public RSS, not paid Google Search grounding.");
 }
-if (!voiceSource.includes('const MODEL = "models/gemini-4-live"') || voiceSource.includes('const MODEL = "models/gemini-live-1"') || !appSource.includes("const voiceModel=data.model||\\"models/gemini-4-live\\"")) {
+if (!voiceSource.includes('const MODEL = "models/gemini-4-live"') || voiceSource.includes('const MODEL = "models/gemini-live-1"') || !appSource.includes('const voiceModel=data.model||"models/gemini-4-live"')) {
   fail.push("Voice model must be selected by the server using the free-tier-compatible model.");
 }
 if (!studySource.includes("REQUEST_TOO_LARGE") || !studySource.includes("readLimitedText(response")) {
