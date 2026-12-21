@@ -171,12 +171,13 @@ async function connectLiveVoice(){
  voiceState("جارٍ تجهيز الاتصال...");
  const {data,error}=await db.functions.invoke("hq-voice-token",{body:{}});
  if(error||!data?.token)throw new Error(data?.error||error?.message||"تعذر إصدار رمز الصوت");
+ const voiceModel=data.model||"models/gemini-4-live";
  const url="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(data.token);
  liveSocket=new WebSocket(url);
  await new Promise((resolve,reject)=>{
   let ready=false;
   const timer=setTimeout(()=>reject(new Error("انتهت مهلة الاتصال")),15000);
-  liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:"models/gemini-live-1",generationConfig:{responseModalities:["AUDIO"],temperature:0.6,speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}},systemInstruction:{parts:[{text:"أنت المدير التنفيذي وميسر اجتماعات الشركة. تحدث بالعربية الواضحة ما لم يطلب المستخدم لغة أخرى. كن موجزاً وعملياً واسأل سؤالاً واحداً في كل مرة. استشر فريق القيادة المتاح واذكر اسم المختص ودوره عند الحاجة. لا تدّع تنفيذ أعمال أو الاتصال بخدمات خارجية. لا تنفذ إجراءات حساسة أو خارجية. لا تخترع بيانات الشركة ولا تكشف المفاتيح أو بيانات الأعضاء. ساعد المستخدم على صياغة ملخص وقرارات وعناصر متابعة."}]},inputAudioTranscription:{},outputAudioTranscription:{},sessionResumption:{}}}));
+  liveSocket.onopen=()=>liveSocket.send(JSON.stringify({setup:{model:voiceModel,generationConfig:{responseModalities:["AUDIO"],temperature:0.6,speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}},systemInstruction:{parts:[{text:"أنت المدير التنفيذي وميسر اجتماعات الشركة. تحدث بالعربية الواضحة ما لم يطلب المستخدم لغة أخرى. كن موجزاً وعملياً واسأل سؤالاً واحداً في كل مرة. استشر فريق القيادة المتاح واذكر اسم المختص ودوره عند الحاجة. لا تدّع تنفيذ أعمال أو الاتصال بخدمات خارجية. لا تنفذ إجراءات حساسة أو خارجية. لا تخترع بيانات الشركة ولا تكشف المفاتيح أو بيانات الأعضاء. ساعد المستخدم على صياغة ملخص وقرارات وعناصر متابعة."}]},inputAudioTranscription:{},outputAudioTranscription:{},sessionResumption:{}}}));
   liveSocket.onerror=()=>{clearTimeout(timer);reject(new Error("تعذر الاتصال بخدمة Gemini Live"))};
   liveSocket.onmessage=async e=>{
    let raw=e.data;if(raw instanceof Blob)raw=await raw.text();let p;try{p=JSON.parse(raw)}catch{return}
