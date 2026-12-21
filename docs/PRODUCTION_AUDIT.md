@@ -12,13 +12,13 @@ Scope: GitHub repository, the four active Supabase Edge Functions, public-schema
 
 ## Verified findings and candidate fixes
 
-1. **Project-study external links:** model-generated competitor URLs were escaped for HTML but not restricted to HTTPS. The study page now validates URLs with the URL parser and allows HTTPS only before rendering links.
+1. **Untrusted external links:** model-generated competitor URLs and workforce trend/report source URLs were escaped for HTML but not restricted to HTTPS. The study page and main app now validate URLs with the URL parser and allow HTTPS only before rendering links.
 2. **Browser dependency pinning:** Supabase JS CDN references now pin version `2.57.0` instead of floating at major version `@2`.
 3. **Malformed markup:** removed a literal backslash-n text sequence between dialogs in `index.html`.
 4. **Agent matching:** corrected double-escaped whitespace and word-boundary expressions in the versioned `hq-core-v2` source. These expressions could fail to match roles such as Data & BI, Business Development, CHRO, Legal & Compliance, Product Manager, and Ventures Manager.
 5. **Trend dates:** corrected the double-escaped date expression in the versioned workforce function; valid ISO dates can now pass its date check.
 6. **Study endpoint resource bounds:** candidate study function now rejects oversized request bodies and caps upstream search/model response bodies before parsing. Existing per-provider timeouts remain.
-7. **Voice token request:** candidate voice-token function now has a 10-second upstream timeout and handles the Supabase relationship result as either an object or an array.
+7. **Voice token request:** candidate voice-token function now has a 10-second upstream timeout, handles the Supabase relationship result as either an object or an array, and locks the one-use ephemeral token to the server-selected model and approved session configuration. The browser cannot select a different model with that token.
 8. **Automated checks:** CI now checks standalone JavaScript, inline HTML scripts, local HTML asset references, browser-facing private-key patterns, and Deno types for every versioned Edge Function.
 9. **Workforce trend cost:** candidate workforce code removes Google Search grounding and uses public Google News RSS results as research leads, then calls the text model without a grounding tool. Upstream RSS and model responses are size-limited.
 10. **Voice model cost:** candidate voice code selects `models/gemini-4-live` and the browser now uses the model returned by the server. This is the free-tier-compatible legacy Bidi model documented by Google's official example repository; the live deployment still uses `models/gemini-live-1` until a separately approved deployment.
