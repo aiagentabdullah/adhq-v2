@@ -7,19 +7,24 @@ export interface TrendRssItem {
 }
 
 function decodeXml(value: string): string {
-  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_match, digits) => {
-      const codePoint = Number(digits);
-      return codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "";
-    })
-    .replace(/&#x([0-9a-f]+);/gi, (_match, digits) => {
-      const codePoint = parseInt(digits, 16);
-      return codePoint >= 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : "";
-    })
-    .replace(/\s+/g, " ").trim();
+  let text = value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  // Decode nested entities before stripping provider-supplied HTML markup.
+  for (let pass = 0; pass < 3; pass++) {
+    text = text
+      .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&nbsp;|&#160;/g, " ")
+      .replace(/&#(\d+);/g, (_match, digits) => {
+        const codePoint = Number(digits);
+        return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : " ";
+      })
+      .replace(/&#x([0-9a-f]+);/gi, (_match, digits) => {
+        const codePoint = parseInt(digits, 16);
+        return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : " ";
+      })
+      .replace(/<[^>]*>/g, " ");
+  }
+  return text.replace(/\s+/g, " ").trim();
 }
 
 export function parseGoogleNewsRss(xml: string, maxItems = 15): TrendRssItem[] {

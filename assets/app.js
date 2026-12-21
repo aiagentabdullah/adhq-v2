@@ -14,6 +14,19 @@ function applyLang(){document.querySelectorAll("[data-i18n-placeholder]").forEac
 function msg(el,text,ok=false){el.textContent=text;el.style.color=ok?"#5bd6b0":"#ff9b9b"}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeHttpUrl(value){try{const url=new URL(String(value??""));return url.protocol==="https:"?url.href:""}catch{return ""}}
+function cleanDisplayText(value="",max=1200){
+ let text=String(value??"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi,"$1");
+ const entities={"&nbsp;":" ","&#160;":" ","&amp;":"&","&quot;":'"',"&#39;":"'","&apos;":"'","&lt;":"<","&gt;":">"};
+ for(let pass=0;pass<3;pass++){
+  text=text.replace(/&(?:nbsp|amp|quot|lt|gt|apos);|&#(?:39|160);/gi,m=>entities[m.toLowerCase()]??m)
+   .replace(/&#(\d+);/g,(_m,n)=>{const cp=Number(n);return cp>0&&cp<=0x10ffff?String.fromCodePoint(cp):" "})
+   .replace(/&#x([0-9a-f]+);/gi,(_m,n)=>{const cp=parseInt(n,16);return cp>0&&cp<=0x10ffff?String.fromCodePoint(cp):" "})
+   .replace(/<[^>]*>/g," ");
+ }
+ return text.replace(/\b(?:href|target|rel|class|style)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi," ")
+  .replace(/https?:\/\/[^\s<>"]+/gi," ")
+  .replace(/\s+/g," ").trim().slice(0,max);
+}
 function date(s){try{return new Date(s).toLocaleDateString(lang==="ar"?"ar-SA":"en-US")}catch{return "—"}}
 function empty(){return `<div class="empty-state">${tr("noData")}</div>`}
 function linkifyEvidence(value){
@@ -90,7 +103,7 @@ function renderWorkforce(){
  $("workforceReportDate").textContent=latest?.report_date||"—";
  $("workforceSummary").textContent=latest?.content?.executive_summary||tr("noWorkforceReport");
  const trends=Array.isArray(latest?.content?.ai_trends)?latest.content.ai_trends:[];
- $("workforceTrendRadar").innerHTML=trends.length?'<div class="trend-radar-head"><b>AI TREND RADAR · '+trends.length+' اتجاهات</b><small>رصد يومي عبر مصادر RSS عامة · مقترحات بانتظار مراجعتك</small></div>'+trends.map(t=>'<article class="trend-signal"><div class="trend-signal-head"><b>'+esc(t.title||"اتجاه جديد")+'</b><span class="badge">'+Math.round(Number(t.relevance_score||0)*100)+'% صلة</span></div><p>'+esc(t.summary||"")+'</p><div class="trend-signal-meta"><span>'+esc(t.category||"AI")+'</span><span>'+esc((t.affected_agent_roles||[]).join(" · "))+'</span></div><p><b>المهارة المقترحة:</b> '+esc(t.suggested_skill||"—")+'</p><p><b>الإجراء المقترح:</b> '+esc(t.recommended_action||"—")+'</p>'+(safeHttpUrl(t.source_url)?'<a href="'+esc(safeHttpUrl(t.source_url))+'" target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي ↗</a>':"")+'</article>').join(""):latest?.content?.trend_radar_error?'<div class="empty-state">تعذر إكمال رصد الترندات في آخر دورة: '+esc(latest.content.trend_radar_error)+'</div>':'<div class="empty-state">لم تُسجل اتجاهات جديدة في آخر تقرير. سيعاد البحث في دورة الرصد اليومية التالية.</div>';
+ $("workforceTrendRadar").innerHTML=trends.length?'<div class="trend-radar-head"><b>AI TREND RADAR · '+trends.length+' اتجاهات</b><small>رصد يومي عبر مصادر RSS عامة · مقترحات بانتظار مراجعتك</small></div>'+trends.map(t=>'<article class="trend-signal"><div class="trend-signal-head"><b>'+esc(cleanDisplayText(t.title||"اتجاه جديد",220))+'</b><span class="badge">'+Math.round(Number(t.relevance_score||0)*100)+'% صلة</span></div><p>'+esc(cleanDisplayText(t.summary||"",900))+'</p><div class="trend-signal-meta"><span>'+esc(cleanDisplayText(t.category||"AI",80))+'</span><span>'+esc((t.affected_agent_roles||[]).join(" · "))+'</span></div><p><b>المهارة المقترحة:</b> '+esc(cleanDisplayText(t.suggested_skill||"—",220))+'</p><p><b>الإجراء المقترح:</b> '+esc(cleanDisplayText(t.recommended_action||"—",500))+'</p>'+(safeHttpUrl(t.source_url)?'<a href="'+esc(safeHttpUrl(t.source_url))+'" target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي ↗</a>':"")+'</article>').join(""):latest?.content?.trend_radar_error?'<div class="empty-state">تعذر إكمال رصد الترندات في آخر دورة: '+esc(latest.content.trend_radar_error)+'</div>':'<div class="empty-state">لم تُسجل اتجاهات جديدة في آخر تقرير. سيعاد البحث في دورة الرصد اليومية التالية.</div>';
 
  const items=(arr,key)=>Array.isArray(arr)&&arr.length?`<ul>${arr.slice(0,8).map(x=>`<li>${esc(typeof x==="string"?x:(x[key]||x.title||x.achievement||x.area||""))}</li>`).join("")}</ul>`:`<p class="muted">—</p>`;
  $("workforceReportsList").innerHTML=cache.workforceReports.map(r=>{const c=r.content||{};return `<details class="workforce-report"><summary><span>${esc(r.report_date)}</span><small>${esc(r.title)}</small></summary><p>${esc(c.executive_summary||"")}</p><h4>${tr("achievements")}</h4>${items(c.achievements,"achievement")}<h4>${tr("improvements")}</h4>${items(c.improvements,"observation")}<h4>${tr("risks")}</h4>${items(c.risks,"title")}<h4>${tr("recommendations")}</h4>${items(c.recommendations,"title")}<h4>مصادر المعرفة المستخدمة / Research sources</h4>${Array.isArray(c.research_sources)&&c.research_sources.length?`<ul>${c.research_sources.map(s=>{const url=safeHttpUrl(s.url);return url?`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`:`<li>${esc(s.title)}: رابط غير صالح</li>`}).join("")}</ul>`:`<p class="muted">—</p>`}</details>`}).join("")||`<div class="empty-state">${tr("noReports")}</div>`;
