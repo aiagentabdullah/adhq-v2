@@ -308,8 +308,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   --accent:#3478f6;
   --accent-dark:#2457c6;
   --accent-soft:#eaf2ff;
-  --brand-cyan:#20c7ec;
-  --brand-violet:#8b52ef;
+  --brand-gold:#d8b56d;
+  --brand-platinum:#c7b27f;
   --danger:#c2414b;
   --success:#21845f;
   --warning:#a66a18;
@@ -357,7 +357,7 @@ body{
 .date-pill{border-color:#d5e2f3;color:#4d6385;background:rgba(255,255,255,.86)}
 .stat,.panel,.agent-card{border-color:var(--line);box-shadow:0 5px 20px rgba(15,34,66,.04)}
 .stat strong{color:#17345f}
-.stat:before{background:linear-gradient(transparent,var(--brand-cyan),var(--accent),transparent)}
+.stat:before{background:linear-gradient(transparent,var(--brand-gold),var(--accent),transparent)}
 .panel-head h3,.agent-card h3{color:#203756}
 .panel:hover{border-color:#c4d7f4;box-shadow:0 10px 28px rgba(15,34,66,.065)}
 .agent-card:hover{border-color:#b7cef4;box-shadow:var(--shadow-hover)}
@@ -386,7 +386,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:va
     linear-gradient(145deg,#f7faff,#eaf1fa);
 }
 .login-card{border-color:#dce6f4;box-shadow:0 22px 58px rgba(17,42,83,.1)}
-.login-card:before{background:linear-gradient(90deg,transparent,var(--brand-cyan),var(--accent),var(--brand-violet),transparent)}
+.login-card:before{background:linear-gradient(90deg,transparent,var(--brand-gold),var(--accent),var(--brand-platinum),transparent)}
 .dialog-card{box-shadow:0 24px 70px rgba(9,23,47,.24)}
 .dialog-card::backdrop{background:rgba(7,19,39,.62)}
 .voice-room{border-color:#35537e;box-shadow:0 20px 48px rgba(9,23,47,.22)}
@@ -396,7 +396,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .skip-link{color:#2457c6;border-color:var(--accent)}
 @media(max-width:850px){
   .sidebar{background:linear-gradient(165deg,#102449,#09172f)}
-  .nav-item.active{box-shadow:inset 0 -2px 0 var(--brand-cyan)}
+  .nav-item.active{box-shadow:inset 0 -2px 0 var(--brand-gold)}
 }
 @media(max-width:580px){
   .brand-mark-login{width:68px;height:68px}

@@ -4,22 +4,22 @@
 ADHQ is an executive AI headquarters where specialist agents, company data and decisions operate as one coordinated system.
 
 ## Logo
-- Primary mark: abstract A monogram wrapped by an orbital ring.
-- The monogram represents leadership; the orbit represents connected specialist agents; circuit nodes represent intelligence and data.
-- Use `assets/adhq-mark.svg` for the website mark and favicon.
+- Primary mark: refined platinum A monogram, warm-gold orbital path and restrained circuit nodes.
+- The A represents executive leadership; the orbit represents connected specialist agents; the nodes represent intelligence and data flow.
+- Use `assets/adhq-mark.svg` for the website, project intelligence page and favicon.
 - Keep clear space around the mark. Do not stretch, recolor, add outlines or place it on a low-contrast surface.
 
 ## Color system
 | Role | Color | Hex |
 |---|---|---|
-| Midnight foundation | Deep navy | `#09172F` |
-| Primary action | Electric blue | `#3478F6` |
-| Intelligent signal | Cyan | `#20C7EC` |
-| Innovation accent | Violet | `#8B52EF` |
-| Primary surface | White | `#FFFFFF` |
-| Main text | Ink navy | `#15243D` |
+| Midnight foundation | Deep navy | `#0B1220` |
+| Elevated surface | Executive slate | `#131F31` |
+| Primary accent | Warm gold | `#D8B56D` |
+| Platinum highlight | Soft platinum | `#DCE4ED` |
+| Main text | Cool white | `#EDF2F8` |
+| Muted text | Steel grey | `#A2AFC1` |
 
-Use cyan and violet as restrained highlights, not as large body-text backgrounds. Keep contrast and status labels readable.
+Use warm gold for key actions and executive emphasis, not for large text blocks. Maintain accessible contrast and distinguish success, warning and danger with separate status colors.
 
 ## Typography
 - Arabic: IBM Plex Sans Arabic.
@@ -27,8 +27,8 @@ Use cyan and violet as restrained highlights, not as large body-text backgrounds
 - Preserve Arabic-first RTL and fully usable English LTR behavior.
 
 ## Product application
-- Sidebar and identity surfaces use midnight navy.
-- Primary actions use electric blue with a restrained cyan transition.
-- Cards remain bright and quiet for scanability.
+- Navigation and identity surfaces use midnight navy.
+- Primary actions use restrained warm gold with dark text.
+- Cards use executive slate and clear platinum hierarchy.
 - Keep existing information architecture, Supabase data flows, permissions, approval semantics and security boundaries intact.
 - No new paid assets, fonts, APIs, subscriptions or external services are required.

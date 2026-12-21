@@ -79,8 +79,10 @@ for (const page of new Set(pageNames)) {
 }
 const brandHtml = readFileSync(path.join(root, "index.html"), "utf8");
 const brandCss = readFileSync(path.join(root, "assets/design-system.css"), "utf8");
-if (!brandHtml.includes("./assets/adhq-mark.svg") || !brandCss.includes("--brand-cyan") || !brandCss.includes("--brand-violet")) {
-  fail.push("ADHQ brand mark or identity color tokens are missing.");
+const brandSvg = readFileSync(path.join(root, "assets/adhq-mark.svg"), "utf8");
+if (!brandHtml.includes("./assets/adhq-mark.svg") || !brandSvg.includes("#d8b56d") ||
+    !brandCss.includes("--brand-gold:#d8b56d") || !brandCss.includes("--brand-platinum:#c7b27f")) {
+  fail.push("ADHQ executive logo or midnight/gold/platinum identity tokens are missing.");
 }
 
 if (!coreSource.includes(String.raw`/Data\s*&\s*BI`) || !coreSource.includes(String.raw`/Business\s*Development`)) {
@@ -103,6 +105,13 @@ if (!voiceSource.includes('const MODEL = "models/gemini-4-live"') || voiceSource
 }
 if (!studySource.includes("REQUEST_TOO_LARGE") || !studySource.includes("readLimitedText(response")) {
   fail.push("Project study endpoint must enforce request and upstream response size limits.");
+}
+if (!studySource.includes("mapWithConcurrency(teams, 2") || !studySource.includes("attempt < maxAttempts") ||
+    !studySource.includes("AI_PROVIDER_TEMPORARILY_UNAVAILABLE") || !studySource.includes("synthesis_fallback")) {
+  fail.push("Project study endpoint must throttle concurrent model calls, retry transient failures, and preserve partial work.");
+}
+if (!readFileSync(path.join(root, "study.html"), "utf8").includes("./assets/adhq-mark.svg")) {
+  fail.push("Project study page must use the shared ADHQ brand mark.");
 }
 
 const browserSources = files.filter(file => /\.(?:html|js|mjs|cjs)$/i.test(file) && !file.includes(path.sep + "supabase" + path.sep));
