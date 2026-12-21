@@ -107,7 +107,7 @@ async function connectLiveVoice(){
  voiceState("جارٍ تجهيز الاتصال...");
  const {data,error}=await db.functions.invoke("hq-voice-token",{body:{}});
  if(error||!data?.token)throw new Error(data?.error||error?.message||"تعذر إصدار رمز الصوت");
- const url="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(data.token);
+ const url="wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token="+encodeURIComponent(data.token);
  liveSocket=new WebSocket(url);
  await new Promise((resolve,reject)=>{
   let ready=false;
