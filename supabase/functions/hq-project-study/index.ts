@@ -149,7 +149,7 @@ async function runSearchProvider(name: string, url: string, accept: string, pars
     });
     if (!response.ok) throw new Error(name.toUpperCase() + "_HTTP_" + response.status);
     const contentType = (response.headers.get("content-type") || "").toLowerCase();
-    if (!/(text\\/html|application\\/(?:rss\\+xml|xml)|text\\/xml)/i.test(contentType)) throw new Error(name.toUpperCase() + "_UNEXPECTED_CONTENT_TYPE");
+    if (!/(text\/html|application\/(?:rss\+xml|xml)|text\/xml)/i.test(contentType)) throw new Error(name.toUpperCase() + "_UNEXPECTED_CONTENT_TYPE");
     const body = await readLimitedText(response, 1_500_000, name.toUpperCase());
     const sources = parser(body);
     if (!sources.length) throw new Error(name.toUpperCase() + "_EMPTY_RESULTS");
