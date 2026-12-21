@@ -105,26 +105,31 @@ function currencyFormat(value,code){
  try{return new Intl.NumberFormat(lang==="ar"?"ar-SA":"en-US",{maximumFractionDigits:6,minimumFractionDigits:2}).format(value)+" "+code}catch{return String(value)+" "+code}
 }
 function currencyMessage(text,isError=false){const el=$("currencyMessage");if(el){el.textContent=text||"";el.classList.toggle("is-error",!!isError)}}
-function setupCurrencySearch(selectId,searchId){
+function setupCurrencyPicker(selectId,searchId){
  const select=$(selectId),search=$(searchId);
- if(!select||!search||search.dataset.ready==="true")return;
- search.dataset.ready="true";
- const allOptions=Array.from(select.options).map(option=>option.cloneNode(true));
- search.addEventListener("input",()=>{
-  const query=search.value.trim().toLocaleLowerCase();
-  const selected=select.value;
-  const matches=allOptions.filter(option=>(option.textContent+" "+option.value).toLocaleLowerCase().includes(query));
-  select.replaceChildren(...matches.map(option=>option.cloneNode(true)));
-  if(!matches.length){
-   const emptyOption=document.createElement("option");emptyOption.disabled=true;emptyOption.textContent=tr("currencyNoMatch");select.append(emptyOption);
-  }else if(matches.some(option=>option.value===selected)){select.value=selected}
-  else{select.value=matches[0].value}
- });
- select.addEventListener("change",()=>{
-  const selected=select.value;search.value="";
-  select.replaceChildren(...allOptions.map(option=>option.cloneNode(true)));
-  select.value=selected;
- });
+ const prefix=selectId==="currencyFrom"?"currencyFrom":"currencyTo";
+ const trigger=$(prefix+"Trigger"),menu=$(prefix+"Menu"),list=$(prefix+"Options"),valueLabel=$(prefix+"Value"),wrap=$(prefix+"Picker");
+ if(!select||!search||!trigger||!menu||!list||!valueLabel||!wrap||wrap.dataset.ready==="true")return;
+ wrap.dataset.ready="true";
+ const close=()=>{menu.classList.add("hidden");trigger.setAttribute("aria-expanded","false")};
+ const render=(query="")=>{
+  const q=query.trim().toLocaleLowerCase();
+  const options=Array.from(select.options).filter(o=>(o.textContent+" "+o.value).toLocaleLowerCase().includes(q));
+  list.replaceChildren();
+  if(!options.length){const empty=document.createElement("div");empty.className="currency-picker-empty";empty.textContent=tr("currencyNoMatch");list.append(empty);return}
+  for(const option of options){
+   const item=document.createElement("button");item.type="button";item.className="currency-picker-option"+(option.value===select.value?" is-selected":"");item.setAttribute("role","option");item.setAttribute("aria-selected",String(option.value===select.value));item.textContent=option.textContent;
+   item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));close();search.value="";render();trigger.focus()});
+   list.append(item);
+  }
+ };
+ const sync=()=>{const option=select.selectedOptions[0];valueLabel.textContent=option?option.textContent:select.value;render(search.value)};
+ trigger.addEventListener("click",()=>{const opening=menu.classList.contains("hidden");document.querySelectorAll(".currency-picker-menu").forEach(m=>m.classList.add("hidden"));document.querySelectorAll(".currency-picker-trigger").forEach(b=>b.setAttribute("aria-expanded","false"));if(opening){menu.classList.remove("hidden");trigger.setAttribute("aria-expanded","true");search.value="";render();search.focus()}});
+ search.addEventListener("input",()=>render(search.value));
+ search.addEventListener("keydown",event=>{if(event.key==="Escape"){close();trigger.focus()}else if(event.key==="Enter"){const first=list.querySelector(".currency-picker-option");if(first){event.preventDefault();first.click()}}});
+ document.addEventListener("pointerdown",event=>{if(!wrap.contains(event.target))close()});
+ select.addEventListener("change",sync);
+ sync();
 }
 async function loadCurrencyTools(){
  if(!currencyListLoaded){
@@ -137,7 +142,7 @@ async function loadCurrencyTools(){
    if(!currencies.length)throw new Error("No currencies returned");
    const options=currencies.map(item=>'<option value="'+esc(item.iso_code)+'">'+esc(item.iso_code)+' · '+esc(item.name)+'</option>').join("");
    $("currencyFrom").innerHTML=options;$("currencyTo").innerHTML=options;
-   setupCurrencySearch("currencyFrom","currencyFromSearch");setupCurrencySearch("currencyTo","currencyToSearch");
+   setupCurrencyPicker("currencyFrom","currencyFromSearch");setupCurrencyPicker("currencyTo","currencyToSearch");
    $("currencyFrom").value=currencies.some(x=>x.iso_code==="SAR")?"SAR":"USD";
    $("currencyTo").value=currencies.some(x=>x.iso_code==="USD")?"USD":currencies.find(x=>x.iso_code!==$("currencyFrom").value)?.iso_code||"EUR";
    currencyListLoaded=true;
