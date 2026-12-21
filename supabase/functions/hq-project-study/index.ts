@@ -24,6 +24,24 @@ function parseJson(raw: string): any {
 }
 function safeText(value: unknown, max = 1400) { return String(value ?? "").slice(0, max); }
 
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const workerCount = Math.max(1, Math.min(Math.floor(concurrency) || 1, items.length));
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = cursor++;
+      if (index >= items.length) return;
+      results[index] = await mapper(items[index], index);
+    }
+  }));
+  return results;
+}
+
 async function readStreamLimited(stream: ReadableStream<Uint8Array> | null, maxBytes: number, label: string): Promise<string> {
   if (!stream) return "";
   const reader = stream.getReader();
@@ -260,15 +278,22 @@ async function gemini(prompt: string, system: string, grounded = false, maxToken
 }
 async function geminiWithRetry(prompt: string, system: string, grounded = false, maxTokens = 3500) {
   let lastError: unknown = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const maxAttempts = 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try { return await gemini(prompt, system, grounded, maxTokens); }
     catch (error) {
       lastError = error;
       const message = error instanceof Error ? error.message : String(error);
-      const transient = /GEMINI_HTTP_(500|502|503|504)|AbortError|aborted|timed out/i.test(message);
-      if (!transient || attempt === 1) throw error;
-      console.warn("hq-project-study Gemini transient failure; retrying", { attempt: attempt + 1, message: safeText(message, 300) });
-      await new Promise(resolve => setTimeout(resolve, 1800));
+      const transient = /GEMINI_HTTP_(408|429|500|502|503|504)|AbortError|aborted|timed out|network/i.test(message);
+      if (!transient || attempt >= maxAttempts - 1) throw error;
+      const backoffMs = Math.min(8000, 1500 * (2 ** attempt));
+      const jitterMs = Math.floor(Math.random() * 500);
+      console.warn("hq-project-study Gemini transient failure; backing off", {
+        attempt: attempt + 1,
+        next_delay_ms: backoffMs + jitterMs,
+        message: safeText(message, 220)
+      });
+      await new Promise(resolve => setTimeout(resolve, backoffMs + jitterMs));
     }
   }
   throw lastError || new Error("GEMINI_RETRY_FAILED");
@@ -419,7 +444,9 @@ Deno.serve(async (req: Request) => {
         "Use only the attached public web-search results as evidence. Cite exact source URLs, and distinguish verified local branches from national providers. Search results are leads, not proof of a branch or a price if the snippet does not establish it.",
         "Return valid JSON only."
       ].join("\n");
-      const specialistResults = await Promise.all(teams.map(async (team) => {
+      const specialistResults = await mapWithConcurrency(teams, 2, async (team) => {
+        let webResult: { sources: any[]; query: string; providers: any[]; failures: string[] } | null = null;
+        let attemptedQuery = "";
         try {
           const agentContext = team.agents.map((a: any) => "Agent: " + a.name + " / " + a.agent_role + "\nCapabilities: " + JSON.stringify(a.capabilities || []) + "\nGuidance: " + safeText(a.system_prompt, 1100)).join("\n\n");
           const prompt = baseContext + "\n\nYour specialist remit: " + team.focus +
@@ -435,7 +462,9 @@ Deno.serve(async (req: Request) => {
             : team.key === "operations"
             ? businessType + " السعودية اشتراطات ترخيص بلدي معدات تشغيل"
             : businessType + " " + city + " السعودية تكلفة تأسيس معدات إيجار رواتب أسعار";
+          attemptedQuery = searchQuery;
           const web = await searchPublicWeb(searchQuery);
+          webResult = web;
           const evidence = web.sources.map((item: any, index: number) =>
             "[" + (index + 1) + "] " + item.title + "\nURL: " + item.url + "\nSnippet: " + item.snippet + "\nDate: " + (item.published_at || "not provided")
           ).join("\n\n");
@@ -448,19 +477,56 @@ Deno.serve(async (req: Request) => {
         } catch (error) {
           const detail = safeText(error instanceof Error ? error.message : error, 500);
           console.error("hq-project-study-team-failed", team.key, detail);
-          return { key: team.key, title: team.title, agents: team.agents.map((a: any) => a.name), data: {}, sources: [], queries: [], ok: false, error: detail };
+          return {
+            key: team.key, title: team.title, agents: team.agents.map((a: any) => a.name),
+            data: {}, sources: webResult?.sources || [], queries: attemptedQuery ? [attemptedQuery] : [],
+            search_providers: webResult?.providers || [], search_failures: webResult?.failures || [],
+            ok: false, error: detail
+          };
         }
-      }));
+      });;
       const successful = specialistResults.filter((r: any) => r.ok);
+      const sources = normalizeSources(specialistResults.flatMap((r: any) => r.sources || []));
+      const raw = Object.fromEntries(successful.map((r: any) => [r.key, r.data]));
+      const teamStatus = specialistResults.map((r: any) => ({
+        team: r.title, agents: r.agents, status: r.ok ? "completed" : "failed", error: r.error || null
+      }));
       if (!successful.length) {
-        const failureDetails = specialistResults.map((r: any) => r.key + "=" + safeText(r.error || "UNKNOWN", 240)).join(" | ");
-        throw new Error("ALL_RESEARCH_TEAMS_FAILED: " + failureDetails);
+        const summary = "تم حفظ الدراسة كمسودة أولية، لكن خدمة الذكاء الاصطناعي غير متاحة مؤقتاً. لم يتم اختلاق تحليل أو أرقام مالية. أعد المحاولة لاحقاً لإكمال الدراسة.";
+        const fallbackData = {
+          executive_summary: summary,
+          recommendation: {
+            decision: "لا تتخذ قراراً استثمارياً قبل اكتمال التحليل والتحقق من البيانات.",
+            confidence: "غير متاحة",
+            why: "تعذر توليد تحليلات الفرق بسبب تعطل مؤقت في مزود الذكاء الاصطناعي."
+          },
+          market: { overview: "لم تتوفر نتائج تحليل موثوقة بعد.", demand_drivers: [], customer_segments: [], competitors: [], price_benchmarks: [], market_gaps: [], opportunities: [] },
+          operations: { model: "لم يكتمل التحليل التشغيلي.", location_criteria: [], equipment: [], staffing: [], workflow: [], timeline: [] },
+          finance: { calculated: buildFinancialModel({}) },
+          regulations: [],
+          risks: [{ risk: "تعطل مؤقت في مزود الذكاء الاصطناعي.", impact: "تأخر اكتمال الدراسة.", mitigation: "إعادة المحاولة بعد عودة الخدمة، والتحقق من البيانات قبل الاستثمار." }],
+          implementation_roadmap: [],
+          assumptions: ["لم يتم إنشاء افتراضات رقمية لعدم توفر تحليل الذكاء الاصطناعي."],
+          data_gaps: ["تحليل السوق والمنافسين والأسعار.", "التكاليف التأسيسية والتشغيلية.", "التراخيص والاشتراطات المحلية."],
+          next_steps: ["إعادة تشغيل الدراسة بعد استقرار مزود الذكاء الاصطناعي.", "التحقق من عروض الأسعار والاشتراطات من مصادرها الرسمية."],
+          research: {
+            model: MODEL, researched_at: new Date().toISOString(), grounded_search: sources.length > 0,
+            search_diagnostics: specialistResults.map((r: any) => ({ team: r.title, providers: r.search_providers || [], failures: r.search_failures || [] })),
+            teams: teamStatus, queries: [...new Set(specialistResults.flatMap((r: any) => r.queries || []))].slice(0, 30),
+            sources, failed_teams: specialistResults.map((r: any) => ({ team: r.title, error: r.error || "AI_PROVIDER_UNAVAILABLE" }))
+          },
+          caveats: ["هذه مسودة غير مكتملة وليست دراسة جدوى نهائية.", "لا توجد توصية استثمارية أو أرقام مالية موثقة في هذه النسخة."]
+        };
+        const { error: partialSaveError } = await adminDb.from("project_studies").update({
+          study_data: fallbackData, sources, executive_summary: summary, status: "partial",
+          progress: 100, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          error: "AI_PROVIDER_TEMPORARILY_UNAVAILABLE"
+        }).eq("id", studyId).eq("organization_id", organizationId);
+        if (partialSaveError) throw new Error("STUDY_SAVE_FAILED: " + partialSaveError.message);
+        return reply({ ok: true, study_id: studyId, status: "partial", progress: 100, summary, study_data: fallbackData, warning: "AI_PROVIDER_TEMPORARILY_UNAVAILABLE" }, 200, origin);
       }
       await adminDb.from("project_studies").update({ progress: 72, updated_at: new Date().toISOString() })
         .eq("id", studyId).eq("organization_id", organizationId);
-
-      const sources = normalizeSources(specialistResults.flatMap((r: any) => r.sources || []));
-      const raw = Object.fromEntries(successful.map((r: any) => [r.key, r.data]));
       const synthesisPrompt = [
         "أنشئ دراسة جدوى تنفيذية متكاملة باللغة العربية اعتماداً حصراً على تحليلات الفرق ومصادر البحث المرفقة.",
         "اسم الدراسة: " + title + " | النشاط: " + businessType + " | المدينة: " + city + "، السعودية.",
@@ -473,11 +539,30 @@ Deno.serve(async (req: Request) => {
         "لا تخلط تكلفة تأسيس لمرة واحدة بالمصروفات الشهرية. اذكر إن كانت الأسعار من صفحات منافسين أو تقديرات تخطيطية. لا تدّع دقة أو يقيناً غير متاح. إذا نقصت البيانات، اذكر ذلك صراحة.",
         "لا تضع أي أرقام نهائية لحجم السوق أو الحصة السوقية ما لم يوجد مصدر موثوق واضح."
       ].join("\n\n");
-      const finalResult = await geminiWithRetry(synthesisPrompt, "أنت CEO ومستشار استثمار في السعودية. ادمج تقارير CFO وCOO وCMO وData & BI وBusiness Development وLegal في دراسة واحدة، واحفظ الدقة والشفافية. أعد JSON فقط.", false, 6500);
-      const report = parseJson(finalResult.text);
+      let report: any;
+      let synthesisError = "";
+      try {
+        const finalResult = await geminiWithRetry(synthesisPrompt, "أنت CEO ومستشار استثمار في السعودية. ادمج تقارير CFO وCOO وCMO وData & BI وBusiness Development وLegal في دراسة واحدة، واحفظ الدقة والشفافية. أعد JSON فقط.", false, 6500);
+        report = parseJson(finalResult.text);
+      } catch (error) {
+        synthesisError = safeText(error instanceof Error ? error.message : error, 320);
+        console.warn("hq-project-study-synthesis-fallback", synthesisError);
+        report = {
+          executive_summary: "اكتملت مخرجات بعض الفرق التخصصية، لكن تعذر الدمج التنفيذي بسبب تعطل مؤقت في مزود الذكاء الاصطناعي. عُرضت المخرجات المتاحة دون اختلاق استنتاجات إضافية.",
+          recommendation: { decision: "مراجعة المخرجات التخصصية والتحقق منها قبل أي قرار استثماري.", confidence: "محدودة", why: "لم تكتمل مرحلة الدمج التنفيذي." },
+          market: raw.market || {},
+          operations: raw.operations || {},
+          finance: raw.finance || {},
+          regulations: asArray(raw.operations?.permits_and_compliance),
+          risks: asArray(raw.operations?.operational_risks),
+          implementation_roadmap: asArray(raw.operations?.launch_timeline),
+          assumptions: ["هذه نسخة جزئية لأن الدمج التنفيذي لم يكتمل."],
+          data_gaps: ["مراجعة الاتساق بين مخرجات الفرق.", "التحقق من الأسعار والاشتراطات والمصادر."],
+          next_steps: ["إعادة تشغيل الدمج التنفيذي عند استقرار مزود الذكاء الاصطناعي.", "التحقق من الأرقام والمصادر قبل الاستثمار."]
+        };
+      }
       const finance = buildFinancialModel(report.finance || raw.finance || {});
       const allSources = normalizeSources([...sources, ...asArray(report.sources)]);
-      const teamStatus = specialistResults.map((r: any) => ({ team: r.title, agents: r.agents, status: r.ok ? "completed" : "failed", error: r.error || null }));
       const studyData = {
         ...report,
         finance: { ...(report.finance || {}), calculated: finance },
@@ -485,7 +570,8 @@ Deno.serve(async (req: Request) => {
           model: MODEL, researched_at: new Date().toISOString(), grounded_search: specialistResults.some((r: any) => (r.sources || []).length > 0),
           search_diagnostics: specialistResults.map((r: any) => ({ team: r.title, providers: r.search_providers || [], failures: r.search_failures || [] })),
           teams: teamStatus, queries: [...new Set(specialistResults.flatMap((r: any) => r.queries || []))].slice(0, 30),
-          sources: allSources, failed_teams: specialistResults.filter((r: any) => !r.ok).map((r: any) => ({ team: r.title, error: r.error }))
+          sources: allSources, synthesis_fallback: !!synthesisError, synthesis_error: synthesisError || null,
+          failed_teams: specialistResults.filter((r: any) => !r.ok).map((r: any) => ({ team: r.title, error: r.error }))
         },
         caveats: [
           "هذه دراسة أولية مبنية على المصادر العامة المتاحة وقت البحث وليست عرض سعر أو ضماناً للنتائج.",
@@ -494,10 +580,10 @@ Deno.serve(async (req: Request) => {
         ]
       };
       const summary = safeText(report.executive_summary || report.recommendation?.decision || "اكتملت الدراسة مع إرفاق التحفظات ومصادر البحث.", 5000);
-      const status = specialistResults.every((r: any) => r.ok) ? "completed" : "partial";
+      const status = specialistResults.every((r: any) => r.ok) && !synthesisError ? "completed" : "partial";
       const { error: saveError } = await adminDb.from("project_studies").update({
         study_data: studyData, sources: allSources, executive_summary: summary, status,
-        progress: 100, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: null
+        progress: 100, completed_at: new Date().toISOString(), updated_at: new Date().toISOString(), error: synthesisError ? "SYNTHESIS_FALLBACK" : null
       }).eq("id", studyId).eq("organization_id", organizationId);
       if (saveError) throw new Error("STUDY_SAVE_FAILED: " + saveError.message);
       return reply({ ok: true, study_id: studyId, status, progress: 100, summary, study_data: studyData }, 200, origin);
