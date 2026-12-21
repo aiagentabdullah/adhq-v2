@@ -2,12 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><title>ADHQ | Executive Command Center</title>
+<meta name="theme-color" content="#142b25"><meta name="description" content="ADHQ executive command center for AI workforce, projects, meetings and approvals."><title>ADHQ | Executive Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=project-intelligence-3">
+<link rel="stylesheet" href="./assets/design-system.css?v=uiux-pro-max-1">
 </head>
 <body>
+<a class="skip-link" href="#mainContent">تجاوز إلى المحتوى الرئيسي</a>
 <div id="login" class="login-wrap">
   <div class="login-card">
     <div class="brand-mark">AD</div><div class="eyebrow">SECURE WORKSPACE</div>
@@ -35,7 +37,7 @@
     </nav>
     <div class="side-bottom"><div class="user-chip"><span class="avatar">CEO</span><div><b id="userEmail">Account</b><small id="userRole">Member</small></div></div><button id="signOut" class="ghost full" data-i18n="signOut">تسجيل الخروج</button></div>
   </aside>
-  <main class="main">
+  <main class="main" id="mainContent" tabindex="-1">
     <header class="topbar"><div><div class="eyebrow" data-i18n="workspace">EXECUTIVE WORKSPACE</div><h1 id="pageTitle">نظرة عامة</h1></div><div class="top-actions"><span class="live-dot" data-i18n="connected">متصل بقاعدة البيانات</span><button id="langBtn" class="ghost">EN</button><button id="refreshBtn" class="ghost" data-i18n="refresh">تحديث</button></div></header>
     <div id="notice" class="notice hidden"></div>
     <section id="page-overview" class="page">
