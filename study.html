@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><title>ADHQ | Project Intelligence</title>
+<meta name="theme-color" content="#0b1220"><title>Abdullah HQ | Project Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=adhq-executive-gold-2">
@@ -38,9 +38,9 @@
 </head>
 <body>
 <div class="si-wrap">
-<header class="si-top"><div class="si-brand"><img class="si-mark" src="./assets/adhq-mark.svg?v=adhq-executive-gold-2" alt="ADHQ"><div><b>ADHQ PROJECT INTELLIGENCE</b><small>EXECUTIVE FEASIBILITY OFFICE</small></div></div><div class="si-actions"><a href="./index.html">العودة إلى مركز القيادة</a><button id="refreshStudy">تحديث الدراسة</button></div></header>
+<header class="si-top"><div class="si-brand"><img class="si-mark" src="./assets/adhq-mark.svg?v=adhq-executive-gold-2" alt="Abdullah HQ"><div><b>ABDULLAH HQ PROJECT INTELLIGENCE</b><small>EXECUTIVE FEASIBILITY OFFICE</small></div></div><div class="si-actions"><a href="./index.html">العودة إلى مركز القيادة</a><button id="refreshStudy">تحديث الدراسة</button></div></header>
 <main id="studyRoot"><div class="si-loading">جارٍ تحميل دراسة المشروع...</div></main>
-<footer class="si-footer">ADHQ · دراسة استشارية مدعومة بمصادر عامة، وليست ضماناً للعائد أو بديلاً عن التحقق الميداني.</footer>
+<footer class="si-footer">Abdullah HQ · دراسة استشارية مدعومة بمصادر عامة، وليست ضماناً للعائد أو بديلاً عن التحقق الميداني.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
@@ -71,7 +71,7 @@
   const competitorRows=competitors.map(c=>[esc(c.name),esc(c.coverage||"غير محدد"),esc(c.positioning||"—"),esc(c.price_examples||"غير منشور"),safeHttpUrl(c.source_url)?'<a href="'+esc(safeHttpUrl(c.source_url))+'" target="_blank" rel="noopener noreferrer">المصدر</a>':"غير موثق"]);
   const team=arr(d.research?.teams);
   root.innerHTML=
-   '<section class="si-hero"><div class="si-eyebrow">ADHQ · INVESTMENT INTELLIGENCE</div><h1>'+esc(study.title)+'</h1><p>'+esc(d.executive_summary||study.executive_summary||"اكتملت الدراسة. راجع الأقسام أدناه.")+'</p><div class="si-meta"><span class="si-chip">'+esc(study.business_type||"دراسة مشروع")+'</span><span class="si-chip">'+esc(study.city||"السعودية")+'</span><span class="si-chip">'+esc(new Date(study.created_at).toLocaleDateString("ar-SA"))+'</span><span class="si-status">'+(study.status==="completed"?"مكتملة":study.status==="partial"?"مكتملة جزئياً":study.status==="researching"?"قيد البحث":"حالة الدراسة: "+esc(study.status))+'</span></div></section>'+
+   '<section class="si-hero"><div class="si-eyebrow">ABDULLAH HQ · INVESTMENT INTELLIGENCE</div><h1>'+esc(study.title)+'</h1><p>'+esc(d.executive_summary||study.executive_summary||"اكتملت الدراسة. راجع الأقسام أدناه.")+'</p><div class="si-meta"><span class="si-chip">'+esc(study.business_type||"دراسة مشروع")+'</span><span class="si-chip">'+esc(study.city||"السعودية")+'</span><span class="si-chip">'+esc(new Date(study.created_at).toLocaleDateString("ar-SA"))+'</span><span class="si-status">'+(study.status==="completed"?"مكتملة":study.status==="partial"?"مكتملة جزئياً":study.status==="researching"?"قيد البحث":"حالة الدراسة: "+esc(study.status))+'</span></div></section>'+
    '<div class="si-stats"><article class="si-stat"><span>تكلفة التأسيس التقديرية</span><strong>'+range(capex)+'</strong><small>CAPEX · مرة واحدة</small></article><article class="si-stat"><span>المصروفات الشهرية</span><strong>'+range(opex)+'</strong><small>OPEX · شهرياً</small></article><article class="si-stat"><span>نقطة التعادل التشغيلية</span><strong>'+(best?.break_even_orders_per_month?new Intl.NumberFormat("ar-SA").format(best.break_even_orders_per_month)+" طلب":"غير متاحة")+'</strong><small>طلبات شهرياً وفق السيناريو المختار</small></article><article class="si-stat"><span>فترة استرداد رأس المال</span><strong>'+(best?.payback_months?best.payback_months+" شهر":"غير محسوبة")+'</strong><small>تقدير يعتمد على السيناريو</small></article></div>'+
    '<div class="si-grid">'+section("توصية الرئيس التنفيذي",'<div class="si-recommend">'+esc(decision)+'</div><p><b>درجة الثقة:</b> '+esc(rec.confidence||"غير محددة")+'</p><p>'+esc(rec.why||"")+'</p>')+
    section("مؤشرات السوق والطلب",'<p>'+esc(market.overview||"")+'</p><h3>محركات الطلب</h3>'+list(market.demand_drivers)+'<h3>شرائح العملاء</h3>'+list(market.customer_segments,x=>typeof x==="string"?x:(x.name||x.segment||"")+(x.description?" · "+x.description:""))+'</div>')+'</div>'+
@@ -95,7 +95,7 @@
  }
  async function load(){
   if(!id){root.innerHTML='<div class="si-loading">رابط الدراسة غير مكتمل. <a href="./index.html">العودة للموقع</a></div>';return}
-  root.innerHTML='<div class="si-loading">جارٍ جلب الدراسة من مساحة ADHQ...</div>';
+  root.innerHTML='<div class="si-loading">جارٍ جلب الدراسة من مساحة Abdullah HQ...</div>';
   const {data:sessionData}=await db.auth.getSession();
   if(!sessionData.session){root.innerHTML='<div class="si-loading">يلزم تسجيل الدخول أولاً. <a href="./index.html">افتح مركز القيادة وسجّل الدخول</a></div>';return}
   const {data,error}=await db.functions.invoke("hq-project-study",{body:{action:"get",id}});
