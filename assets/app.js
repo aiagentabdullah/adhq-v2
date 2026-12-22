@@ -272,7 +272,7 @@ async function refreshMfaStatus(){
 async function startMfaEnrollment(){
  msg($("mfaMsg"),"");$("mfaEnrollStart").disabled=true;
  try{
-  const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Abdullah HQ Authenticator "+new Date().toISOString().slice(0,10)});
+  const {data,error}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Abdullah HQ Authenticator "+new Date().toISOString().replace(/[-:.TZ]/g,"")+"-"+crypto.randomUUID().slice(0,8)});
   if(error)throw error;
   mfaEnrollFactorId=data.id;
   $("mfaQr").src=data.totp.qr_code;
