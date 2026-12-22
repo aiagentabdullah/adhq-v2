@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="Abdullah HQ | Executive command center for AI workforce, projects, meetings and approvals."><title>Abdullah HQ | Executive Command Center</title>
+<meta name="theme-color" content="#0b1220"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ujrfygzdgeavokyiruuy.supabase.co https://api.frankfurter.dev https://generativelanguage.googleapis.com wss://ujrfygzdgeavokyiruuy.supabase.co wss://generativelanguage.googleapis.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests"><meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=()"><meta name="description" content="Abdullah HQ | Executive command center for AI workforce, projects, meetings and approvals."><title>Abdullah HQ | Executive Command Center</title>
 <link rel="icon" type="image/svg+xml" href="./assets/adhq-mark.svg?v=abdullah-hq-2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=abdullah-hq-2">
@@ -112,24 +112,7 @@
 <dialog id="projectDialog"><form method="dialog" id="projectForm" class="dialog-card"><button class="close" value="cancel">×</button><h2>إنشاء مشروع</h2><label>اسم المشروع</label><input id="projectName" maxlength="180" required><label>الوصف</label><textarea id="projectDescription" rows="4"></textarea><label>الحالة</label><select id="projectStatus"><option value="active">نشط</option><option value="on_hold">معلّق</option><option value="completed">مكتمل</option></select><div class="dialog-actions"><button class="ghost" value="cancel">إلغاء</button><button id="saveProject" class="primary" value="default">حفظ المشروع</button></div><div id="projectMsg" class="message"></div></form></dialog>
 <dialog id="studyDialog"><form method="dialog" id="studyForm" class="dialog-card"><button class="close" value="cancel">×</button><h2>إطلاق دراسة مشروع</h2><p class="muted">سيبحث فريق الوكلاء في السوق السعودي ويجهز دراسة مستقلة قابلة للحفظ.</p><p class="study-privacy-note">تنبيه الخصوصية والتكلفة: عند بدء الدراسة، يُرسل وصف المشروع والمدينة والميزانية والملاحظات التي تدخلها إلى Google Gemini وGoogle Search لإجراء البحث والتحليل. لا تُدخل أسراراً أو بيانات شخصية. البحث له حصة مجانية محدودة، وقد تُحسب تكلفة رموز Gemini حسب حسابك.</p><label>ربط بمشروع مسجل (اختياري)</label><select id="studyProjectId"><option value="">دراسة مستقلة غير مرتبطة</option></select><label>اسم المشروع</label><input id="studyTitle" maxlength="180" required placeholder="مثال: مغسلة ملابس متكاملة"><label>نوع النشاط</label><input id="studyBusinessType" maxlength="120" placeholder="مغسلة ملابس / متجر إلكتروني / مصنع..."><label>المدينة</label><input id="studyCity" maxlength="100" value="الرياض" required><label>الميزانية المتاحة (ريال، اختياري)</label><input id="studyBudget" type="number" min="0" step="1000" placeholder="مثال: 250000"><label>العملاء المستهدفون (اختياري)</label><input id="studyCustomers" maxlength="500" placeholder="أفراد، عائلات، شركات..."><label>نموذج العمل أو التميز المطلوب (اختياري)</label><textarea id="studyModel" rows="2" maxlength="500"></textarea><label>قيود أو ملاحظات إضافية (اختياري)</label><textarea id="studyConstraints" rows="3" maxlength="1200"></textarea><div class="dialog-actions"><button class="ghost" value="cancel">إلغاء</button><button id="launchStudyBtn" class="primary" value="default">ابدأ البحث والتحليل</button></div><div id="studyMsg" class="message" role="status"></div></form></dialog>
 <dialog id="minutesDialog"><div class="dialog-card minutes-card"><button id="closeMinutes" class="close" type="button">×</button><h2 id="minutesTitle">تفاصيل الاجتماع</h2><section class="minutes-section"><div class="minutes-section-head"><h3 data-i18n="meetingSummary">الملخص التنفيذي</h3><button id="generateMeetingSummary" class="primary summary-button" type="button" data-i18n="generateSummary">إنشاء ملخص بالذكاء الاصطناعي</button></div><div id="minutesSummary" class="minutes-summary">لم يتم إنشاء ملخص لهذا الاجتماع بعد.</div></section><section class="minutes-meta-grid"><div class="minutes-section"><h3 data-i18n="agenda">جدول الأعمال</h3><div id="minutesAgenda" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="decisions">القرارات</h3><div id="minutesDecisions" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="actionItems">مهام المتابعة</h3><div id="minutesActions" class="minutes-meta-text">—</div></div></section><section class="minutes-section"><h3 data-i18n="transcript">نص الاجتماع</h3><pre id="minutesContent" class="minutes-content"></pre></section><div id="minutesMsg" class="message" role="status"></div></div></dialog>
-<script>
-  window.addEventListener("error", function (event) {
-    const box = document.getElementById("loginMsg");
-    if (!box) return;
-    const where = event.filename ? " | " + event.filename.split("/").pop() : "";
-    const line = event.lineno ? ":" + event.lineno : "";
-    box.textContent = "خطأ JavaScript: " + (event.message || "تعذر تشغيل التطبيق") + where + line;
-    box.style.color = "#ff9b9b";
-  });
-  window.addEventListener("unhandledrejection", function (event) {
-    const box = document.getElementById("loginMsg");
-    if (!box) return;
-    const reason = event.reason && (event.reason.message || String(event.reason));
-    box.textContent = "خطأ أثناء بدء التطبيق: " + (reason || "رفض غير معروف");
-    box.style.color = "#ff9b9b";
-  });
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل مكتبة الدخول من CDN. تحقق من اتصال الإنترنت أو مانع المحتوى.'"></script>
-<script src="./assets/app.js?v=currency-picker-clean-3" onerror="document.getElementById('loginMsg').textContent='تعذر تحميل ملف التطبيق. أعد تحديث الصفحة.'"></script>
-<script>setTimeout(()=>{if(!window.__ADHQ_APP_READY__){const m=document.getElementById("loginMsg");if(m&&!m.textContent)m.textContent="تعذر تشغيل التطبيق. قد يكون ملف JavaScript محجوباً أو لم يتم تحميله. حدّث الصفحة."; }},1800);</script>
+<script src="./assets/boot.js?v=security-headers-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<script src="./assets/app.js?v=security-headers-1"></script>
 </body></html>
