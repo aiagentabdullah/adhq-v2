@@ -139,6 +139,30 @@ if (/\bAIza[0-9A-Za-z_-]{20,}\b/.test(browserText) || /\bsb_secret_[A-Za-z0-9_-]
   fail.push("A private API key pattern was found in browser-facing source.");
 }
 
+
+const mainHtml = readFileSync(path.join(root, "index.html"), "utf8");
+const bootSource = readFileSync(path.join(root, "assets/boot.js"), "utf8");
+const cspMatch = mainHtml.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/i);
+if (!cspMatch) fail.push("Main application page is missing its Content Security Policy.");
+else {
+  const policy = cspMatch[1];
+  for (const directive of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "https://ujrfygzdgeavokyiruuy.supabase.co", "https://api.frankfurter.dev", "wss://generativelanguage.googleapis.com"]) {
+    if (!policy.includes(directive)) fail.push("CSP is missing required directive/source: " + directive);
+  }
+  if (/script-src[^;]*unsafe-inline/i.test(policy)) fail.push("CSP must not allow inline scripts.");
+}
+if (/<script\\b(?![^>]*\\bsrc=)[^>]*>[\\s\\S]*?\\S[\\s\\S]*?<\\/script\\s*>/i.test(mainHtml)) {
+  fail.push("Main application page must not contain inline JavaScript.");
+}
+if (/\\sonerror\\s*=/i.test(mainHtml)) fail.push("Inline event-handler attributes are not allowed in the main application page.");
+if (!bootSource.includes("addEventListener(\"error\"") || !bootSource.includes("unhandledrejection") || !bootSource.includes("__ADHQ_APP_READY__")) {
+  fail.push("External startup diagnostics must preserve script-load and startup error reporting.");
+}
+if (!mainHtml.includes('name="referrer" content="strict-origin-when-cross-origin"') ||
+    !mainHtml.includes('name="Permissions-Policy"')) {
+  fail.push("Referrer and Permissions policies are missing.");
+}
+
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
