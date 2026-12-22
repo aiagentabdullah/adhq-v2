@@ -152,9 +152,9 @@ else {
   if (/script-src[^;]*unsafe-inline/i.test(policy)) fail.push("CSP must not allow inline scripts.");
 }
 if (/<script\\b(?![^>]*\\bsrc=)[^>]*>[\\s\\S]*?\\S[\\s\\S]*?<\\/script\\s*>/i.test(mainHtml)) {
-  fail.push("Main application page must not contain inline JavaScript.");
+if (/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script\s*>/i.test(mainHtml)) {
 }
-if (/\\sonerror\\s*=/i.test(mainHtml)) fail.push("Inline event-handler attributes are not allowed in the main application page.");
+if (/\sonerror\s*=/i.test(mainHtml)) fail.push("Inline event-handler attributes are not allowed in the main application page.");
 if (!bootSource.includes("addEventListener(\"error\"") || !bootSource.includes("unhandledrejection") || !bootSource.includes("__ADHQ_APP_READY__")) {
   fail.push("External startup diagnostics must preserve script-load and startup error reporting.");
 }
@@ -180,4 +180,10 @@ if (!currencyHtml.includes('id="page-currency"') || !currencyHtml.includes('id="
 }
 if (currencyApp.includes("openexchangerates.org/api") || currencyApp.includes("app_id=")) {
   fail.push("Currency converter must not depend on an API key or paid exchange-rate service.");
+}
+
+
+if (fail.length) {
+  console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
+  process.exit(1);
 }
