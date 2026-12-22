@@ -16,3 +16,5 @@ The production site is served from GitHub Pages. Database authentication, row-le
 - Browser publishable keys are not secrets; access must be controlled with RLS and server-side authorization.
 - All production changes should be reviewed through pull requests and automated checks.
 - Do not disable RLS or broaden grants as a quick fix.
+
+Security review: changes to production must pass the repository quality workflow before merge. Do not share unredacted logs or authentication artifacts in public discussions.
