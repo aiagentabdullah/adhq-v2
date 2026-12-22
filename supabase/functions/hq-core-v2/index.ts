@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { enforceMfaAal2IfEnrolled } from "../_shared/mfa.ts";
 
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = Deno.env.get("HQ_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -132,6 +133,7 @@ Deno.serve(async (req: Request) => {
     const { data: userData, error: userError } = await db.auth.getUser();
     const user = userData?.user;
     if (userError || !user) return response({ error: "INVALID_SESSION" }, 401, origin);
+    if (!await enforceMfaAal2IfEnrolled(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, authorization)) return response({ error: "MFA_REQUIRED" }, 403, origin);
 
     const { data: membership, error: membershipError } = await db
       .from("organization_members")
