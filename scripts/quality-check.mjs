@@ -163,6 +163,22 @@ if (!mainHtml.includes('name="referrer" content="strict-origin-when-cross-origin
   fail.push("Referrer and Permissions policies are missing.");
 }
 
+
+const mfaApp = readFileSync(path.join(root, "assets/app.js"), "utf8");
+const mfaHtml = readFileSync(path.join(root, "index.html"), "utf8");
+const mfaMigration = readFileSync(path.join(root, "supabase/migrations/20261223000000_enforce_mfa_for_enrolled_users.sql"), "utf8");
+for (const required of ["signInWithPassword", "getAuthenticatorAssuranceLevel", "mfa.listFactors", "mfa.challenge", "mfa.verify", "mfa.enroll"]) {
+  if (!mfaApp.includes(required)) fail.push("MFA implementation is missing: " + required);
+}
+if (!mfaHtml.includes('id="page-security"') || !mfaHtml.includes('id="loginMfaForm"')) {
+  fail.push("MFA security settings and login challenge UI are required.");
+}
+if (!mfaMigration.includes("as restrictive for all to authenticated") ||
+    !mfaMigration.includes("auth.mfa_factors") ||
+    !mfaMigration.includes("aal2")) {
+  fail.push("MFA RLS enforcement migration must restrict enrolled users to AAL2.");
+}
+
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
