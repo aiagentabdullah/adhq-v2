@@ -4,7 +4,7 @@ export async function enforceMfaAal2IfEnrolled(
   publishableKey: string,
   authorization: string,
 ): Promise<boolean> {
-  const token = authorization.replace(/^Bearer\\s+/i, "");
+  const token = authorization.replace(/^Bearer\s+/i, "");
   const payloadPart = token.split(".")[1];
   if (!payloadPart) throw new Error("MFA_JWT_INVALID");
 
@@ -29,6 +29,7 @@ export async function enforceMfaAal2IfEnrolled(
   });
   if (!response.ok) throw new Error("MFA_FACTOR_LOOKUP_FAILED");
   const factorData = await response.json();
+  if (!Array.isArray(factorData?.all) && !Array.isArray(factorData?.totp)) throw new Error("MFA_FACTOR_RESPONSE_INVALID");
   const factors = Array.isArray(factorData?.totp)
     ? factorData.totp
     : Array.isArray(factorData?.all) ? factorData.all : [];
