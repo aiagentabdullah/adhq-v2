@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="./assets/adhq-mark.svg?v=abdullah-hq-2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=abdullah-hq-2">
-<link rel="stylesheet" href="./assets/design-system.css?v=currency-picker-clean-3">
+<link rel="stylesheet" href="./assets/design-system.css?v=mfa-totp-phase2-1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">تجاوز إلى المحتوى الرئيسي</a>
@@ -18,7 +18,16 @@
       <label data-i18n="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required placeholder="name@company.com">
       <label data-i18n="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
       <button class="primary full" id="loginBtn" type="submit" data-i18n="signIn">تسجيل الدخول</button>
-    </form><div id="loginMsg" class="message" role="status"></div>
+    </form>
+    <form id="loginMfaForm" class="hidden" autocomplete="off">
+      <h3 data-i18n="mfaChallengeTitle">التحقق بخطوتين</h3>
+      <p class="muted" data-i18n="mfaChallengeDesc">أدخل الرمز الحالي من تطبيق المصادقة لإكمال تسجيل الدخول.</p>
+      <label for="loginMfaCode" data-i18n="mfaCode">رمز التحقق</label>
+      <input id="loginMfaCode" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="one-time-code" required>
+      <button id="loginMfaVerify" class="primary full" type="submit" data-i18n="mfaVerify">تحقق وتابع</button>
+      <button id="loginMfaCancel" class="ghost full" type="button" data-i18n="mfaCancel">إلغاء وتسجيل الخروج</button>
+    </form>
+    <div id="loginMsg" class="message" role="status"></div>
   </div>
 </div>
 <div id="app" class="shell hidden">
@@ -32,6 +41,7 @@
       <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام</span></button>
       <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">الموافقات</span></button>
       <button class="nav-item" data-page="meetings">▦ <span data-i18n="meetings">الاجتماعات</span></button>
+      <button class="nav-item" data-page="security">⛨ <span data-i18n="security">الأمان</span></button>
       <div class="nav-group" id="projectsNavGroup">
         <button class="nav-item" data-page="projects" data-projects-toggle aria-expanded="false">▣ <span data-i18n="projects">المشاريع</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
         <div class="nav-submenu hidden" id="projectsSubnav">
@@ -104,6 +114,36 @@
       <div class="currency-footnote panel"><b data-i18n="currencyDisclaimerTitle">ملاحظة مهمة</b><p data-i18n="currencyDisclaimer">الأسعار مرجعية وليست أسعار شراء أو بيع ملزمة لدى البنوك أو شركات الصرافة. قد تختلف الأسعار الفعلية بسبب الهامش والرسوم، كما أن تحديث بعض العملات يعتمد على أيام عمل ومواعيد نشر مصادرها.</p><div><span data-i18n="currencySourceLabel">المصدر</span>: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter API</a> · <a href="https://www.ecb.europa.eu/" target="_blank" rel="noopener noreferrer">European Central Bank</a> ومصادر بنوك مركزية أخرى.</div></div>
     </section>
     <section id="page-projects" class="page hidden"><div class="section-intro"><div><h2 data-i18n="projects">المشاريع</h2><p data-i18n="projectsDesc">المشاريع المسجلة في مساحة العمل.</p></div><div class="project-actions"><button id="newStudyBtn" data-admin-only class="primary">✦ دراسة جدوى جديدة</button><button id="newProjectBtn" data-admin-only class="ghost">+ مشروع جديد</button></div></div><div id="projectsList" class="panel table-panel"></div><article class="panel study-records-panel"><div class="panel-head"><div><span class="eyebrow">PROJECT INTELLIGENCE</span><h3>دراسات المشاريع المحفوظة</h3></div><span class="badge">RESEARCH ARCHIVE</span></div><div id="studyRecords" class="study-records"></div></article></section>
+    <section id="page-security" class="page hidden">
+      <div class="section-intro"><div><h2 data-i18n="security">الأمان</h2><p data-i18n="securityDesc">إدارة التحقق بخطوتين لحماية حسابك.</p></div></div>
+      <article class="panel security-panel">
+        <div class="panel-head"><div><span class="eyebrow">ACCOUNT PROTECTION</span><h3 data-i18n="mfaTitle">التحقق بخطوتين (Authenticator)</h3></div><span id="mfaStatus" class="badge">—</span></div>
+        <p class="muted" data-i18n="mfaExplain">يبقى بريدك الإلكتروني وكلمة المرور كما هما. أضف رمزاً متغيراً من تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator.</p>
+        <div id="mfaFactors" class="mfa-factors"></div>
+        <button id="mfaEnrollStart" class="primary" type="button" data-i18n="mfaEnroll">إعداد تطبيق المصادقة</button>
+        <div id="mfaEnrollBox" class="mfa-enroll-box hidden">
+          <p data-i18n="mfaScan">امسح رمز QR بتطبيق المصادقة أو أدخل المفتاح يدوياً. لا تشارك المفتاح مع أي شخص.</p>
+          <img id="mfaQr" class="mfa-qr" alt="Authenticator setup QR code">
+          <label data-i18n="mfaManualKey">المفتاح اليدوي</label>
+          <code id="mfaSecret" class="mfa-secret"></code>
+          <form id="mfaEnrollForm">
+            <label for="mfaEnrollCode" data-i18n="mfaCode">رمز التحقق</label>
+            <input id="mfaEnrollCode" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="one-time-code" required>
+            <button id="mfaEnrollVerify" class="primary" type="submit" data-i18n="mfaConfirm">تأكيد وتفعيل</button>
+            <button id="mfaEnrollCancel" class="ghost" type="button" data-i18n="cancel">إلغاء</button>
+          </form>
+        </div>
+        <div id="mfaMsg" class="message" role="status"></div>
+      </article>
+      <article class="panel security-panel">
+        <h3 data-i18n="securityNotesTitle">ملاحظات استعادة الوصول</h3>
+        <ul class="security-notes">
+          <li data-i18n="securityNote1">احتفظ بإمكانية الوصول إلى تطبيق المصادقة وجهاز احتياطي.</li>
+          <li data-i18n="securityNote2">لا تحذف عامل المصادقة قبل التأكد من وجود عامل بديل يعمل.</li>
+          <li data-i18n="securityNote3">لن نغيّر بريدك أو كلمة مرورك ضمن هذا التحديث.</li>
+        </ul>
+      </article>
+    </section>
     <footer>Abdullah HQ · <span data-i18n="footer">مساحة عمل آمنة. الإجراءات الحساسة تتطلب موافقة بشرية.</span></footer>
   </main>
 </div>
@@ -114,5 +154,5 @@
 <dialog id="minutesDialog"><div class="dialog-card minutes-card"><button id="closeMinutes" class="close" type="button">×</button><h2 id="minutesTitle">تفاصيل الاجتماع</h2><section class="minutes-section"><div class="minutes-section-head"><h3 data-i18n="meetingSummary">الملخص التنفيذي</h3><button id="generateMeetingSummary" class="primary summary-button" type="button" data-i18n="generateSummary">إنشاء ملخص بالذكاء الاصطناعي</button></div><div id="minutesSummary" class="minutes-summary">لم يتم إنشاء ملخص لهذا الاجتماع بعد.</div></section><section class="minutes-meta-grid"><div class="minutes-section"><h3 data-i18n="agenda">جدول الأعمال</h3><div id="minutesAgenda" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="decisions">القرارات</h3><div id="minutesDecisions" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="actionItems">مهام المتابعة</h3><div id="minutesActions" class="minutes-meta-text">—</div></div></section><section class="minutes-section"><h3 data-i18n="transcript">نص الاجتماع</h3><pre id="minutesContent" class="minutes-content"></pre></section><div id="minutesMsg" class="message" role="status"></div></div></dialog>
 <script src="./assets/boot.js?v=security-headers-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
-<script src="./assets/app.js?v=security-headers-1"></script>
+<script src="./assets/app.js?v=mfa-totp-phase2-1"></script>
 </body></html>
