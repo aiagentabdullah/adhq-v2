@@ -4,7 +4,7 @@ export async function enforceMfaAal2IfEnrolled(
   publishableKey: string,
   authorization: string,
 ): Promise<boolean> {
-  const token = authorization.replace(/^Bearer\s+/i, "");
+  const token = authorization.replace(/^Bearer\\s+/i, "");
   const payloadPart = token.split(".")[1];
   if (!payloadPart) throw new Error("MFA_JWT_INVALID");
 
@@ -19,25 +19,25 @@ export async function enforceMfaAal2IfEnrolled(
     throw new Error("MFA_JWT_INVALID");
   }
 
-  const response = await fetch(supabaseUrl + "/auth/v1/factors", {
-    method: "GET",
+  // Read the verified-factor state through a narrowly scoped, auth.uid()-bound
+  // database RPC. The Auth /factors collection endpoint does not support GET
+  // on this project's Auth API and returns 405.
+  const response = await fetch(supabaseUrl + "/rest/v1/rpc/hq_user_requires_mfa", {
+    method: "POST",
     headers: {
       apikey: publishableKey,
       Authorization: authorization,
+      "Content-Type": "application/json",
       Accept: "application/json",
     },
+    body: "{}",
   });
-  if (!response.ok) throw new Error("MFA_FACTOR_LOOKUP_FAILED");
-  const factorData = await response.json();
-  if (!Array.isArray(factorData?.all) && !Array.isArray(factorData?.totp)) throw new Error("MFA_FACTOR_RESPONSE_INVALID");
-  const factors = Array.isArray(factorData?.totp)
-    ? factorData.totp
-    : Array.isArray(factorData?.all) ? factorData.all : [];
-  const hasVerifiedTotp = factors.some((factor: any) =>
-    factor?.factor_type === "totp" && factor?.status === "verified"
-  );
+  if (!response.ok) throw new Error("MFA_STATUS_LOOKUP_FAILED_" + response.status);
 
-  // Accounts without MFA retain their current email/password experience.
-  // Accounts with a verified factor must present an AAL2 token.
-  return !hasVerifiedTotp || claims.aal === "aal2";
+  const requiresMfa = await response.json();
+  if (typeof requiresMfa !== "boolean") throw new Error("MFA_STATUS_RESPONSE_INVALID");
+
+  // Accounts without a verified factor retain their existing email/password
+  // experience. Enrolled accounts must present an AAL2 token.
+  return !requiresMfa || claims.aal === "aal2";
 }
