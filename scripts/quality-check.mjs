@@ -159,7 +159,7 @@ if (!bootSource.includes("addEventListener(\"error\"") || !bootSource.includes("
   fail.push("External startup diagnostics must preserve script-load and startup error reporting.");
 }
 if (!mainHtml.includes('name="referrer" content="strict-origin-when-cross-origin"') ||
-    !mainHtml.includes('name="Permissions-Policy"')) {
+    !mainHtml.includes('http-equiv="Permissions-Policy"')) {
   fail.push("Referrer and Permissions policies are missing.");
 }
 
