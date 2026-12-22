@@ -151,8 +151,8 @@ else {
   }
   if (/script-src[^;]*unsafe-inline/i.test(policy)) fail.push("CSP must not allow inline scripts.");
 }
-if (/<script\\b(?![^>]*\\bsrc=)[^>]*>[\\s\\S]*?\\S[\\s\\S]*?<\\/script\\s*>/i.test(mainHtml)) {
 if (/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script\s*>/i.test(mainHtml)) {
+  fail.push("Main application page must not contain inline JavaScript.");
 }
 if (/\sonerror\s*=/i.test(mainHtml)) fail.push("Inline event-handler attributes are not allowed in the main application page.");
 if (!bootSource.includes("addEventListener(\"error\"") || !bootSource.includes("unhandledrejection") || !bootSource.includes("__ADHQ_APP_READY__")) {
