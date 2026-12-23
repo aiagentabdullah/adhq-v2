@@ -145,7 +145,7 @@ function initRenderer(){
  const built=makeCampus();agentMeshes=built.agentGroup.children;
  const canvas=renderer.domElement;
  canvas.addEventListener("pointerdown",e=>{dragging=true;down={x:e.clientX,y:e.clientY};lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener("pointermove",e=>{if(!dragging||!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.15,pitch+dy*.004)});
+ canvas.addEventListener("pointermove",e=>{if(!dragging||!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.15,pitch+dy*.004));});
  canvas.addEventListener("pointerup",e=>{dragging=false;if(down){const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(moved<6){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(built.pickables,false)[0];const group=hit?.object?.userData?.agentGroup;if(group?.userData.agent){showAgent(group.userData.agent);focusAt(group.position.x,group.position.z)}}}down=null;lastPointer=null});
  canvas.addEventListener("wheel",e=>{distance=Math.max(14,Math.min(65,distance+e.deltaY*.035));e.preventDefault()},{passive:false});
  const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.addEventListener("resize",resize);
