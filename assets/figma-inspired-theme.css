@@ -1,0 +1,86 @@
+/* Figma Make visual direction translated to the existing vanilla HQ UI.
+   Presentation-only overrides: no data, auth, permissions, or workflow logic. */
+:root{
+  --adhq-ink:#14243a;
+  --adhq-muted:#65758b;
+  --adhq-line:#e2e9f0;
+  --adhq-mint:#28d7b0;
+  --adhq-teal:#087565;
+  --adhq-navy:#0c1c30;
+  --adhq-surface:#ffffff;
+  --adhq-canvas:#f4f7fb;
+  --adhq-shadow:0 8px 26px rgba(14,35,58,.055);
+}
+html,body{background:var(--adhq-canvas);color:var(--adhq-ink)}
+.shell{background:var(--adhq-canvas)}
+.sidebar{
+  background:linear-gradient(180deg,#0c1c30 0%,#102840 100%);
+  border-inline-end:1px solid rgba(255,255,255,.07);
+}
+.side-brand{border-bottom-color:rgba(210,230,244,.12)}
+.brand-wordmark b{letter-spacing:-.035em}
+.org-label{color:#a9bed2}
+nav .nav-item{border-radius:10px;transition:background .18s ease,color .18s ease,transform .18s ease}
+nav .nav-item:hover{background:rgba(255,255,255,.075);color:#fff}
+nav .nav-item.active{
+  color:#82f1d9;
+  background:linear-gradient(100deg,rgba(40,215,176,.17),rgba(40,215,176,.055));
+  box-shadow:inset 3px 0 0 var(--adhq-mint);
+}
+.main{background:transparent}
+.topbar{
+  border-bottom-color:var(--adhq-line);
+  background:rgba(244,247,251,.92);
+  backdrop-filter:blur(18px);
+}
+.topbar h1,.section-intro h2{color:var(--adhq-ink);letter-spacing:-.035em}
+.eyebrow{color:#71839a;letter-spacing:1.35px}
+.live-dot{background:#e8f7f2;border-color:#cceee2;color:#087565}
+.live-dot:before{background:#22a884;box-shadow:0 0 9px rgba(34,168,132,.22)}
+.welcome{
+  border-color:#e0e9f0;
+  border-radius:17px;
+  background:linear-gradient(112deg,#fff 0%,#fbfdfd 58%,#edf8f6 100%);
+  box-shadow:var(--adhq-shadow);
+}
+.welcome h2{color:#14243a;letter-spacing:-.035em}
+.welcome p,.section-intro p{color:#718197}
+.date-pill{border-color:#e2e9f0;border-radius:10px;color:#52647a;box-shadow:0 2px 8px rgba(15,35,55,.025)}
+.stat,.panel,.agent-card,.ceo-kpi,.ceo-chart-card{
+  border-color:var(--adhq-line);
+  border-radius:15px;
+  box-shadow:0 3px 14px rgba(20,42,75,.028);
+}
+.stat{background:#fff}
+.stat:before{background:linear-gradient(180deg,#2bdab5,#087565);width:3px}
+.stat strong{color:#14243a}
+.panel{background:var(--adhq-surface)}
+.panel-head h3{color:#172a40}
+.agent-card{background:#fff}
+.agent-card:hover{border-color:#8bd8c7;background:#f8fdfb}
+.primary{
+  border-color:#087565;
+  background:linear-gradient(135deg,#0b8b78,#087565);
+  box-shadow:0 5px 14px rgba(8,117,101,.16);
+}
+.primary:hover{background:linear-gradient(135deg,#087565,#066253);box-shadow:0 8px 19px rgba(8,117,101,.2)}
+.ghost{border-color:#dce5ed;color:#344b62}
+.ghost:hover{background:#f0faf7;border-color:#a9d9ce;color:#087565}
+.text-btn{color:#087565}
+.text-btn:hover{color:#065c50}
+.badge{border-color:#cceee2;background:#e8f7f2;color:#087565}
+.command-tile{border-color:#e2e9f0;background:#fbfdfd}
+.command-tile:hover{border-color:#a8dcd0;background:#f3fbf8;box-shadow:0 8px 20px rgba(8,117,101,.075)}
+.command-tile>span{color:#087565}
+.voice-tile{background:#f0faf7;border-color:#cceee2}
+.break-track i{background:linear-gradient(90deg,#087565,#35c9a8)}
+.ceo-kpi-note{color:#087565}
+.ceo-chart-card{background:#fff}
+input:focus,textarea:focus,select:focus{border-color:#71bfae;box-shadow:0 0 0 3px rgba(8,117,101,.12)}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:#159c84}
+@media(hover:hover){
+  .stat:hover,.panel:hover,.agent-card:hover{transform:translateY(-1px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-item,.stat,.panel,.agent-card,.primary,.ghost{transition:none!important}
+}
