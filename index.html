@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=abdullah-hq-2">
 <link rel="stylesheet" href="./assets/design-system.css?v=mfa-totp-phase2-1">
+<link rel="stylesheet" href="./assets/executive-dashboard.css?v=exec-dash-1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">تجاوز إلى المحتوى الرئيسي</a>
@@ -67,6 +68,15 @@
         <article class="panel command-panel"><div class="panel-head"><div><span class="eyebrow">EXECUTIVE SHORTCUTS</span><h3>مركز الإجراءات السريعة</h3></div><span class="badge">LIVE</span></div><p class="muted">ابدأ من هنا دون التنقل بين الأقسام.</p><div class="command-buttons"><button id="homeVoiceBtn" data-admin-only class="command-tile voice-tile"><span>🎙️</span><b>اجتماع CEO صوتي</b><small>ابدأ اجتماع قيادة مباشر</small></button><button id="homeTaskBtn" data-admin-only class="command-tile"><span>✦</span><b>إنشاء مهمة</b><small>حوّل الفكرة إلى مهمة</small></button><button id="homeRunBtn" data-admin-only class="command-tile"><span>◈</span><b>تشغيل فريق الوكلاء</b><small>وزّع التحليل على المختصين</small></button></div></article>
         <article class="panel"><div class="panel-head"><h3>نبض التشغيل</h3><span class="badge">من بيانات النظام</span></div><div id="homeTaskBreakdown" class="task-breakdown"></div></article>
       </div>
+      <section class="exec-analytics" aria-labelledby="execAnalyticsTitle">
+        <div class="exec-analytics-head"><div><span class="eyebrow">CEO INTELLIGENCE</span><h2 id="execAnalyticsTitle">لوحة المؤشرات التنفيذية</h2><p>قراءة مرئية من بيانات مساحة العمل الحالية، دون أرقام تجريبية.</p></div><span class="exec-live-label"><i></i> بيانات مساحة العمل</span></div>
+        <div class="exec-chart-grid">
+          <article class="panel exec-chart-card"><div class="panel-head"><div><span class="eyebrow">TASK PORTFOLIO</span><h3>توزيع المهام</h3></div><span class="exec-chart-note">حسب الحالة</span></div><div id="execTaskChart" class="exec-chart" role="img" aria-label="توزيع المهام حسب الحالة"></div><div id="execTaskLegend" class="exec-legend"></div></article>
+          <article class="panel exec-chart-card"><div class="panel-head"><div><span class="eyebrow">WORKFORCE</span><h3>جاهزية القوى الذكية</h3></div><span class="exec-chart-note">الوكلاء المسجلون</span></div><div id="execAgentChart" class="exec-chart" role="img" aria-label="حالة تفعيل الوكلاء"></div><div id="execAgentSummary" class="exec-chart-foot"></div></article>
+          <article class="panel exec-chart-card exec-chart-wide"><div class="panel-head"><div><span class="eyebrow">DELIVERY PULSE</span><h3>وتيرة إنشاء المهام</h3></div><span class="exec-chart-note">آخر 7 أيام</span></div><div id="execTrendChart" class="exec-chart exec-chart-trend" role="img" aria-label="عدد المهام المنشأة خلال آخر سبعة أيام"></div></article>
+        </div>
+        <p class="exec-data-note">تعرض الرسوم السجلات التي يستطيع حسابك الوصول إليها فقط. غياب البيانات لا يعني صفراً في أداء الشركة بالكامل.</p>
+      </section>
       <div class="grid-two"><article class="panel"><div class="panel-head"><h3 data-i18n="recentTasks">أحدث المهام</h3><button class="text-btn" data-goto="tasks" data-i18n="viewAll">عرض الكل</button></div><div id="recentTasks" class="list empty">—</div></article>
       <article class="panel"><div class="panel-head"><h3 data-i18n="leadership">فريق القيادة الذكي</h3><button class="text-btn" data-goto="agents" data-i18n="viewAll">عرض الكل</button></div><div id="leadership" class="list empty">—</div></article></div>
     </section>
@@ -154,5 +164,6 @@
 <dialog id="minutesDialog"><div class="dialog-card minutes-card"><button id="closeMinutes" class="close" type="button">×</button><h2 id="minutesTitle">تفاصيل الاجتماع</h2><section class="minutes-section"><div class="minutes-section-head"><h3 data-i18n="meetingSummary">الملخص التنفيذي</h3><button id="generateMeetingSummary" class="primary summary-button" type="button" data-i18n="generateSummary">إنشاء ملخص بالذكاء الاصطناعي</button></div><div id="minutesSummary" class="minutes-summary">لم يتم إنشاء ملخص لهذا الاجتماع بعد.</div></section><section class="minutes-meta-grid"><div class="minutes-section"><h3 data-i18n="agenda">جدول الأعمال</h3><div id="minutesAgenda" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="decisions">القرارات</h3><div id="minutesDecisions" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="actionItems">مهام المتابعة</h3><div id="minutesActions" class="minutes-meta-text">—</div></div></section><section class="minutes-section"><h3 data-i18n="transcript">نص الاجتماع</h3><pre id="minutesContent" class="minutes-content"></pre></section><div id="minutesMsg" class="message" role="status"></div></div></dialog>
 <script src="./assets/boot.js?v=security-headers-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
-<script src="./assets/app.js?v=mfa-totp-phase2-1"></script>
+<script src="./assets/executive-dashboard.js?v=exec-dash-1"></script>
+<script src="./assets/app.js?v=exec-dash-1"></script>
 </body></html>

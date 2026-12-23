@@ -67,6 +67,44 @@ function office(x,z,w,d,h,title,accent=glow){
 }
 // One connected headquarters: all departments share one continuous, open-plan workplace.
 office(0,0,30,21,1.55,"ABDULLAH HQ · ONE-STOREY HEADQUARTERS",gold);
+
+// Signature arrival court: a formal forecourt, illuminated water features and a branded portal.
+const plazaMat=mat(0x314657,.22,.42),waterMat=new THREE.MeshPhysicalMaterial({color:0x2a8490,metalness:.55,roughness:.12,transparent:true,opacity:.82,clearcoat:1,clearcoatRoughness:.08});
+box(22,.12,7.2,plazaMat,0,-.03,13.65);
+box(12,.045,3.8,mat(0x526575,.18,.34),0,.055,13.55);
+for(const x of [-8.3,8.3]){
+  box(4.0,.18,2.8,gold,x,.04,12.6);
+  box(3.72,.12,2.52,waterMat,x,.17,12.6);
+  for(const dx of [-1.15,0,1.15]){
+    const ripple=new THREE.Mesh(new THREE.TorusGeometry(.28,.018,8,36),mat(0x91d8d3,.6,.18));
+    ripple.rotation.x=-Math.PI/2;ripple.position.set(x+dx,.245,12.6);scene.add(ripple);
+  }
+  box(.18,.5,.18,buildingMat,x*1.45,.25,15.8);
+}
+for(const x of [-5.2,5.2]){
+  box(.34,3.15,.42,buildingMat,x,1.52,16.1);
+  box(.48,.14,.56,gold,x,3.12,16.1);
+  box(.12,2.6,.12,glow,x,1.6,15.86);
+}
+box(10.8,.22,.5,buildingMat,0,3.0,16.1);
+box(9.8,1.35,.16,dark,0,2.25,16.1);
+box(9.35,.045,.035,gold,0,2.92,16.0);
+label("ABDULLAH HQ · EXECUTIVE CAMPUS",0,2.28,15.98);
+for(let i=0;i<8;i++){
+  const x=-9.2+i*2.63;
+  const bollard=cylinder(.09,.13,.62,gold,x,.31,10.9,16);
+  sphere(.09,glow,x,.65,10.9);
+  const lamp=new THREE.PointLight(0x8ce4cf,.34,3.2,2);lamp.position.set(x,.8,10.9);scene.add(lamp);
+}
+for(const side of [-1,1]){
+  for(let i=0;i<4;i++){
+    const x=side*(12.4+i*.55),z=12.1+(i%2)*2.0;
+    cylinder(.34,.42,.42,mat(0x304b48,.05,.86),x,.2,z,18);
+    const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),mat(0x347d68,.02,.88));
+    crown.position.set(x,.72,z);crown.scale.set(.9,1.25,.9);crown.castShadow=true;scene.add(crown);
+  }
+}
+
 // Central circulation spine and connected walkways.
 box(1.7,.045,17,mat(0x315c70),0,.02,0);
 for(const x of [-8.2,8.2]) box(.12,.08,15,glow,x,.08,0);
@@ -317,7 +355,7 @@ function agentState(id){const avatar=avatars.find(x=>x.agent.id===id);if(!avatar
 function renderAgents(){const names=agents.slice(0,18).map(a=>{const state=agentState(a.id);return `<button class="agent ${selectedAgentId===a.id?"selected":""}" data-agent="${escapeHtml(a.id)}"><i class="orb"></i><div>${escapeHtml(a.name)}<small>${escapeHtml(a.agent_role||"AI Agent")}</small></div><span class="agent-status">${state}</span></button>`}).join("");$("agents").innerHTML=names||'<div class="agent">لا يوجد وكلاء مفعّلون للعرض</div>';$("agents").querySelectorAll("[data-agent]").forEach(el=>el.addEventListener("click",()=>focusAgent(el.dataset.agent)))}
 function focusAgent(id){const a=avatars.find(x=>x.agent.id===id);if(!a)return;selectedAgentId=id;cameraTarget.set(a.g.position.x,0,a.g.position.z);$("agentDetail").classList.add("show");$("detailName").textContent=a.agent.name;$("detailRole").textContent=a.agent.agent_role||"AI Agent";$("detailStatus").textContent=agentState(id);renderAgents()}
 function escapeHtml(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"A complete executive workplace with professional workstations, CEO suite, boardroom, lounge, coffee bar and dining area, finished with zoned flooring and architectural lighting.":"مقر تنفيذي متكامل: مكاتب احترافية، جناح CEO، قاعة اجتماعات، صالة استراحة ومقهى ومنطقة طعام، مع أرضيات متنوعة وإضاءة معمارية واضحة.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);renderAgents()}
+function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"A complete executive campus with a signature arrival court, reflecting pools, illuminated entrance, professional workstations, CEO suite, boardroom, lounge and hospitality spaces.":"مقر تنفيذي متكامل يبدأ بساحة استقبال وبوابات مضاءة ونوافير عاكسة، ويضم مكاتب احترافية وجناح CEO وقاعة اجتماعات وصالة ضيافة ومقهى، مع تفاصيل معمارية وإضاءة مدروسة.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);renderAgents()}
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";setLang();if(selectedAgentId)focusAgent(selectedAgentId)});
 setInterval(()=>{if(selectedAgentId){const a=avatars.find(x=>x.agent.id===selectedAgentId);if(a)$("detailStatus").textContent=agentState(selectedAgentId)}renderAgents()},1800);
 setLang();$("loading").classList.add("off");
