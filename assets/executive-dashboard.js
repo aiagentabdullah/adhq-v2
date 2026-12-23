@@ -1,6 +1,7 @@
 (function(){
  "use strict";
- const charts=new Map();
+ const charts=new Map(); let lastData=null,lastLang="ar",loading=false;
+ function ensureLibrary(){if(window.echarts||loading)return;loading=true;const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js";s.onload=()=>{loading=false;if(lastData)render(lastData,lastLang)};s.onerror=()=>{loading=false};document.head.appendChild(s)}
  const palette={gold:"#d8b56d",mint:"#63cdb0",blue:"#7b9fc2",rose:"#c77f83",muted:"#9eacbf",grid:"rgba(157,174,194,.12)",text:"#eaf0f7"};
  const $=id=>document.getElementById(id);
  const labels={in_progress:"قيد التنفيذ",completed:"مكتملة",blocked:"متوقفة",pending:"جديدة",other:"أخرى"};
@@ -8,7 +9,8 @@
  function init(id,option){const el=$(id);if(!el)return;if(!window.echarts){el.innerHTML='<div class="exec-chart-empty">تعذر تحميل مكتبة الرسوم. أعد تحديث الصفحة.</div>';return}let chart=charts.get(id);if(!chart){chart=echarts.init(el,null,{renderer:"canvas"});charts.set(id,chart)}chart.setOption(option,true)}
  function empty(id,message){const el=$(id);if(el)el.innerHTML='<div class="exec-chart-empty">'+message+'</div>'}
  function render(data,lang){
-  if(!data)return;const en=lang==="en";
+  if(!data)return;lastData=data;lastLang=lang;
+  if(!window.echarts){ensureLibrary();["execTaskChart","execAgentChart","execTrendChart"].forEach(id=>empty(id,lang==="en"?"Loading chart engine…":"جارٍ تحميل محرك الرسوم…"));return}const en=lang==="en";
   const taskCounts=["in_progress","completed","blocked","pending"].map(k=>({name:(en?enLabels:labels)[k],value:(data.tasks||[]).filter(t=>t.status===k).length,itemStyle:{color:({in_progress:palette.gold,completed:palette.mint,blocked:palette.rose,pending:palette.blue})[k]}}));
   const total=(data.tasks||[]).length;
   if(total){init("execTaskChart",{animationDuration:650,tooltip:{trigger:"item",backgroundColor:"#101b2b",borderColor:"#34465c",textStyle:{color:palette.text}},series:[{type:"pie",radius:["58%","82%"],center:["50%","50%"],avoidLabelOverlap:true,itemStyle:{borderColor:"#131f31",borderWidth:4,borderRadius:7},label:{show:true,color:palette.text,fontSize:12,formatter:"{c}"},labelLine:{show:false},data:taskCounts}]});$("execTaskLegend").innerHTML=taskCounts.map(x=>'<span><i style="background:'+x.itemStyle.color+'"></i>'+x.name+' <b>'+x.value+'</b></span>').join("")}
