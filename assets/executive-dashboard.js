@@ -21,7 +21,7 @@
   if(!charts.has(id))charts.set(id,window.echarts.init(el,null,{renderer:"canvas"}));
   charts.get(id).setOption(option,true);
  }
- function baseText(){return {color:"#607269",fontFamily:language==="ar"?"IBM Plex Sans Arabic":"Inter"}}
+ function baseText(){return {color:"#66758c",fontFamily:language==="ar"?"IBM Plex Sans Arabic":"Inter"}}
  function render(data){
   if(!data)return;
   latest=data;language=data.lang==="en"?"en":"ar";
@@ -42,11 +42,11 @@
   $("ceoKpiMeetingsNote").textContent=num(meetings.length)+" "+t("records");
   const statusKeys=["pending","in_progress","completed","blocked"],statusNames=[t("pending"),t("in_progress"),t("completedStatus"),t("blockedStatus")];
   const statusValues=statusKeys.map(k=>tasks.filter(x=>x.status===k).length);
-  if(tasks.length)chart("ceoTaskMixChart",{animationDuration:450,tooltip:{trigger:"item",formatter:p=>p.name+": "+num(p.value)+" ("+p.percent+"%)"},legend:{bottom:0,textStyle:baseText()},series:[{type:"pie",radius:["48%","73%"],center:["50%","45%"],avoidLabelOverlap:true,itemStyle:{borderColor:"#ffffff",borderWidth:3,borderRadius:7},label:{color:"#314a3d",formatter:p=>p.name+"\n"+num(p.value)},data:statusKeys.map((k,i)=>({name:statusNames[i],value:statusValues[i]}))}]});else empty("ceoTaskMixChart");
+  if(tasks.length)chart("ceoTaskMixChart",{animationDuration:450,tooltip:{trigger:"item",formatter:p=>p.name+": "+num(p.value)+" ("+p.percent+"%)"},legend:{bottom:0,textStyle:baseText()},series:[{type:"pie",radius:["48%","73%"],center:["50%","45%"],avoidLabelOverlap:true,itemStyle:{borderColor:"#ffffff",borderWidth:3,borderRadius:7},label:{color:"#34445b",formatter:p=>p.name+"\n"+num(p.value)},data:statusKeys.map((k,i)=>({name:statusNames[i],value:statusValues[i]}))}]});else empty("ceoTaskMixChart");
   const range=days(),keys=range.map(dateKey),labels=range.map(d=>d.toLocaleDateString(language==="ar"?"ar-SA":"en-US",{day:"numeric",month:"short"})),counts=keys.map(k=>tasks.filter(x=>dateKey(x.created_at)===k).length);
-  if(tasks.length)chart("ceoTaskTrendChart",{tooltip:{trigger:"axis"},grid:{left:36,right:18,top:20,bottom:38},xAxis:{type:"category",data:labels,axisLabel:baseText(),axisLine:{lineStyle:{color:"#d8e4dc"}}},yAxis:{type:"value",min:0,splitLine:{lineStyle:{color:"rgba(96,114,105,.12)"}},axisLabel:baseText()},series:[{type:"line",data:counts,smooth:true,symbolSize:7,lineStyle:{width:3,color:"#24765d"},itemStyle:{color:"#24765d"},areaStyle:{color:"rgba(36,118,93,.12)"}}]});else empty("ceoTaskTrendChart");
+  if(tasks.length)chart("ceoTaskTrendChart",{tooltip:{trigger:"axis"},grid:{left:36,right:18,top:20,bottom:38},xAxis:{type:"category",data:labels,axisLabel:baseText(),axisLine:{lineStyle:{color:"#e3e9f2"}}},yAxis:{type:"value",min:0,splitLine:{lineStyle:{color:"rgba(103,121,145,.12)"}},axisLabel:baseText()},series:[{type:"line",data:counts,smooth:true,symbolSize:7,lineStyle:{width:3,color:"#2463eb"},itemStyle:{color:"#2463eb"},areaStyle:{color:"rgba(36,99,235,.12)"}}]});else empty("ceoTaskTrendChart");
   const ordered=agents.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
-  if(ordered.length)chart("ceoAgentsChart",{tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},grid:{left:language==="ar"?88:105,right:22,top:12,bottom:18},xAxis:{type:"value",show:false,max:1},yAxis:{type:"category",data:ordered.map(a=>a.name||a.agent_role||"Agent"),axisLabel:{...baseText(),width:100,overflow:"truncate"},axisLine:{show:false},axisTick:{show:false}},series:[{type:"bar",data:ordered.map(a=>({value:a.enabled&&a.authorized?1:0,itemStyle:{color:a.enabled&&a.authorized?"#267452":"#a0ada5"}})),barWidth:12,label:{show:true,position:"right",color:"#314a3d",formatter:p=>p.value?t("enabled"):t("disabled"),fontSize:9}}]});else empty("ceoAgentsChart");
+  if(ordered.length)chart("ceoAgentsChart",{tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},grid:{left:language==="ar"?88:105,right:22,top:12,bottom:18},xAxis:{type:"value",show:false,max:1},yAxis:{type:"category",data:ordered.map(a=>a.name||a.agent_role||"Agent"),axisLabel:{...baseText(),width:100,overflow:"truncate"},axisLine:{show:false},axisTick:{show:false}},series:[{type:"bar",data:ordered.map(a=>({value:a.enabled&&a.authorized?1:0,itemStyle:{color:a.enabled&&a.authorized?"#1c55c8":"#95a1b1"}})),barWidth:12,label:{show:true,position:"right",color:"#34445b",formatter:p=>p.value?t("enabled"):t("disabled"),fontSize:9}}]});else empty("ceoAgentsChart");
   for(const c of charts.values())c.resize();
  }
  window.addEventListener("adhq:render",e=>render(e.detail));
