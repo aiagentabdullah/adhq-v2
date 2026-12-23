@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=abdullah-hq-2">
 <link rel="stylesheet" href="./assets/design-system.css?v=mfa-totp-phase2-1">
+<link rel="stylesheet" href="./assets/executive-dashboard.css?v=ceo-analytics-1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent">تجاوز إلى المحتوى الرئيسي</a>
@@ -63,6 +64,21 @@
         <article class="stat"><span data-i18n="pendingApprovals">موافقات معلّقة</span><strong id="statApprovals">--</strong><small data-i18n="awaitingReview">تنتظر المراجعة</small></article>
         <article class="stat"><span data-i18n="projects">المشاريع</span><strong id="statProjects">--</strong><small data-i18n="registered">مسجلة</small></article>
       </div>
+      <section id="ceoAnalytics" aria-labelledby="ceoAnalyticsTitle">
+        <div class="ceo-analytics-head"><div><span class="eyebrow">CEO INTELLIGENCE · LIVE WORKSPACE</span><h3 id="ceoAnalyticsTitle">لوحة الأداء التنفيذي</h3><p id="ceoAnalyticsSub">مؤشرات ورسوم مبنية على بيانات مساحة العمل المحمّلة، دون بيانات تجريبية.</p></div><span id="ceoAnalyticsMeta" class="ceo-analytics-meta">بيانات مساحة العمل</span></div>
+        <div class="ceo-kpi-grid">
+          <article class="ceo-kpi"><span id="ceoKpiCompletedLabel" class="ceo-kpi-label">مهام مكتملة</span><strong id="ceoKpiCompleted" class="ceo-kpi-value">—</strong><small id="ceoKpiCompletedNote" class="ceo-kpi-note">—</small></article>
+          <article class="ceo-kpi"><span id="ceoKpiBlockedLabel" class="ceo-kpi-label">مهام متعثرة</span><strong id="ceoKpiBlocked" class="ceo-kpi-value">—</strong><small id="ceoKpiBlockedNote" class="ceo-kpi-note">—</small></article>
+          <article class="ceo-kpi"><span id="ceoKpiProjectsLabel" class="ceo-kpi-label">مشاريع غير مكتملة</span><strong id="ceoKpiProjects" class="ceo-kpi-value">—</strong><small id="ceoKpiProjectsNote" class="ceo-kpi-note">—</small></article>
+          <article class="ceo-kpi"><span id="ceoKpiMeetingsLabel" class="ceo-kpi-label">الاجتماعات المسجلة</span><strong id="ceoKpiMeetings" class="ceo-kpi-value">—</strong><small id="ceoKpiMeetingsNote" class="ceo-kpi-note">—</small></article>
+        </div>
+        <div class="ceo-chart-grid">
+          <article class="ceo-chart-card"><div class="ceo-chart-title"><div><h4 id="ceoTaskMixTitle">توزيع حالات المهام</h4><p id="ceoTaskMixSub">ضمن أحدث 100 مهمة تم تحميلها</p></div></div><div id="ceoTaskMixChart" class="ceo-chart" role="img" aria-label="Task status distribution chart"></div></article>
+          <article class="ceo-chart-card"><div class="ceo-chart-title"><div><h4 id="ceoAgentsTitle">حالة القوى العاملة الذكية</h4><p id="ceoAgentsSub">حالة الوكلاء كما هي مسجلة في قاعدة البيانات</p></div></div><div id="ceoAgentsChart" class="ceo-chart" role="img" aria-label="AI agent availability chart"></div></article>
+          <article class="ceo-chart-card wide"><div class="ceo-chart-title"><div><h4 id="ceoTaskTrendTitle">نشاط المهام خلال 14 يوماً</h4><p id="ceoTaskTrendSub">عدد المهام حسب تاريخ الإنشاء</p></div></div><div id="ceoTaskTrendChart" class="ceo-chart" role="img" aria-label="Task activity over time chart"></div></article>
+        </div>
+        <p id="ceoDataNote" class="ceo-data-note">الرسوم تعكس السجلات التي سمحت صلاحيات الحساب بتحميلها. لا تُنشأ أرقام افتراضية.</p>
+      </section>
       <div class="home-command-grid">
         <article class="panel command-panel"><div class="panel-head"><div><span class="eyebrow">EXECUTIVE SHORTCUTS</span><h3>مركز الإجراءات السريعة</h3></div><span class="badge">LIVE</span></div><p class="muted">ابدأ من هنا دون التنقل بين الأقسام.</p><div class="command-buttons"><button id="homeVoiceBtn" data-admin-only class="command-tile voice-tile"><span>🎙️</span><b>اجتماع CEO صوتي</b><small>ابدأ اجتماع قيادة مباشر</small></button><button id="homeTaskBtn" data-admin-only class="command-tile"><span>✦</span><b>إنشاء مهمة</b><small>حوّل الفكرة إلى مهمة</small></button><button id="homeRunBtn" data-admin-only class="command-tile"><span>◈</span><b>تشغيل فريق الوكلاء</b><small>وزّع التحليل على المختصين</small></button></div></article>
         <article class="panel"><div class="panel-head"><h3>نبض التشغيل</h3><span class="badge">من بيانات النظام</span></div><div id="homeTaskBreakdown" class="task-breakdown"></div></article>
@@ -154,5 +170,7 @@
 <dialog id="minutesDialog"><div class="dialog-card minutes-card"><button id="closeMinutes" class="close" type="button">×</button><h2 id="minutesTitle">تفاصيل الاجتماع</h2><section class="minutes-section"><div class="minutes-section-head"><h3 data-i18n="meetingSummary">الملخص التنفيذي</h3><button id="generateMeetingSummary" class="primary summary-button" type="button" data-i18n="generateSummary">إنشاء ملخص بالذكاء الاصطناعي</button></div><div id="minutesSummary" class="minutes-summary">لم يتم إنشاء ملخص لهذا الاجتماع بعد.</div></section><section class="minutes-meta-grid"><div class="minutes-section"><h3 data-i18n="agenda">جدول الأعمال</h3><div id="minutesAgenda" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="decisions">القرارات</h3><div id="minutesDecisions" class="minutes-meta-text">—</div></div><div class="minutes-section"><h3 data-i18n="actionItems">مهام المتابعة</h3><div id="minutesActions" class="minutes-meta-text">—</div></div></section><section class="minutes-section"><h3 data-i18n="transcript">نص الاجتماع</h3><pre id="minutesContent" class="minutes-content"></pre></section><div id="minutesMsg" class="message" role="status"></div></div></dialog>
 <script src="./assets/boot.js?v=security-headers-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@6/dist/echarts.min.js"></script>
 <script src="./assets/app.js?v=mfa-totp-phase2-1"></script>
+<script src="./assets/executive-dashboard.js?v=ceo-analytics-1"></script>
 </body></html>

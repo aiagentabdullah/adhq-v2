@@ -10,8 +10,8 @@
 </head>
 <body>
 <div class="loading" id="loading">جارٍ بناء عالم الشركة ثلاثي الأبعاد…</div>
-<header class="top"><div class="brand"><img class="mark" src="./assets/adhq-mark.svg?v=abdullah-hq-2" alt="Abdullah HQ"><div><b>ABDULLAH HQ WORLD</b><small>SINGLE-STOREY CORPORATE HQ</small></div></div><div class="actions"><button class="pill" id="lang">EN</button><a class="pill" href="./">↩ <span id="back">العودة لمركز القيادة</span></a></div></header>
-<aside class="panel"><div class="eyebrow">DIGITAL TWIN · LIVE VIEW</div><h1 id="title">عالم الشركة الذكي</h1><p class="sub" id="desc">مقر واحد متصل يجمع جميع الوكلاء في بيئة عمل مشتركة، يتحركون بين المكاتب وغرفة الاجتماعات والشاشات التفاعلية.</p><div class="metrics"><div class="metric"><strong id="count">12</strong><span id="agentsLabel">وكيلاً ذكياً</span></div><div class="metric"><strong>3D</strong><span id="campusLabel">مقر تفاعلي</span></div></div><div class="view-controls"><button class="pill" id="viewAll">⌂ <span data-ar="المقر بالكامل" data-en="Full HQ">المقر بالكامل</span></button><button class="pill" id="viewBoard">▦ <span data-ar="الاجتماعات" data-en="Boardroom">الاجتماعات</span></button><button class="pill" id="viewCEO">♙ <span data-ar="مكتب CEO" data-en="CEO Office">مكتب CEO</span></button></div><div class="agent-list" id="agents"><div class="agent"><i class="orb"></i> CEO · Executive Office</div></div><div class="detail" id="agentDetail"><strong id="detailName">CEO</strong><small id="detailRole">Executive Office</small><small id="detailStatus">Working at workstation</small></div></aside>
+<header class="top"><div class="brand"><img class="mark" src="./assets/adhq-mark.svg?v=abdullah-hq-2" alt="Abdullah HQ"><div><b>ABDULLAH HQ WORLD</b><small>EXECUTIVE DIGITAL CAMPUS · LIVE AGENT FLOOR</small></div></div><div class="actions"><button class="pill" id="lang">EN</button><a class="pill" href="./">↩ <span id="back">العودة لمركز القيادة</span></a></div></header>
+<aside class="panel"><div class="eyebrow">DIGITAL CAMPUS · VISUAL SIMULATION</div><h1 id="title">عالم الشركة الذكي</h1><p class="sub" id="desc">مقر واحد متصل يجمع جميع الوكلاء في بيئة عمل مشتركة، يتحركون بين المكاتب وغرفة الاجتماعات والشاشات التفاعلية.</p><div class="metrics"><div class="metric"><strong id="count">12</strong><span id="agentsLabel">وكيلاً ذكياً</span></div><div class="metric"><strong>3D</strong><span id="campusLabel">مقر تفاعلي</span></div></div><div class="view-controls"><button class="pill" id="viewAll">⌂ <span data-ar="المقر بالكامل" data-en="Full HQ">المقر بالكامل</span></button><button class="pill" id="viewBoard">▦ <span data-ar="الاجتماعات" data-en="Boardroom">الاجتماعات</span></button><button class="pill" id="viewCEO">♙ <span data-ar="مكتب CEO" data-en="CEO Office">مكتب CEO</span></button></div><small class="simulation-note" id="simulationNote">حركة الشخصيات محاكاة بصرية، وحالة تفعيل الوكلاء من قاعدة البيانات.</small><div class="agent-list" id="agents"><div class="agent"><i class="orb"></i> CEO · Executive Office</div></div><div class="detail" id="agentDetail"><strong id="detailName">CEO</strong><small id="detailRole">Executive Office</small><small id="detailStatus">Working at workstation</small></div></aside>
 <div id="scene"></div><div class="hint" id="hint">اسحب لتدوير المشهد · عجلة الفأرة للتقريب · شاهد الوكلاء وهم يتنقلون داخل المقر</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script type="module">
@@ -273,6 +273,24 @@ function pose(a,sitting){
 }
 
 agents.slice(0,18).forEach((a,i)=>{const person=createPerson(a,i);pose(person,true);avatars.push({...person,agent:a})});
+// AGENT DEPARTMENT SIGNAGE · each workstation is visibly assigned to its live database role.
+function departmentSign(agent,avatar,index){
+ const canvas=document.createElement("canvas");canvas.width=640;canvas.height=150;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="rgba(7,17,31,.94)";ctx.beginPath();ctx.roundRect(8,8,624,134,22);ctx.fill();
+ ctx.strokeStyle="#d8b477";ctx.lineWidth=4;ctx.stroke();
+ ctx.fillStyle="#d8b477";ctx.fillRect(28,28,7,94);
+ ctx.fillStyle="#f0f4f7";ctx.textAlign="left";ctx.font="bold 34px Arial";
+ let name=String(agent.name||agent.agent_role||"AI Agent");while(ctx.measureText(name).width>550&&name.length>8)name=name.slice(0,-2)+"…";
+ ctx.fillText(name,52,72);
+ ctx.fillStyle="#a9bac9";ctx.font="22px Arial";
+ const role=String(agent.agent_role||"AI Workforce").slice(0,42);ctx.fillText(role,52,111);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+ sprite.position.set(avatar.home.x,2.18,avatar.home.z-1.12);sprite.scale.set(3.35,.79,1);scene.add(sprite);
+}
+avatars.forEach((avatar,index)=>departmentSign(avatar.agent,avatar,index));
+
 // Workstation upgrades: desk lamps, personal storage, plants and task lighting.
 avatars.forEach((a,i)=>{
   const x=a.g.position.x,z=i<6?2.7:7.0;
@@ -315,9 +333,9 @@ function animate(t){
 const clock=new THREE.Clock();animate(0);
 function agentState(id){const avatar=avatars.find(x=>x.agent.id===id);if(!avatar)return "Online";return ({working:lang==="en"?"Working":"يعمل",stretch:lang==="en"?"Short break":"استراحة قصيرة",toMeeting:lang==="en"?"Walking to meeting":"متجه للاجتماع",meeting:lang==="en"?"In meeting":"في اجتماع",returning:lang==="en"?"Returning":"يعود لمكتبه"})[avatar.mode]||"Online"}
 function renderAgents(){const names=agents.slice(0,18).map(a=>{const state=agentState(a.id);return `<button class="agent ${selectedAgentId===a.id?"selected":""}" data-agent="${escapeHtml(a.id)}"><i class="orb"></i><div>${escapeHtml(a.name)}<small>${escapeHtml(a.agent_role||"AI Agent")}</small></div><span class="agent-status">${state}</span></button>`}).join("");$("agents").innerHTML=names||'<div class="agent">لا يوجد وكلاء مفعّلون للعرض</div>';$("agents").querySelectorAll("[data-agent]").forEach(el=>el.addEventListener("click",()=>focusAgent(el.dataset.agent)))}
-function focusAgent(id){const a=avatars.find(x=>x.agent.id===id);if(!a)return;selectedAgentId=id;cameraTarget.set(a.g.position.x,0,a.g.position.z);$("agentDetail").classList.add("show");$("detailName").textContent=a.agent.name;$("detailRole").textContent=a.agent.agent_role||"AI Agent";$("detailStatus").textContent=agentState(id);renderAgents()}
+function focusAgent(id){const a=avatars.find(x=>x.agent.id===id);if(!a)return;selectedAgentId=id;cameraTarget.set(a.g.position.x,0,a.g.position.z);radius=13;phi=1.02;$("agentDetail").classList.add("show");$("detailName").textContent=a.agent.name;$("detailRole").textContent=a.agent.agent_role||"AI Agent";$("detailStatus").textContent=agentState(id);renderAgents()}
 function escapeHtml(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"A complete executive workplace with professional workstations, CEO suite, boardroom, lounge, coffee bar and dining area, finished with zoned flooring and architectural lighting.":"مقر تنفيذي متكامل: مكاتب احترافية، جناح CEO، قاعة اجتماعات، صالة استراحة ومقهى ومنطقة طعام، مع أرضيات متنوعة وإضاءة معمارية واضحة.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);renderAgents()}
+function setLang(){const en=lang==="en";document.documentElement.lang=lang;document.documentElement.dir=en?"ltr":"rtl";$("lang").textContent=en?"عربي":"EN";$("back").textContent=en?"Back to Command Center":"العودة لمركز القيادة";$("title").textContent=en?"Intelligent Company World":"عالم الشركة الذكي";$("desc").textContent=en?"A complete executive workplace with professional workstations, CEO suite, boardroom, lounge, coffee bar and dining area, finished with zoned flooring and architectural lighting.":"مقر تنفيذي متكامل: مكاتب احترافية، جناح CEO، قاعة اجتماعات، صالة استراحة ومقهى ومنطقة طعام، مع أرضيات متنوعة وإضاءة معمارية واضحة.";$("agentsLabel").textContent=en?"AI agents":"وكيلاً ذكياً";$("campusLabel").textContent=en?"Interactive campus":"مقر تفاعلي";$("hint").textContent=en?"Drag to orbit · Scroll to zoom · Select an agent to follow · Watch the team work":"اسحب لتدوير المشهد · عجلة الفأرة للتقريب · اختر وكيلاً لمتابعته · راقب الفريق";document.querySelectorAll("[data-ar][data-en]").forEach(el=>el.textContent=en?el.dataset.en:el.dataset.ar);$("simulationNote").textContent=en?"Character movement is a visual simulation; agent enablement is read from the database.":"حركة الشخصيات محاكاة بصرية، وحالة تفعيل الوكلاء من قاعدة البيانات.";renderAgents()}
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";setLang();if(selectedAgentId)focusAgent(selectedAgentId)});
 setInterval(()=>{if(selectedAgentId){const a=avatars.find(x=>x.agent.id===selectedAgentId);if(a)$("detailStatus").textContent=agentState(selectedAgentId)}renderAgents()},1800);
 setLang();$("loading").classList.add("off");
