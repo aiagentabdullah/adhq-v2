@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-display: 'Manrope', 'IBM Plex Sans Arabic', sans-serif;
+  --color-ink: #14243a;
+  --color-muted: #52637a;
+  --color-line: #e1e7ee;
+  --color-teal-ink: #087565;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body { background: #f4f7fb; color: var(--color-ink); }
+  [dir='rtl'] { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+  [dir='rtl'] .font-display { font-family: inherit; }
+  button:not(:disabled), select { cursor: pointer; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "An executive AI company dashboard for managing performance, finance, HR, marketing, operations, projects, approvals, and 12 AI agents in Arabic or English.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

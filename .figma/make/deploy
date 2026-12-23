@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+pnpm --dir make-dashboard run build
+exec figma make deploy --build-dir make-dashboard/dist

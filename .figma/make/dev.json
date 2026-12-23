@@ -1,0 +1,4 @@
+{
+  "installOn": ["make-dashboard/package.json", "make-dashboard/pnpm-lock.yaml"],
+  "restartOn": []
+}
