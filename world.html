@@ -2,168 +2,140 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="Abdullah HQ interactive 3D digital headquarters">
-<title>Abdullah HQ | Digital Headquarters</title>
+<meta name="theme-color" content="#f3f6fb"><meta name="description" content="Abdullah HQ interactive digital campus">
+<title>Abdullah HQ | Digital Campus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:rgba(17,27,46,.88);--line:rgba(151,169,204,.18);--ink:#edf2ff;--muted:#9aa9c2;--blue:#8294ff;--teal:#5ed5c1;--gold:#e1bd83}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
-#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1b2c49 0%,#0b1220 70%)}#scene canvas{display:block;width:100%;height:100%}
-.topbar{position:fixed;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:17px 22px;pointer-events:none;background:linear-gradient(180deg,rgba(8,15,28,.74),transparent)}
-.topbar>*{pointer-events:auto}.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#91a0ff,#536dfe);color:#fff;font:800 15px Inter;box-shadow:0 9px 28px #536dfe55}.brand b{display:block;font:800 12px Inter;letter-spacing:.12em}.brand small{display:block;margin-top:4px;color:#a4b2ca;font:9px Inter;letter-spacing:.12em}
-.actions{display:flex;gap:8px}.pill{border:1px solid var(--line);border-radius:11px;background:rgba(20,32,53,.84);color:var(--ink);padding:10px 13px;font:inherit;font-size:11px;font-weight:600;text-decoration:none;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}.pill:hover{border-color:#8395ff;color:#b7c1ff;background:#202e4d}
-.side-panel{position:fixed;z-index:3;top:88px;right:20px;width:min(320px,calc(100vw - 40px));max-height:calc(100vh - 112px);overflow:auto;border:1px solid var(--line);border-radius:19px;background:var(--panel);backdrop-filter:blur(22px);box-shadow:0 25px 75px #0007;padding:18px}
-.eyebrow{color:var(--teal);font:700 9px Inter;letter-spacing:.16em}.side-panel h1{font-size:20px;letter-spacing:-.03em;margin:9px 0 5px}.sub{font-size:11px;color:var(--muted);line-height:1.8;margin:0 0 14px}
-.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}.metric strong{display:block;color:#dce3ff;font:700 21px Inter}.metric span{display:block;margin-top:4px;color:var(--muted);font-size:9px}
-.view-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:13px 0}.view-controls .pill{padding:9px 5px;font-size:10px}
-.divider{height:1px;background:var(--line);margin:14px 0}.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.list-head b{font-size:11px}.list-head span{font:9px Inter;color:var(--muted)}
-.agent-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.agent{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 8px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.035);color:var(--ink);text-align:start;cursor:pointer;font:inherit;font-size:10px;font-weight:600;transition:.18s}.agent:hover,.agent.selected{border-color:#7d91ff;background:rgba(83,109,254,.16)}.agent-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--teal);box-shadow:0 0 11px #5ed5c188}.agent-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.detail{display:none;margin-top:11px;padding:12px;border:1px solid rgba(130,148,255,.28);border-radius:12px;background:rgba(83,109,254,.1)}.detail.show{display:block}.detail b{display:block;font-size:12px}.detail small{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:4px}
-.note{color:#8291aa;font-size:9px;line-height:1.7;margin:12px 1px 0}
-.hint{position:fixed;z-index:2;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 15px;border:1px solid var(--line);border-radius:30px;background:rgba(12,21,37,.78);color:#bdc8db;font-size:10px;white-space:nowrap;backdrop-filter:blur(12px)}
-.loading{position:fixed;z-index:8;inset:0;display:grid;place-items:center;background:#0b1220;color:#9eafff;font-size:13px}.loading.off{display:none}.error-card{max-width:520px;padding:26px;text-align:center;line-height:1.9}.error-card strong{display:block;font-size:17px;margin-bottom:8px}.error-card p{color:var(--muted);font-size:12px}
-@media(max-width:700px){.topbar{padding:11px}.brand small{display:none}.brand-mark{width:36px;height:36px}.side-panel{top:auto;bottom:58px;right:10px;width:calc(100vw - 20px);max-height:43vh;padding:12px}.sub{display:none}.metric-grid{display:none}.view-controls{margin:8px 0}.agent-list{grid-template-columns:repeat(3,minmax(0,1fr));max-height:100px;overflow:auto}.agent{padding:7px 5px;font-size:9px}.note{display:none}.hint{bottom:10px;font-size:9px}.actions .pill{padding:8px 9px}}
+:root{color-scheme:light;--navy:#0b1d38;--blue:#2463eb;--ink:#17243a;--muted:#718096;--line:#e2e8f1;--surface:rgba(255,255,255,.94)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#eaf0f8;color:var(--ink);font-family:"IBM Plex Sans Arabic",Inter,sans-serif}
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 53% 44%,#fff 0%,#e9eff8 64%,#e3eaf4 100%)}#scene canvas{display:block;width:100%;height:100%}
+.topbar{position:fixed;z-index:5;inset:0 0 auto;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(255,255,255,.92);border-bottom:1px solid #e4eaf2;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#3980ff,#1d56db);color:white;font:800 13px Inter;box-shadow:0 7px 18px #2463eb35}.brand b{display:block;color:#12213a;font:800 12px Inter;letter-spacing:.1em}.brand small{display:block;margin-top:4px;color:#8491a4;font:8px Inter;letter-spacing:.12em}
+.actions{display:flex;gap:8px}.pill{border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#31415a;padding:9px 12px;font:inherit;font-size:11px;font-weight:600;text-decoration:none;cursor:pointer;transition:.18s}.pill:hover,.pill.active{border-color:#b8cdf7;background:#f1f6ff;color:#1c55c8}
+.side-panel{position:fixed;z-index:4;top:86px;inset-inline-start:20px;width:320px;max-height:calc(100vh - 108px);overflow:auto;border:1px solid #e2e8f1;border-radius:16px;background:var(--surface);backdrop-filter:blur(18px);box-shadow:0 18px 55px rgba(25,48,83,.11);padding:17px}
+.eyebrow{color:#5275ba;font:700 9px Inter;letter-spacing:.14em}.side-panel h1{font-size:19px;letter-spacing:-.025em;margin:8px 0 5px;color:#14233b}.sub{font-size:10px;color:var(--muted);line-height:1.8;margin:0 0 13px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:10px 11px;border:1px solid #e6ebf3;border-radius:10px;background:#fbfcfe}.metric strong{display:block;color:#1d4fb5;font:700 20px Inter}.metric span{display:block;margin-top:4px;color:#77859a;font-size:9px}
+.view-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.view-controls .pill{padding:8px 5px;font-size:9px}.divider{height:1px;background:#e9edf3;margin:13px 0}
+.list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.list-head b{font-size:11px;color:#25344b}.list-head span{font:8px Inter;color:#94a0b0}
+.agent-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.agent{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 7px;border:1px solid #e7ecf3;border-radius:9px;background:#fff;color:#34445d;text-align:start;cursor:pointer;font:inherit;font-size:9px;font-weight:600;transition:.18s}.agent:hover,.agent.selected{border-color:#9bb9f4;background:#f1f6ff;color:#174fc4}.agent-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#17a27f}.agent-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail{display:none;margin-top:10px;padding:11px;border:1px solid #d9e5fb;border-radius:10px;background:#f3f7ff}.detail.show{display:block}.detail b{display:block;font-size:11px;color:#1b2c49}.detail small{display:block;color:#6e7d92;font-size:9px;line-height:1.7;margin-top:4px}
+.note{color:#98a3b1;font-size:8px;line-height:1.7;margin:11px 1px 0}
+.hint{position:fixed;z-index:3;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 14px;border:1px solid #dce4ef;border-radius:30px;background:rgba(255,255,255,.9);color:#53627a;font-size:9px;white-space:nowrap;box-shadow:0 7px 24px #263c5b12;backdrop-filter:blur(12px)}
+.loading{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:#f3f6fb;color:#245bc6;font-size:12px}.loading.off{display:none}.loader-card{padding:22px 28px;border:1px solid #e1e8f2;border-radius:14px;background:#fff;box-shadow:0 15px 45px #263c5b12}.error-card{max-width:500px;padding:25px;text-align:center;line-height:1.9}.error-card strong{display:block;font-size:16px}.error-card p{color:#718096;font-size:11px}
+@media(max-width:720px){.topbar{height:58px;padding:0 11px}.brand small{display:none}.brand-mark{width:33px;height:33px}.side-panel{top:auto;bottom:56px;inset-inline:8px;width:auto;max-height:42vh;padding:11px}.sub{display:none}.metric-grid{display:none}.view-controls{margin:8px 0}.agent-list{grid-template-columns:repeat(3,minmax(0,1fr));max-height:90px;overflow:auto}.agent{padding:7px 5px;font-size:8px}.note{display:none}.hint{bottom:8px;font-size:8px;max-width:90vw;overflow:hidden;text-overflow:ellipsis}.actions .pill{padding:7px 8px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="loading" id="loading">جارٍ تجهيز المقر التنفيذي ثلاثي الأبعاد…</div>
-<header class="topbar">
- <div class="brand"><div class="brand-mark">HQ</div><div><b>ABDULLAH HQ</b><small>INTERACTIVE DIGITAL HEADQUARTERS</small></div></div>
- <div class="actions"><button class="pill" id="lang">EN</button><a class="pill" href="./">↩ <span id="back">مركز القيادة</span></a></div>
-</header>
+<div class="loading" id="loading"><div class="loader-card" id="loadingText">جارٍ بناء المقر الرقمي…</div></div>
+<header class="topbar"><div class="brand"><div class="brand-mark">HQ</div><div><b>ABDULLAH HQ</b><small>DIGITAL COMPANY CAMPUS</small></div></div><div class="actions"><button class="pill" id="lang">EN</button><a class="pill" href="./">↩ <span id="back">مركز القيادة</span></a></div></header>
 <aside class="side-panel">
- <div class="eyebrow">EXECUTIVE DIGITAL CAMPUS</div><h1 id="title">المقر الرقمي للشركة</h1>
- <p class="sub" id="desc">مقر تنفيذي مفتوح يجمع القيادة والفرق وغرفة الاجتماعات ومركز العمليات في مساحة واحدة قابلة للاستكشاف.</p>
- <div class="metric-grid"><div class="metric"><strong id="count">--</strong><span id="agentsLabel">وكلاء مفعّلون</span></div><div class="metric"><strong>3D</strong><span id="campusLabel">بيئة تفاعلية</span></div></div>
- <div class="view-controls"><button class="pill" id="viewAll">المقر بالكامل</button><button class="pill" id="viewBoard">الاجتماعات</button><button class="pill" id="viewCEO">مكتب CEO</button></div>
- <div class="divider"></div><div class="list-head"><b id="teamLabel">فريق القيادة</b><span id="teamCount">LIVE DIRECTORY</span></div>
+ <div class="eyebrow">EXECUTIVE DIGITAL CAMPUS</div><h1 id="title">مقر الشركة الرقمي</h1>
+ <p class="sub" id="desc">مخطط معماري مفتوح يربط القيادة والإدارات وغرفة المجلس ومركز التقنية في حرم واحد.</p>
+ <div class="metric-grid"><div class="metric"><strong id="count">--</strong><span id="agentsLabel">وكلاء مفعّلون</span></div><div class="metric"><strong>01</strong><span id="campusLabel">مقر موحد</span></div></div>
+ <div class="view-controls"><button class="pill active" id="viewAll">الحرم بالكامل</button><button class="pill" id="viewBoard">قاعة المجلس</button><button class="pill" id="viewCEO">مكتب CEO</button></div>
+ <div class="divider"></div><div class="list-head"><b id="teamLabel">دليل الوكلاء</b><span id="teamCount">LIVE DIRECTORY</span></div>
  <div class="agent-list" id="agents"></div>
  <div class="detail" id="agentDetail"><b id="detailName">CEO</b><small id="detailRole">Executive Office</small><small id="detailStatus">حالة التفعيل من مساحة العمل</small></div>
- <p class="note" id="note">المشهد ثلاثي الأبعاد تفاعلي. حركة الشخصيات والمؤثرات تمثيل بصري، وليست مؤشرًا على تنفيذ الوكيل لمهمة فعلية.</p>
+ <p class="note" id="note">المشهد تفاعلي. الشخصيات والعناصر المعمارية تمثيل بصري، ولا تعني أن الوكلاء ينفذون مهامًا مباشرة.</p>
 </aside>
-<div id="scene" aria-label="Interactive 3D company headquarters"></div>
-<div class="hint" id="hint">اسحب لتدوير المقر · عجلة الفأرة للتقريب · انقر على أي وكيل لعرض تفاصيله</div>
+<div id="scene" aria-label="Interactive 3D company campus"></div>
+<div class="hint" id="hint">اسحب لتدوير الحرم · عجلة الفأرة للتقريب · اختر وكيلاً من القائمة أو من المشهد</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const $=id=>document.getElementById(id);
-let lang="ar",agents=[],renderer,scene,camera,raycaster,mouse,selected=null,dragging=false,down=null,lastPointer=null;
-const copy={
- ar:{back:"مركز القيادة",title:"المقر الرقمي للشركة",desc:"مقر تنفيذي مفتوح يجمع القيادة والفرق وغرفة الاجتماعات ومركز العمليات في مساحة واحدة قابلة للاستكشاف.",agents:"وكلاء مفعّلون",campus:"بيئة تفاعلية",all:"المقر بالكامل",board:"الاجتماعات",ceo:"مكتب CEO",team:"فريق القيادة",hint:"اسحب لتدوير المقر · عجلة الفأرة للتقريب · انقر على أي وكيل لعرض تفاصيله",note:"المشهد ثلاثي الأبعاد تفاعلي. حركة الشخصيات والمؤثرات تمثيل بصري، وليست مؤشرًا على تنفيذ الوكيل لمهمة فعلية.",enabled:"مفعّل",disabled:"غير مفعّل",status:"حالة التفعيل من مساحة العمل",error:"تعذر تشغيل المقر",reload:"إعادة المحاولة"},
- en:{back:"Command Center",title:"Digital Company HQ",desc:"An open executive campus bringing leadership, specialist teams, the boardroom and operations center into one explorable space.",agents:"Enabled agents",campus:"Interactive environment",all:"Full campus",board:"Boardroom",ceo:"CEO office",team:"Leadership team",hint:"Drag to orbit · Scroll to zoom · Select an agent to inspect",note:"The 3D scene is interactive. Character movement is a visual simulation, not evidence of an agent executing a live task.",enabled:"Enabled",disabled:"Disabled",status:"Activation state from workspace",error:"Unable to load headquarters",reload:"Try again"}
-};
-const t=k=>copy[lang][k]||k;
-function setLanguage(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("lang").textContent=lang==="ar"?"EN":"عربي";$("back").textContent=t("back");$("title").textContent=t("title");$("desc").textContent=t("desc");$("agentsLabel").textContent=t("agents");$("campusLabel").textContent=t("campus");$("viewAll").textContent=t("all");$("viewBoard").textContent=t("board");$("viewCEO").textContent=t("ceo");$("teamLabel").textContent=t("team");$("hint").textContent=t("hint");$("note").textContent=t("note");if(selected)showAgent(selected)}
-function fail(message){const el=$("loading");el.classList.remove("off");el.innerHTML='<div class="error-card"><strong>'+t("error")+'</strong><p>'+String(message).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</p><button class="pill" onclick="location.reload()">'+t("reload")+'</button> <a class="pill" href="./">'+t("back")+'</a></div>'}
-function mat(color,rough=.55,metal=.12,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
-function addBox(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function addLabel(parent,text,x,y,z,color="#dfe7ff"){
- const c=document.createElement("canvas"),ctx=c.getContext("2d");c.width=640;c.height=160;ctx.fillStyle="rgba(14,24,42,.92)";ctx.beginPath();ctx.roundRect(8,8,624,144,24);ctx.fill();ctx.strokeStyle="#7f91ff";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=color;ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(text).slice(0,34),320,80);
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.position.set(x,y,z);sprite.scale.set(4.8,1.2,1);parent.add(sprite);return sprite;
-}
-function makeCampus(){
- scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1220);scene.fog=new THREE.Fog(0x0b1220,42,90);
- scene.add(new THREE.HemisphereLight(0xc7d6ff,0x1a263b,2.0));
- const key=new THREE.DirectionalLight(0xffe6c7,3.2);key.position.set(-16,26,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-30;key.shadow.camera.right=30;key.shadow.camera.top=30;key.shadow.camera.bottom=-30;scene.add(key);
- const fill=new THREE.PointLight(0x657dff,38,48);fill.position.set(15,12,-14);scene.add(fill);
- const floor=addBox(scene,54,.5,42,mat(0x17253a,.88,.08),0,-.35,0);
- const ground=new THREE.GridHelper(54,54,0x334765,0x24344c);ground.position.y=-.08;scene.add(ground);
- const brass=mat(0xb99b6a,.35,.62),glass=mat(0x7d9fca,.2,.25,{transparent:true,opacity:.19}),wall=mat(0x2b3b55,.62,.25),white=mat(0xcbd5e5,.5,.08),dark=mat(0x111d30,.5,.32),blue=mat(0x536dfe,.3,.3),teal=mat(0x36b9aa,.3,.3);
- // Architectural podium and illuminated perimeter.
- addBox(scene,37,.35,29,mat(0x24344b,.62,.25),0,-.02,0);
- for(const [x,z,w,d] of [[0,-14.45,37,.08],[0,14.45,37,.08],[-18.45,0,.08,29],[18.45,0,.08,29]])addBox(scene,w,.09,d,brass,x,.18,z);
- // Reception and central atrium.
- addBox(scene,8,.22,5,mat(0x344a66,.4,.2),0,.24,8.4);
- addBox(scene,5,.9,1.1,dark,0,.78,8.4);addBox(scene,3.8,.055,.04,teal,0,1.26,7.83);
- addLabel(scene,"ABDULLAH HQ · EXECUTIVE CAMPUS",0,4.5,8.2,"#e4e9ff");
- // Four distinct department wings, open-top architecture for visibility.
- const wings=[
-  {name:"STRATEGY & FINANCE",x:-10,z:-9,w:12,d:8,c:0x637cff},
-  {name:"TECHNOLOGY & DATA",x:10,z:-9,w:12,d:8,c:0x39b7ad},
-  {name:"GROWTH & PEOPLE",x:-10,z:6,w:12,d:8,c:0xc69b69},
-  {name:"OPERATIONS & RISK",x:10,z:6,w:12,d:8,c:0x8d83d9}
- ];
- wings.forEach((wing,i)=>{
-  const accent=mat(wing.c,.3,.35);addBox(scene,wing.w,.18,wing.d,mat(0x26364d,.7,.1),wing.x,.28,wing.z);
-  for(const [x,z,w,d] of [[wing.x,wing.z-wing.d/2,wing.w,.12],[wing.x,wing.z+wing.d/2,wing.w,.12],[wing.x-wing.w/2,wing.z,.12,wing.d],[wing.x+wing.w/2,wing.z,.12,wing.d]]){
-   const pane=addBox(scene,w,2.25,d,glass,x,1.42,z);pane.castShadow=false;
-  }
-  addBox(scene,wing.w,.08,.09,accent,wing.x,2.58,wing.z-wing.d/2);
-  addLabel(scene,wing.name,wing.x,3.25,wing.z-wing.d/2+1.0);
- });
- // CEO private suite with executive desk and guest seating.
- addBox(scene,9,.2,7,mat(0x3a3a4c,.42,.18),-10,-.01,-1.2);
- for(const [x,z,w,d] of [[-10,-4.7,9,.13],[-14.5,-1.2,.13,7],[-5.5,-1.2,.13,7]])addBox(scene,w,2.5,d,glass,x,1.25,z);
- addBox(scene,3.8,.22,1.4,brass,-10,.9,-.2);addBox(scene,3.3,.78,1.15,dark,-10,.45,-.2);
- addBox(scene,2.8,1.7,.12,dark,-10,2.1,-3.9);addBox(scene,2.45,1.35,.035,blue,-10,2.1,-3.82);
- addLabel(scene,"CEO OFFICE", -10,3.6,-3.4,"#f0d5a9");
- // Boardroom with long table, chairs and panoramic display.
- addBox(scene,10,.18,6,mat(0x344257,.45,.25),0,.28,-7.2);
- for(const [x,z,w,d] of [[0,-10.2,10,.1],[0,-4.2,10,.1],[-5,-7.2,.1,6],[5,-7.2,.1,6]])addBox(scene,w,2.25,d,glass,x,1.4,z);
- addBox(scene,6,.82,1.3,mat(0x755f4d,.35,.18),0,.78,-7.4);
- for(let i=0;i<8;i++){const x=-3.65+i%4*2.43,z=i<4?-8.9:-5.9;const seat=addBox(scene,.72,.75,.72,dark,x,.7,z);addBox(scene,.72,.9,.16,wall,x,1.2,z-.28)}
- addBox(scene,4,1.65,.12,dark,0,2.1,-10.05);addBox(scene,3.65,1.3,.035,blue,0,2.1,-9.97);
- addLabel(scene,"BOARDROOM · LEADERSHIP",0,3.6,-7.1);
- // Operations command wall with abstract status panels (no fabricated operational data).
- addBox(scene,7,2.5,.22,dark,10,1.6,10.2);
- for(let i=0;i<3;i++){addBox(scene,1.65,1.05,.05,mat([0x263c67,0x1e4a50,0x4a3c5d][i],.28,.22),8.1+i*1.9,1.8,10.05);addBox(scene,1.1,.045,.03,i===1?teal:blue,8.1+i*1.9,1.5,10.0)}
- addLabel(scene,"OPERATIONS · COMMAND WALL",10,3.5,10.2);
- // Interior trees and sculptural lighting.
- for(const [x,z] of [[-16,9],[16,9],[-16,-11],[16,-11]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.5,8),mat(0x806b58));trunk.position.set(x,.8,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.85,1),mat(0x2e8177));crown.position.set(x,1.9,z);scene.add(crown)}
- // Agent workstations distributed by functional team, using real directory records.
- const positions=[[-13,-7.2],[-10,-7.2],[-7,-7.2],[7,-7.2],[10,-7.2],[13,-7.2],[-13,5],[-10,5],[-7,5],[7,5],[10,5],[13,5]];
- const agentGroup=new THREE.Group();scene.add(agentGroup);
- const pickables=[];
- function makePerson(agent,index){
-  const g=new THREE.Group();agentGroup.add(g);const [x,z]=positions[index%positions.length];g.position.set(x,.42,z);
-  const uniform=mat([0x778cff,0x47b8ad,0xc69b69,0x9184df][Math.floor(index/3)%4],.38,.18);
-  const skin=mat(0xc99b7c,.75,.02),pants=mat(0x28364d,.75,.05);
-  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.55,4,8),uniform);torso.position.y=.85;torso.castShadow=true;g.add(torso);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),skin);head.position.y=1.35;head.castShadow=true;g.add(head);
-  const hair=new THREE.Mesh(new THREE.SphereGeometry(.205,16,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.42;g.add(hair);
-  for(const side of [-1,1]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.42,8),pants);leg.position.set(side*.12,.28,0);g.add(leg);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.43,8),skin);arm.position.set(side*.32,.88,0);arm.rotation.z=side*.22;g.add(arm)}
-  const desk=addBox(g,1.5,.12,.75,mat(0x7c6a58,.5,.15),0,.55,.7);addBox(g,1.25,.055,.6,dark,0,.65,.7);addBox(g,.72,.48,.045,blue,0,1.02,.42);
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(.44,.025,8,32),mat(0x7c91ff,.25,.5,{emissive:0x253b9c,emissiveIntensity:.35}));halo.rotation.x=Math.PI/2;halo.position.y=.08;g.add(halo);
-  addLabel(g,(agent.name||agent.agent_role||"AI AGENT").toUpperCase().slice(0,25),0,2.05,0);
-  g.userData.agent=agent;g.userData.index=index;pickables.push(torso,head,desk);[torso,head,desk].forEach(m=>m.userData.agentGroup=g);
-  return g;
+let lang="ar",agents=[],renderer,scene,camera,raycaster,mouse,selected=null,dragging=false,down=null,last=null,agentMeshes=[],pickables=[];
+const tr={ar:{back:"مركز القيادة",title:"مقر الشركة الرقمي",desc:"مخطط معماري مفتوح يربط القيادة والإدارات وغرفة المجلس ومركز التقنية في حرم واحد.",agents:"وكلاء مفعّلون",campus:"مقر موحد",all:"الحرم بالكامل",board:"قاعة المجلس",ceo:"مكتب CEO",team:"دليل الوكلاء",hint:"اسحب لتدوير الحرم · عجلة الفأرة للتقريب · اختر وكيلاً من القائمة أو من المشهد",note:"المشهد تفاعلي. الشخصيات والعناصر المعمارية تمثيل بصري، ولا تعني أن الوكلاء ينفذون مهامًا مباشرة.",enabled:"مفعّل",status:"حالة التفعيل من مساحة العمل",error:"تعذر تحميل المقر",retry:"إعادة المحاولة"},en:{back:"Command Center",title:"Digital Company Campus",desc:"An open architectural campus connecting leadership, departments, the boardroom and technology center.",agents:"Enabled agents",campus:"Unified campus",all:"Full campus",board:"Boardroom",ceo:"CEO office",team:"Agent directory",hint:"Drag to orbit · Scroll to zoom · Select an agent from the directory or scene",note:"This is an interactive visual model. People and architecture are illustrative and do not indicate live agent execution.",enabled:"Enabled",status:"Activation state from workspace",error:"Unable to load campus",retry:"Try again"}};
+const t=k=>tr[lang][k]||k;
+function language(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("lang").textContent=lang==="ar"?"EN":"عربي";for(const [id,key] of [["back","back"],["title","title"],["desc","desc"],["agentsLabel","agents"],["campusLabel","campus"],["viewAll","all"],["viewBoard","board"],["viewCEO","ceo"],["teamLabel","team"],["hint","hint"],["note","note"]])$(id).textContent=t(key);if(selected)showAgent(selected)}
+function fail(message){$("loading").classList.remove("off");$("loadingText").innerHTML='<div class="error-card"><strong>'+t("error")+'</strong><p>'+String(message).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</p><button class="pill" onclick="location.reload()">'+t("retry")+'</button> <a class="pill" href="./">'+t("back")+'</a></div>'}
+const material=(color,rough=.65,metal=.04,extra={})=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra});
+function box(parent,w,h,d,mat,x,y,z,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function label(parent,text,x,y,z){const c=document.createElement("canvas"),ctx=c.getContext("2d");c.width=512;c.height=128;ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.roundRect(5,5,502,118,20);ctx.fill();ctx.strokeStyle="#cdd9eb";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#203653";ctx.font="bold 32px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(text).slice(0,28),256,64);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(4.6,1.15,1);parent.add(sp);return sp}
+function createCampus(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0f8);scene.fog=new THREE.Fog(0xeaf0f8,55,105);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xb7c5d8,2.1));
+ const sun=new THREE.DirectionalLight(0xffffff,3.1);sun.position.set(-18,32,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-34;sun.shadow.camera.right=34;sun.shadow.camera.top=34;sun.shadow.camera.bottom=-34;scene.add(sun);
+ const fill=new THREE.DirectionalLight(0xc7dcff,1.15);fill.position.set(20,15,-18);scene.add(fill);
+ const ground=material(0xe0e7f0,.92,0);box(scene,70,.45,56,ground,0,-.55,0);
+ const base=material(0xf8fafc,.82,.02),edge=material(0xb8c8dc,.48,.2),navy=material(0x152a48,.48,.12),blue=material(0x2b67db,.35,.15),teal=material(0x22a18b,.38,.1),glass=material(0x9fc2e7,.2,.18,{transparent:true,opacity:.45}),floor=material(0xd9e2ee,.65,.06),wood=material(0xb78c61,.65,.04),green=material(0x5d9b7a,.9,0),leaf=material(0x4d9a7d,.85,0);
+ box(scene,40,.55,32,base,0,-.05,0);box(scene,39,.08,31,edge,0,.27,0,false);
+ // landscaped paths and central court
+ box(scene,4,.035,25,material(0xd6e0ed,.9),0,.34,0,false);box(scene,31,.035,3.2,material(0xd6e0ed,.9),0,.35,0,false);
+ const fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.22,48),material(0xb8cfe8,.24,.28));fountain.position.set(0,.5,0);scene.add(fountain);const water=new THREE.Mesh(new THREE.CylinderGeometry(.94,.94,.06,48),material(0x7db6dc,.18,.35,{transparent:true,opacity:.8}));water.position.set(0,.64,0);scene.add(water);
+ // Executive building, at the north-west quadrant
+ function pavilion(x,z,w,d,title,accent){
+  box(scene,w,.28,d,floor,x,.5,z);box(scene,w,.18,.18,accent,x,.72,z-d/2,false);
+  box(scene,w,.13,.16,navy,x,3.65,z-d/2,false);box(scene,.18,2.8,d,navy,x-w/2,2.15,z-d/2,false);box(scene,.18,2.8,d,navy,x+w/2,2.15,z-d/2,false);
+  box(scene,w,2.65,.16,navy,x,2.15,z+d/2,false);
+  box(scene,w-.35,2.2,.07,glass,x,2.1,z-d/2+.1,false);
+  box(scene,w,.14,d,base,x,3.55,z,false);
+  label(scene,title,x,4.45,z-d/2);
  }
- agents.forEach(makePerson);
- return {pickables,agentGroup};
+ pavilion(-11,-8,11,8,"EXECUTIVE OFFICE",blue);
+ pavilion(10,-8,12,8,"BOARD & STRATEGY",teal);
+ pavilion(-11,8,12,8,"PEOPLE & GROWTH",teal);
+ pavilion(10,8,12,8,"TECHNOLOGY & OPERATIONS",blue);
+ // interior rooms visible through open-front architecture
+ box(scene,4.2,.75,1.2,wood,-11,.98,-8);box(scene,3.4,.1,1.05,navy,-11,1.42,-8);
+ for(let i=0;i<4;i++){const chair=box(scene,.55,.65,.55,material(0x536984,.75),-13.2+i*1.45,1,-5.5);chair.rotation.y=.12}
+ box(scene,5,.8,1.1,wood,10,1,-8);box(scene,5,1.6,.12,navy,10,2.15,-11.75);box(scene,4.7,1.25,.04,blue,10,2.15,-11.65,false);
+ for(let i=0;i<6;i++){const x=8+i%3*2,z=-5.7+Math.floor(i/3)*1.3;box(scene,.55,.5,.55,navy,x,.9,z)}
+ // two-storey glass innovation/operations building at east edge
+ box(scene,8,.25,6,navy,18,.55,0);box(scene,7.7,2.5,.12,glass,18,1.9,-3);box(scene,7.7,2.5,.12,glass,18,1.9,3);
+ box(scene,.12,2.5,6,navy,14.15,1.9,0);box(scene,.12,2.5,6,navy,21.85,1.9,0);box(scene,8,.14,6,base,18,3.25,0);
+ label(scene,"AI & DATA LAB",18,4.1,0);
+ for(let i=0;i<4;i++){box(scene,1.1,.75,.65,wood,16+i%2*3,1.05,-1.2+Math.floor(i/2)*2.2);box(scene,.9,.55,.04,blue,16+i%2*3,1.65,-1.55+Math.floor(i/2)*2.2)}
+ // reception pavilion at the south entry
+ box(scene,7,.22,3.5,floor,0,.48,12);box(scene,4,.85,1,navy,0,1,12);box(scene,3.5,.06,.06,teal,0,1.46,11.47);label(scene,"WELCOME · ABDULLAH HQ",0,2.3,12);
+ // planting, trees and lighting around perimeter
+ for(const [x,z] of [[-17,-13],[17,-13],[-17,13],[17,13],[-5,-13],[5,-13],[-5,13],[5,13]]){
+  const planter=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,.42,8),material(0xd2dce8,.9));planter.position.set(x,.56,z);scene.add(planter);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.35,8),wood);trunk.position.set(x,1.35,z);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9,1),leaf);crown.position.set(x,2.25,z);scene.add(crown);
+ }
+ // AI specialist stations: all are visual directory markers, linked to real enabled agent rows
+ const spots=[[-14,-9],[-11,-9],[-8,-9],[8,-9],[11,-9],[14,-9],[-15,7],[-12,7],[-9,7],[7,7],[10,7],[13,7]];
+ const avatarColors=[0x2b67db,0x1d9b87,0x8b72c8,0xc58c50];
+ agents.forEach((a,i)=>{
+  const g=new THREE.Group(),[x,z]=spots[i%spots.length];g.position.set(x,.55,z);scene.add(g);
+  const color=material(avatarColors[i%4],.5,.08),skin=material(0xd6ad91,.75),dark=material(0x283a55,.8);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.23,.46,4,8),color);body.position.y=.68;body.castShadow=true;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.18,16,12),skin);head.position.y=1.22;head.castShadow=true;g.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.185,16,8,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.29;g.add(hair);
+  const desk=box(g,1.25,.12,.62,wood,0,.55,.55);box(g,.9,.48,.045,blue,0,.88,.32,false);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.36,.022,8,32),material(0x5c8ff0,.25,.4,{emissive:0x244caa,emissiveIntensity:.22}));halo.rotation.x=Math.PI/2;halo.position.y=.05;g.add(halo);
+  g.userData.agent=a;g.userData.index=i;pickables.push(body,head,desk);[body,head,desk].forEach(m=>m.userData.agentGroup=g);agentMeshes.push(g);
+  label(g,(a.name||a.agent_role||"AI AGENT").toUpperCase().slice(0,22),0,1.9,0);
+ });
+ // subtle grid-free perimeter markers
+ for(const [x,z] of [[-19,-15],[19,-15],[-19,15],[19,15]]){const post=box(scene,.12,1.2,.12,edge,x,.95,z);const cap=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),blue);cap.position.set(x,1.65,z);scene.add(cap)}
 }
-function showAgent(agent){selected=agent;$("agentDetail").classList.add("show");$("detailName").textContent=agent.name||agent.agent_role||"AI Agent";$("detailRole").textContent=agent.agent_role||"Specialist agent";$("detailStatus").textContent=(agent.enabled?t("enabled"):t("disabled"))+" · "+t("status");document.querySelectorAll(".agent").forEach(el=>el.classList.toggle("selected",el.dataset.id===String(agent.id)))}
-function buildDirectory(){const root=$("agents");root.replaceChildren();agents.forEach(agent=>{const b=document.createElement("button");b.className="agent";b.dataset.id=String(agent.id);const dot=document.createElement("i");dot.className="agent-dot";const label=document.createElement("span");label.className="agent-name";label.textContent=agent.name||agent.agent_role||"AI Agent";b.append(dot,label);b.addEventListener("click",()=>{showAgent(agent);const target=agentMeshes.find(x=>x.userData.agent.id===agent.id);if(target)focusAt(target.position.x,target.position.z)});root.append(b)});$("teamCount").textContent=agents.length+" · DIRECTORY"}
-let agentMeshes=[];
-let cameraTarget=new THREE.Vector3(0,0,0),cameraGoal=new THREE.Vector3(26,24,30),targetGoal=new THREE.Vector3(0,0,0),yaw=.72,pitch=.55,distance=46;
-function focusAt(x,z){targetGoal.set(x,0,z);distance=19;yaw=.75;pitch=.55}
-function preset(which){if(which==="board"){targetGoal.set(0,0,-7);distance=20}else if(which==="ceo"){targetGoal.set(-10,0,-1);distance=18}else{targetGoal.set(0,0,0);distance=46} }
-function initRenderer(){
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$("scene").append(renderer.domElement);
- camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
- const built=makeCampus();agentMeshes=built.agentGroup.children;
- const canvas=renderer.domElement;
- canvas.addEventListener("pointerdown",e=>{dragging=true;down={x:e.clientX,y:e.clientY};lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener("pointermove",e=>{if(!dragging||!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.15,pitch+dy*.004));});
- canvas.addEventListener("pointerup",e=>{dragging=false;if(down){const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(moved<6){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(built.pickables,false)[0];const group=hit?.object?.userData?.agentGroup;if(group?.userData.agent){showAgent(group.userData.agent);focusAt(group.position.x,group.position.z)}}}down=null;lastPointer=null});
- canvas.addEventListener("wheel",e=>{distance=Math.max(14,Math.min(65,distance+e.deltaY*.035));e.preventDefault()},{passive:false});
- const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.addEventListener("resize",resize);
- const clock=new THREE.Clock();
- function animate(){requestAnimationFrame(animate);const time=clock.getElapsedTime();cameraTarget.lerp(targetGoal,.045);const desired=new THREE.Vector3(cameraTarget.x+Math.sin(yaw)*Math.cos(pitch)*distance,cameraTarget.y+Math.sin(pitch)*distance,cameraTarget.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.position.lerp(desired,.055);camera.lookAt(cameraTarget);agentMeshes.forEach((g,i)=>{g.position.y=.42+Math.sin(time*1.2+i)*.025;g.rotation.y=Math.sin(time*.35+i)*.035});renderer.render(scene,camera)}
- animate();$("loading").classList.add("off");
+function showAgent(a){selected=a;$("agentDetail").classList.add("show");$("detailName").textContent=a.name||a.agent_role||"AI Agent";$("detailRole").textContent=a.agent_role||"Specialist agent";$("detailStatus").textContent=t("enabled")+" · "+t("status");document.querySelectorAll(".agent").forEach(el=>el.classList.toggle("selected",el.dataset.id===String(a.id)))}
+function directory(){const root=$("agents");root.replaceChildren();agents.forEach(a=>{const b=document.createElement("button");b.className="agent";b.dataset.id=String(a.id);const dot=document.createElement("i");dot.className="agent-dot";const n=document.createElement("span");n.className="agent-name";n.textContent=a.name||a.agent_role||"AI Agent";b.append(dot,n);b.addEventListener("click",()=>{showAgent(a);const g=agentMeshes.find(x=>x.userData.agent.id===a.id);if(g)focus(g.position.x,g.position.z)});root.append(b)});$("count").textContent=String(agents.length);$("teamCount").textContent=agents.length+" · DIRECTORY"}
+let target=new THREE.Vector3(0,0,0),yaw=.72,pitch=.64,distance=47,goalDistance=47;
+function focus(x,z){target.set(x,0,z);goalDistance=19}
+function preset(v){document.querySelectorAll(".view-controls .pill").forEach(b=>b.classList.toggle("active",b.id===(v==="all"?"viewAll":v==="board"?"viewBoard":"viewCEO")));if(v==="board"){target.set(10,0,-8);goalDistance=20}else if(v==="ceo"){target.set(-11,0,-8);goalDistance=19}else{target.set(0,0,0);goalDistance=47}}
+function render(){
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$("scene").append(renderer.domElement);
+ camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,180);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();createCampus();const canvas=renderer.domElement;
+ canvas.addEventListener("pointerdown",e=>{dragging=true;down={x:e.clientX,y:e.clientY};last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener("pointermove",e=>{if(!dragging||!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.22,Math.min(1.2,pitch+dy*.004)});
+ canvas.addEventListener("pointerup",e=>{dragging=false;if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(pickables,false)[0],g=hit?.object?.userData?.agentGroup;if(g?.userData.agent){showAgent(g.userData.agent);focus(g.position.x,g.position.z)}}down=null;last=null});
+ canvas.addEventListener("wheel",e=>{goalDistance=Math.max(15,Math.min(65,goalDistance+e.deltaY*.035));e.preventDefault()},{passive:false});
+ window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const tm=clock.getElapsedTime();distance+=(goalDistance-distance)*.06;const p=new THREE.Vector3(target.x+Math.sin(yaw)*Math.cos(pitch)*distance,target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*Math.cos(pitch)*distance);camera.position.lerp(p,.06);camera.lookAt(target);agentMeshes.forEach((g,i)=>{g.position.y=.55+Math.sin(tm*1.1+i)*.018;g.rotation.y=Math.sin(tm*.3+i)*.025});renderer.render(scene,camera)}frame();$("loading").classList.add("off")
 }
-$("lang").addEventListener("click",()=>setLanguage(lang==="ar"?"en":"ar"));
-$("viewAll").addEventListener("click",()=>preset("all"));$("viewBoard").addEventListener("click",()=>preset("board"));$("viewCEO").addEventListener("click",()=>preset("ceo"));
+$("lang").addEventListener("click",()=>language(lang==="ar"?"en":"ar"));$("viewAll").addEventListener("click",()=>preset("all"));$("viewBoard").addEventListener("click",()=>preset("board"));$("viewCEO").addEventListener("click",()=>preset("ceo"));
 try{
  if(!window.supabase?.createClient)throw new Error("Supabase client library unavailable");
  const db=window.supabase.createClient("https://ujrfygzdgeavokyiruuy.supabase.co","sb_publishable_iTlw4aMze0fRi710eoRo-Q_MqyXpQEc",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
- if(!sessionData.session){$("loading").textContent=lang==="ar"?"يلزم تسجيل الدخول أولاً…":"Please sign in first…";setTimeout(()=>location.replace("./"),800);throw new Error("Authentication required")}
- const user=sessionData.session.user;
- const {data:membership,error:memberError}=await db.from("organization_members").select("organization_id").eq("user_id",user.id).limit(1).maybeSingle();if(memberError||!membership)throw memberError||new Error("Company membership not found");
- const {data,error}=await db.from("ai_agents").select("id,name,agent_role,enabled,authorized").eq("organization_id",membership.organization_id).order("name");if(error)throw error;
- agents=(data||[]).filter(a=>a.enabled&&a.authorized);$("count").textContent=String(agents.length);buildDirectory();initRenderer();
-}catch(error){if(error?.message==="Authentication required"){}else fail(error?.message||"Unexpected error")}
+ const {data:sd,error:se}=await db.auth.getSession();if(se)throw se;if(!sd.session){$("loadingText").textContent=lang==="ar"?"يلزم تسجيل الدخول أولاً…":"Please sign in first…";setTimeout(()=>location.replace("./"),800);throw new Error("Authentication required")}
+ const {data:member,error:me}=await db.from("organization_members").select("organization_id").eq("user_id",sd.session.user.id).limit(1).maybeSingle();if(me||!member)throw me||new Error("Company membership not found");
+ const {data,error}=await db.from("ai_agents").select("id,name,agent_role,enabled,authorized").eq("organization_id",member.organization_id).order("name");if(error)throw error;
+ agents=(data||[]).filter(a=>a.enabled&&a.authorized);directory();render()
+}catch(e){if(e?.message!=="Authentication required")fail(e?.message||"Unexpected error")}
 </script>
 </body></html>

@@ -1,0 +1,95 @@
+/* Reference-inspired executive dashboard skin. Additive only; preserves existing DOM and workflows. */
+:root{
+ --bg:#f4f6fa;--bg-soft:#edf1f7;--sidebar:#091b35;--surface:#fff;--surface-raised:#fbfcfe;
+ --line:#e5eaf2;--line-strong:#d4dce8;--text:#111b2e;--muted:#718096;--muted-2:#98a3b2;
+ --accent:#2463eb;--accent-dark:#174fc4;--accent-soft:#edf3ff;--teal:#16a58c;
+ --success:#16845e;--warning:#bd842a;--danger:#c84b5b;
+ --shadow:0 7px 24px rgba(18,39,73,.045);--shadow-hover:0 14px 32px rgba(18,39,73,.09);
+ --radius:15px;--radius-sm:10px;--focus-ring:0 0 0 3px rgba(36,99,235,.15);
+}
+html,body{background:var(--bg);color:var(--text)}
+body{background:#f4f6fa}
+.shell{grid-template-columns:248px minmax(0,1fr);background:#f4f6fa}
+.sidebar{background:#091b35;border-inline-end:0;padding:23px 14px 17px;box-shadow:5px 0 24px rgba(9,27,53,.07)}
+.side-brand{padding:0 7px 25px;gap:11px}
+.side-brand b{font-size:15px;letter-spacing:0;color:#fff}
+.side-brand small{color:#8ea2c0;letter-spacing:1.1px;font-size:8px}
+.brand-mark{background:linear-gradient(145deg,#3c83ff,#2057df);box-shadow:0 7px 18px #2463eb45}
+.org-label{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);color:#aebed5;border-radius:9px;margin-bottom:18px}
+#nav{gap:5px}
+.nav-item{min-height:42px;padding:10px 12px;border-radius:8px;color:#c2cde0;font-size:12px;gap:11px}
+.nav-item>span:first-child{color:#a9bad4}
+.nav-item:hover{background:rgba(255,255,255,.075);color:#fff}
+.nav-item.active{background:#2463eb;border-color:#2463eb;color:#fff;box-shadow:0 5px 14px #2463eb35}
+.nav-item.active>span:first-child{color:#fff}
+.nav-group{min-width:0}
+.nav-submenu{padding-inline-start:13px}
+.nav-subitem{border-radius:8px;color:#aebed5}
+.user-chip{border-top-color:rgba(255,255,255,.12);padding:14px 5px}
+.user-chip b{color:#fff}
+.user-chip small{color:#9eafc8}
+.avatar{background:#1c3c68;border-color:#31527f;color:#dbe8ff}
+.sidebar .ghost{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.12);color:#dbe5f4}
+.sidebar .ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+.main{max-width:1800px;padding:0 clamp(20px,2.6vw,42px) 38px;background:#f4f6fa}
+.topbar{position:sticky;top:0;z-index:5;margin:0 -1px 24px;padding:19px 0 17px;background:rgba(255,255,255,.96);border-bottom:1px solid #e6ebf2;backdrop-filter:blur(14px)}
+.topbar h1{font-size:21px;color:#111b2e;letter-spacing:-.025em}
+.eyebrow{color:#64748b;letter-spacing:.11em;font-size:9px}
+.top-actions{gap:8px}
+.live-dot{background:#ecf8f4;border-color:#d5eee5;color:#16775e}
+.live-dot:before{background:#17a27f}
+.ghost{border:1px solid #dce3ed;background:#fff;color:#34445d;border-radius:9px}
+.ghost:hover{background:#f0f5ff;border-color:#b9cdf8;color:#174fc4}
+.welcome{min-height:116px;padding:23px 25px;margin-bottom:16px;border:1px solid #e1e8f2;border-radius:13px;background:linear-gradient(110deg,#fff 0%,#f9fbff 68%,#f0f6ff 100%);box-shadow:var(--shadow)}
+.welcome:after{content:"HQ";font-size:88px;color:rgba(36,99,235,.045)}
+.welcome h2{font-size:23px;color:#121e32}
+.welcome p{color:#758399;font-size:12px}
+.date-pill{background:#fff;border:1px solid #e0e6ef;border-radius:9px;color:#42516a}
+.stats{gap:12px;margin-bottom:16px}
+.stat,.panel,.agent-card{border:1px solid #e5eaf2;border-radius:13px;background:#fff;box-shadow:0 3px 14px rgba(18,39,73,.025)}
+.stat{min-height:112px;padding:17px 18px}
+.stat:before{width:3px;background:#2c6cf0;opacity:.85}
+.stat span{color:#66758c;font-size:11px}
+.stat strong{color:#101a2c;font-size:29px;margin:9px 0 3px}
+.stat small{color:#8c98a8}
+#ceoAnalytics{margin:17px 0 19px;gap:12px}
+.ceo-analytics-head h3{font-size:17px;color:#15223a}
+.ceo-analytics-head p{color:#8490a0}
+.ceo-analytics-meta{background:#f1f5ff;border-color:#dfe8ff;color:#3764c5}
+.ceo-kpi-grid{gap:11px}
+.ceo-kpi{padding:15px 16px;border:1px solid #e5eaf2;border-radius:12px;background:#fff;box-shadow:0 3px 14px rgba(18,39,73,.025)}
+.ceo-kpi-label{color:#64748b}
+.ceo-kpi-value{color:#111b2e;font-size:25px}
+.ceo-kpi-note{color:#16845e}
+.ceo-chart-grid{gap:13px}
+.ceo-chart-card{padding:17px;border:1px solid #e5eaf2;border-radius:13px;background:#fff;box-shadow:0 3px 14px rgba(18,39,73,.025)}
+.ceo-chart-title h4{color:#17243a;font-size:13px}
+.ceo-chart-title p{color:#8a96a6}
+.ceo-data-note{color:#8a96a6}
+.panel{padding:18px}
+.panel-head h3{color:#17243a;font-size:13px}
+.text-btn{color:#205bd6}
+.row{border-bottom-color:#edf0f5}
+.row b{color:#26344a}
+.badge{background:#e9f8f1;border-color:#d3f0e3;color:#187c5b}
+.badge.off{background:#fff0f1;border-color:#f5dadd;color:#b34454}
+.agent-card{padding:18px}
+.agent-card h3{color:#1c2940}
+.data-table{border-color:#e5eaf2;border-radius:12px}
+.data-table th{background:#f4f6fa;color:#68778d;border-bottom-color:#e6ebf2}
+.data-table td{border-bottom-color:#edf0f5;color:#334158}
+.data-table tbody tr:hover{background:#f7f9fd}
+.primary{background:#2463eb;border-radius:9px;box-shadow:0 5px 12px #2463eb25}
+.primary:hover{background:#174fc4}
+.badge{font-weight:600}
+input,textarea,select{background:#fff;border-color:#dce3ed;border-radius:9px;color:#26344a}
+input:focus,textarea:focus,select:focus{border-color:#7da3f5;box-shadow:var(--focus-ring)}
+.login-wrap{background:linear-gradient(135deg,#edf2fa,#f8faff)}
+.login-card{border:1px solid #e3e9f2;border-radius:17px;box-shadow:0 18px 55px rgba(18,39,73,.1)}
+.login-card:before{background:linear-gradient(90deg,transparent,#2463eb,transparent)}
+.notice{border-radius:11px}
+.dialog-card{border-radius:16px}
+@media(max-width:980px){.shell{grid-template-columns:218px minmax(0,1fr)}.main{padding-inline:20px}}
+@media(max-width:850px){.sidebar{background:#091b35}.nav-item.active{box-shadow:inset 0 -2px 0 rgba(255,255,255,.25)}.topbar{position:relative}}
+@media(max-width:580px){.main{padding-inline:13px}.welcome{padding:18px}.stat{padding:13px}.panel{padding:14px}.topbar{gap:12px;align-items:flex-start}.topbar h1{font-size:19px}.top-actions{flex-wrap:wrap;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
