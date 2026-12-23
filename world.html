@@ -49,7 +49,7 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const $=id=>document.getElementById(id);
-let lang="ar",agents=[],renderer,scene,camera,raycaster,mouse,selected=null,dragging=false,down=null;
+let lang="ar",agents=[],renderer,scene,camera,raycaster,mouse,selected=null,dragging=false,down=null,lastPointer=null;
 const copy={
  ar:{back:"مركز القيادة",title:"المقر الرقمي للشركة",desc:"مقر تنفيذي مفتوح يجمع القيادة والفرق وغرفة الاجتماعات ومركز العمليات في مساحة واحدة قابلة للاستكشاف.",agents:"وكلاء مفعّلون",campus:"بيئة تفاعلية",all:"المقر بالكامل",board:"الاجتماعات",ceo:"مكتب CEO",team:"فريق القيادة",hint:"اسحب لتدوير المقر · عجلة الفأرة للتقريب · انقر على أي وكيل لعرض تفاصيله",note:"المشهد ثلاثي الأبعاد تفاعلي. حركة الشخصيات والمؤثرات تمثيل بصري، وليست مؤشرًا على تنفيذ الوكيل لمهمة فعلية.",enabled:"مفعّل",disabled:"غير مفعّل",status:"حالة التفعيل من مساحة العمل",error:"تعذر تشغيل المقر",reload:"إعادة المحاولة"},
  en:{back:"Command Center",title:"Digital Company HQ",desc:"An open executive campus bringing leadership, specialist teams, the boardroom and operations center into one explorable space.",agents:"Enabled agents",campus:"Interactive environment",all:"Full campus",board:"Boardroom",ceo:"CEO office",team:"Leadership team",hint:"Drag to orbit · Scroll to zoom · Select an agent to inspect",note:"The 3D scene is interactive. Character movement is a visual simulation, not evidence of an agent executing a live task.",enabled:"Enabled",disabled:"Disabled",status:"Activation state from workspace",error:"Unable to load headquarters",reload:"Try again"}
@@ -80,10 +80,10 @@ function makeCampus(){
  addLabel(scene,"ABDULLAH HQ · EXECUTIVE CAMPUS",0,4.5,8.2,"#e4e9ff");
  // Four distinct department wings, open-top architecture for visibility.
  const wings=[
-  {name:"STRATEGY & FINANCE",x:-10,z:-7,w:12,d:10,c:0x637cff},
-  {name:"TECHNOLOGY & DATA",x:10,z:-7,w:12,d:10,c:0x39b7ad},
-  {name:"GROWTH & PEOPLE",x:-10,z:5,w:12,d:9,c:0xc69b69},
-  {name:"OPERATIONS & RISK",x:10,z:5,w:12,d:9,c:0x8d83d9}
+  {name:"STRATEGY & FINANCE",x:-10,z:-9,w:12,d:8,c:0x637cff},
+  {name:"TECHNOLOGY & DATA",x:10,z:-9,w:12,d:8,c:0x39b7ad},
+  {name:"GROWTH & PEOPLE",x:-10,z:6,w:12,d:8,c:0xc69b69},
+  {name:"OPERATIONS & RISK",x:10,z:6,w:12,d:8,c:0x8d83d9}
  ];
  wings.forEach((wing,i)=>{
   const accent=mat(wing.c,.3,.35);addBox(scene,wing.w,.18,wing.d,mat(0x26364d,.7,.1),wing.x,.28,wing.z);
@@ -144,9 +144,9 @@ function initRenderer(){
  camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,180);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
  const built=makeCampus();agentMeshes=built.agentGroup.children;
  const canvas=renderer.domElement;
- canvas.addEventListener("pointerdown",e=>{dragging=true;down={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener("pointermove",e=>{if(!dragging||!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.15,pitch+dy*.004)});
- canvas.addEventListener("pointerup",e=>{dragging=false;if(down){const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(moved<5){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(built.pickables,false)[0];const group=hit?.object?.userData?.agentGroup;if(group?.userData.agent){showAgent(group.userData.agent);focusAt(group.position.x,group.position.z)}}}down=null});
+ canvas.addEventListener("pointerdown",e=>{dragging=true;down={x:e.clientX,y:e.clientY};lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener("pointermove",e=>{if(!dragging||!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};yaw-=dx*.006;pitch=Math.max(.18,Math.min(1.15,pitch+dy*.004)});
+ canvas.addEventListener("pointerup",e=>{dragging=false;if(down){const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);if(moved<6){mouse.x=e.clientX/innerWidth*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(mouse,camera);const hit=raycaster.intersectObjects(built.pickables,false)[0];const group=hit?.object?.userData?.agentGroup;if(group?.userData.agent){showAgent(group.userData.agent);focusAt(group.position.x,group.position.z)}}}down=null;lastPointer=null});
  canvas.addEventListener("wheel",e=>{distance=Math.max(14,Math.min(65,distance+e.deltaY*.035));e.preventDefault()},{passive:false});
  const resize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};window.addEventListener("resize",resize);
  const clock=new THREE.Clock();
