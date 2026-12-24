@@ -8,6 +8,7 @@ on:
       - feat/free-ai-company-upgrade
       - feat/hq-ux-v3
       - feat/adhq-visual-redesign-2026
+      - feat/adhq-v5-interface-refinement
   workflow_dispatch:
 
 permissions:
