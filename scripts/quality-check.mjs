@@ -246,10 +246,13 @@ for (const key of [
   "skipContent", "ceoAnalyticsTitle", "ceoAnalyticsSub", "ceoKpiCompletedLabel",
   "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
   "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
-  "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch"
+  "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
 ]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
-  if (count < 2 || !staticHtml.includes('data-i18n="' + key + '"') && key !== "skipContent") {
+  const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
+    staticHtml.includes('data-i18n-placeholder="' + key + '"');
+  if (count < 2 || !localizedElement) {
     fail.push("Arabic and English translations are required for UI key: " + key);
   }
 }
