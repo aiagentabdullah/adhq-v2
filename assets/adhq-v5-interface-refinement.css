@@ -95,7 +95,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
 .project-actions,.meeting-actions{display:flex;gap:9px;flex-wrap:wrap}
 .study-records-panel{overflow:hidden}
 .study-privacy-note{padding:12px 14px;border:1px solid #e7dfce;border-radius:10px;background:#faf6ed;color:#775e39;font-size:11px;line-height:1.85}
-.dialog-card{width:min(560px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:clamp(20px,4vw,30px)}
+.dialog-card{position:relative;width:min(560px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:clamp(20px,4vw,30px)}
 .dialog-card>h2{margin:0 35px 16px 0;font-size:20px}
 .dialog-card .close{position:absolute;inset-block-start:13px;inset-inline-end:14px}
 .dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:17px}
@@ -140,7 +140,7 @@ button:disabled{cursor:not-allowed;opacity:.58}
  .voice-controls button{flex:1}
  .minutes-card{padding:18px}
 }
-@media(prefers-reduced-motion:reduce){
+@media(forced-colors:active){\n :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid Highlight;box-shadow:none}\n .agent-card,.panel,.dialog-card,.currency-picker-menu{border:1px solid CanvasText}\n}\n@media(prefers-reduced-motion:reduce){
  .page{animation:none}
  .agent-card,.currency-swap{transition:none}
 }
