@@ -304,6 +304,21 @@ const v4Theme = readFileSync(path.join(root, "assets/adhq-v4-visual-system.css")
 if (!mainHtml.includes("./assets/adhq-v4-visual-system.css") || !v4Theme.includes("--bg:#f5f3ef") || !v4Theme.includes("@media(max-width:850px)") || !v4Theme.includes("prefers-reduced-motion")) {
   fail.push("ADHQ V4 visual system must be loaded with responsive and reduced-motion safeguards.");
 }
+const v5ThemePath = path.join(root, "assets/adhq-v5-interface-refinement.css");
+if (!existsSync(v5ThemePath)) {
+  fail.push("ADHQ V5 interface refinement stylesheet is missing.");
+} else {
+  const v5Theme = readFileSync(v5ThemePath, "utf8");
+  if (!mainHtml.includes("./assets/adhq-v5-interface-refinement.css") ||
+      !v5Theme.includes(".skill-lab-panel") ||
+      !v5Theme.includes(".task-toolbar") ||
+      !v5Theme.includes(".mfa-enroll-box") ||
+      !v5Theme.includes(".currency-fields") ||
+      !v5Theme.includes("@media(max-width:560px)") ||
+      !v5Theme.includes("prefers-reduced-motion")) {
+    fail.push("ADHQ V5 must style the real workforce, task, security and currency interfaces responsively.");
+  }
+}
 
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
