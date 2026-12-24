@@ -199,6 +199,41 @@ if (currencyApp.includes("openexchangerates.org/api") || currencyApp.includes("a
 }
 
 
+// Executive workflow regression guards: keep analysis-only work separate from task execution.
+const hqCore = readFileSync(path.join(root, "supabase/functions/hq-core-v2/index.ts"), "utf8");
+const hqApp = readFileSync(path.join(root, "assets/app.js"), "utf8");
+const approvalHelper = readFileSync(path.join(root, "supabase/functions/_shared/approval.ts"), "utf8");
+const approvalTests = readFileSync(path.join(root, "supabase/functions/_shared/approval_test.ts"), "utf8");
+const summaryStart = hqCore.indexOf('if (body.mode === "meeting_summary")');
+const summaryEnd = hqCore.indexOf('const { data: agents', summaryStart);
+if (summaryStart < 0 || summaryEnd <= summaryStart) {
+  fail.push("Meeting summary must have a dedicated analysis-only backend mode.");
+} else {
+  const summaryBranch = hqCore.slice(summaryStart, summaryEnd);
+  if (summaryBranch.includes('.from("tasks")') || summaryBranch.includes('.from("agent_runs")') || summaryBranch.includes('.from("approvals")')) {
+    fail.push("Meeting summary mode must not create tasks, agent runs, or approval records.");
+  }
+}
+if (!hqApp.includes('body:{mode:"meeting_summary",task}') || !hqCore.includes("requiresHumanApproval(taskText)")) {
+  fail.push("Frontend summary routing and shared approval policy must stay connected.");
+}
+if (!approvalHelper.includes("export function requiresHumanApproval") ||
+    !approvalTests.includes("ordinary English wording") ||
+    !approvalTests.includes("ordinary Arabic conversion language") ||
+    !approvalTests.includes("explicit sensitive actions")) {
+  fail.push("Approval matching must retain its shared helper and regression tests.");
+}
+if (!hqApp.includes("activePlaybackSources") || !hqApp.includes("if(c.interrupted){stopVoicePlayback()") ||
+    !hqApp.includes("lastTranscriptSpeaker")) {
+  fail.push("Live CEO voice must retain interruption cancellation and transcript grouping.");
+}
+const v3Theme = readFileSync(path.join(root, "assets/figma-inspired-theme.css"), "utf8");
+if (!v3Theme.includes("#app.shell{") || !v3Theme.includes("@media(max-width:850px)") ||
+    !v3Theme.includes("@media(max-width:580px)") || !v3Theme.includes("prefers-reduced-motion")) {
+  fail.push("V3 responsive layout and reduced-motion safeguards are required.");
+}
+
+
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);
