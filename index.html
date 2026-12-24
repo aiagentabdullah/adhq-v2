@@ -6,9 +6,9 @@
 <link rel="icon" type="image/svg+xml" href="./assets/adhq-mark.svg?v=abdullah-hq-2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/style.css?v=abdullah-hq-2">
-<link rel="stylesheet" href="./assets/design-system.css?v=mfa-totp-phase2-1">
 <link rel="stylesheet" href="./assets/executive-dashboard.css?v=ceo-analytics-1">
-<link rel="stylesheet" href="./assets/stitch-command-center.css?v=20261225-ground-up-1">
+<link rel="stylesheet" href="./assets/stitch-command-center.css?v=20261225-ground-up-2">
+<link rel="stylesheet" href="./assets/stitch-reference-pages.css?v=20261225-1">
 </head>
 <body>
 <a class="skip-link" href="#mainContent" data-i18n="skipContent">تجاوز إلى المحتوى الرئيسي</a>
@@ -39,11 +39,15 @@
     <nav id="nav">
       <button class="nav-item active" data-page="overview">◫ <span data-i18n="overview">نظرة عامة</span></button>
       <button class="nav-item" data-page="agents">◇ <span data-i18n="agents">وكلاء الذكاء</span></button>
-      <button class="nav-item" data-page="workforce" data-admin-only>✧ <span data-i18n="workforce">تطوير القوى العاملة</span></button>
-      <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام</span></button>
-      <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">الموافقات</span></button>
-      <button class="nav-item" data-page="meetings">▦ <span data-i18n="meetings">الاجتماعات</span></button>
-      <button class="nav-item" data-page="security">⛨ <span data-i18n="security">الأمان</span></button>
+      <button class="nav-item" data-page="departments">▦ <span>الإدارات والهيكل</span></button>
+      <button class="nav-item" data-page="projects">▣ <span data-i18n="projects">المشاريع</span></button>
+      <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام والتسليمات</span></button>
+      <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">موافقات الرئيس</span></button>
+      <button class="nav-item" data-page="finance">◉ <span>المالية والخزينة</span></button>
+      <button class="nav-item" data-page="analytics">▥ <span>التحليلات والمؤشرات</span></button>
+      <button class="nav-item" data-page="meetings">▧ <span data-i18n="meetings">مكتب CEO والاجتماعات</span></button>
+      <button class="nav-item" data-page="notifications">♢ <span>الإشعارات والتنبيهات</span></button>
+      <button class="nav-item" data-page="security">⛨ <span data-i18n="security">الأمان والحوكمة</span></button>
       <div class="nav-group" id="projectsNavGroup">
         <button class="nav-item" data-page="projects" data-projects-toggle aria-expanded="false">▣ <span data-i18n="projects">المشاريع</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
         <div class="nav-submenu hidden" id="projectsSubnav">
@@ -131,6 +135,22 @@
       <div class="currency-footnote panel"><b data-i18n="currencyDisclaimerTitle">ملاحظة مهمة</b><p data-i18n="currencyDisclaimer">الأسعار مرجعية وليست أسعار شراء أو بيع ملزمة لدى البنوك أو شركات الصرافة. قد تختلف الأسعار الفعلية بسبب الهامش والرسوم، كما أن تحديث بعض العملات يعتمد على أيام عمل ومواعيد نشر مصادرها.</p><div><span data-i18n="currencySourceLabel">المصدر</span>: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter API</a> · <a href="https://www.ecb.europa.eu/" target="_blank" rel="noopener noreferrer">European Central Bank</a> ومصادر بنوك مركزية أخرى.</div></div>
     </section>
     <section id="page-projects" class="page hidden"><div class="section-intro"><div><h2 data-i18n="projects">المشاريع</h2><p data-i18n="projectsDesc">المشاريع المسجلة في مساحة العمل.</p></div><div class="project-actions"><button id="newStudyBtn" data-admin-only class="primary">✦ دراسة جدوى جديدة</button><button id="newProjectBtn" data-admin-only class="ghost">+ مشروع جديد</button></div></div><div id="projectsList" class="panel table-panel"></div><article class="panel study-records-panel"><div class="panel-head"><div><span class="eyebrow">PROJECT INTELLIGENCE</span><h3>دراسات المشاريع المحفوظة</h3></div><span class="badge">RESEARCH ARCHIVE</span></div><div id="studyRecords" class="study-records"></div></article></section>
+    <section id="page-departments" class="page hidden">
+      <div class="section-intro"><div><h2>الإدارات والهيكل التنظيمي</h2><p>توزيع الوكلاء التنفيذيين حسب الاختصاص، من بيانات القوى العاملة الفعلية.</p></div></div>
+      <div id="stitchDepartments" class="stitch-reference-grid"></div>
+    </section>
+    <section id="page-finance" class="page hidden">
+      <div class="section-intro"><div><h2>المالية والخزينة</h2><p>مؤشرات مالية موثوقة فقط، دون إنشاء أرصدة أو إيرادات افتراضية.</p></div></div>
+      <div id="stitchFinance" class="panel stitch-empty-panel"></div>
+    </section>
+    <section id="page-analytics" class="page hidden">
+      <div class="section-intro"><div><h2>التحليلات والمؤشرات التشغيلية</h2><p>قراءة تنفيذية لحالات المهام والوكلاء والموافقات المسجلة.</p></div></div>
+      <div id="stitchAnalytics" class="stitch-reference-grid"></div>
+    </section>
+    <section id="page-notifications" class="page hidden">
+      <div class="section-intro"><div><h2>الإشعارات وسجل النشاط</h2><p>تنبيهات مشتقة من المهام والموافقات المحمّلة للحساب.</p></div></div>
+      <div id="stitchNotifications" class="panel stitch-notification-list"></div>
+    </section>
     <section id="page-security" class="page hidden">
       <div class="section-intro"><div><h2 data-i18n="security">الأمان</h2><p data-i18n="securityDesc">إدارة التحقق بخطوتين لحماية حسابك.</p></div></div>
       <article class="panel security-panel">
@@ -174,4 +194,5 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@6/dist/echarts.min.js"></script>
 <script src="./assets/app.js?v=mfa-totp-phase2-1"></script>
 <script src="./assets/executive-dashboard.js?v=ceo-analytics-1"></script>
+<script src="./assets/stitch-reference-pages.js?v=20261225-1"></script>
 </body></html>
