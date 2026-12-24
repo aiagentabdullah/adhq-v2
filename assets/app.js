@@ -345,21 +345,29 @@ $("runAgentBtn").addEventListener("click",async()=>{
  finally{btn.disabled=false;btn.textContent=tr("runAgents")}
 });// ADHQ Live Voice Meetings
 let activeMeetingId=null, liveSocket=null, micStream=null, micContext=null, micProcessor=null, micSource=null;
-let playbackContext=null, playbackCursor=0, transcriptLines=[], voiceMuted=false;
+let playbackContext=null, playbackCursor=0, transcriptLines=[], voiceMuted=false, lastTranscriptSpeaker=null;\nconst activePlaybackSources=new Set();\nfunction stopVoicePlayback(){for(const source of activePlaybackSources){try{source.stop()}catch{}}activePlaybackSources.clear();playbackCursor=playbackContext?.currentTime||0;}
 function voiceText(text,speaker){
  const clean=String(text||"").trim();if(!clean)return;
  const box=$("voiceTranscript");box.querySelector(".transcript-empty")?.remove();
- const line=document.createElement("div");line.className="transcript-line "+(speaker==="أنت"?"user-line":"ai-line");
- const label=document.createElement("b");label.textContent=speaker;
- const body=document.createElement("span");body.textContent=clean;line.append(label,body);box.append(line);box.scrollTop=box.scrollHeight;
- transcriptLines.push(speaker+": "+clean);
+ const previous=transcriptLines.length-1;
+ if(lastTranscriptSpeaker===speaker&&previous>=0){
+  transcriptLines[previous]+=" "+clean;
+  const body=box.lastElementChild?.querySelector("span");
+  if(body)body.textContent=transcriptLines[previous].slice(speaker.length+2);
+ }else{
+  const line=document.createElement("div");line.className="transcript-line "+(speaker==="أنت"?"user-line":"ai-line");
+  const label=document.createElement("b");label.textContent=speaker;
+  const body=document.createElement("span");body.textContent=clean;line.append(label,body);box.append(line);
+  transcriptLines.push(speaker+": "+clean);
+ }
+ lastTranscriptSpeaker=speaker;box.scrollTop=box.scrollHeight;
 }
 function voiceState(text,connected=false){$("voiceStatus").textContent=text;$("voiceWave").classList.toggle("active",connected)}
 function bytesToBase64(bytes){let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
 function floatToPCM(data){const out=new Int16Array(data.length);for(let i=0;i<data.length;i++){const s=Math.max(-1,Math.min(1,data[i]));out[i]=s<0?s*32768:s*32767}return new Uint8Array(out.buffer)}
 function resample16k(input,rate){if(rate===16000)return input;const ratio=rate/16000,n=Math.floor(input.length/ratio),out=new Float32Array(n);for(let i=0;i<n;i++){const a=Math.floor(i*ratio),b=Math.min(Math.floor((i+1)*ratio),input.length);let sum=0;for(let j=a;j<b;j++)sum+=input[j];out[i]=sum/Math.max(1,b-a)}return out}
 function playPCM(base64){
- try{if(!playbackContext)playbackContext=new AudioContext({sampleRate:24000});const raw=atob(base64),pcm=new Int16Array(raw.length/2);for(let i=0;i<pcm.length;i++)pcm[i]=(raw.charCodeAt(i*2)&255)|(raw.charCodeAt(i*2+1)<<8);const buffer=playbackContext.createBuffer(1,pcm.length,24000),channel=buffer.getChannelData(0);for(let i=0;i<pcm.length;i++)channel[i]=pcm[i]/32768;const src=playbackContext.createBufferSource();src.buffer=buffer;src.connect(playbackContext.destination);playbackCursor=Math.max(playbackCursor,playbackContext.currentTime+.04);src.start(playbackCursor);playbackCursor+=buffer.duration}catch(e){console.warn("PCM playback error",e)}
+ try{if(!playbackContext)playbackContext=new AudioContext({sampleRate:24000});const raw=atob(base64),pcm=new Int16Array(raw.length/2);for(let i=0;i<pcm.length;i++)pcm[i]=(raw.charCodeAt(i*2)&255)|(raw.charCodeAt(i*2+1)<<8);const buffer=playbackContext.createBuffer(1,pcm.length,24000),channel=buffer.getChannelData(0);for(let i=0;i<pcm.length;i++)channel[i]=pcm[i]/32768;const src=playbackContext.createBufferSource();src.buffer=buffer;src.connect(playbackContext.destination);activePlaybackSources.add(src);src.onended=()=>activePlaybackSources.delete(src);playbackCursor=Math.max(playbackCursor,playbackContext.currentTime+.04);src.start(playbackCursor);playbackCursor+=buffer.duration}catch(e){console.warn("PCM playback error",e)}
 }
 async function startMic(){
  micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
@@ -386,7 +394,7 @@ async function connectLiveVoice(){
    const c=p.serverContent||{};
    const it=c.inputTranscription?.text||c.input_transcription?.text,ot=c.outputTranscription?.text||c.output_transcription?.text;
    if(it)voiceText(it,"أنت");if(ot)voiceText(ot,"CEO / فريق القيادة");
-   if(c.interrupted)playbackCursor=playbackContext?.currentTime||0;
+   if(c.interrupted){stopVoicePlayback();lastTranscriptSpeaker=null}if(c.turnComplete)lastTranscriptSpeaker=null;
    for(const part of c.modelTurn?.parts||[]){const audio=part.inlineData||part.inline_data;if(audio?.data&&(audio.mimeType||audio.mime_type||"").startsWith("audio/pcm"))playPCM(audio.data);else if(part.text)voiceText(part.text,"CEO")}
   };
   liveSocket.onclose=e=>{clearTimeout(timer);if(!ready)reject(new Error("أغلق Gemini الاتصال قبل اكتمال الإعداد ("+e.code+")"));if(activeMeetingId)voiceState("انقطع الاتصال ("+e.code+")")};
@@ -408,7 +416,7 @@ async function finishVoiceMeeting(failed=false){
  if(liveSocket){try{liveSocket.close(1000,"meeting ended")}catch{}liveSocket=null}
  if(micProcessor){micProcessor.disconnect();micProcessor.onaudioprocess=null;micProcessor=null}if(micSource){micSource.disconnect();micSource=null}
  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}if(micContext){await micContext.close().catch(()=>{});micContext=null}
- if(playbackContext){await playbackContext.close().catch(()=>{});playbackContext=null;playbackCursor=0}
+ stopVoicePlayback();lastTranscriptSpeaker=null;if(playbackContext){await playbackContext.close().catch(()=>{});playbackContext=null;playbackCursor=0}
  const minutes=transcriptLines.join("\n").slice(0,60000);
  const {error}=await db.from("meetings").update({status:failed?"cancelled":"completed",minutes:minutes||"لم يتم التقاط نص الاجتماع.",decisions:[],action_items:[],ended_at:new Date().toISOString()}).eq("id",id).eq("organization_id",org.id);
  activeMeetingId=null;$("stopVoiceMeetingBtn").disabled=true;$("muteVoiceBtn").disabled=true;$("voiceRoom").classList.add("hidden");
