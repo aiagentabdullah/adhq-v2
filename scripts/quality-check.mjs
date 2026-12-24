@@ -300,6 +300,11 @@ if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a
 
 
 
+const v4Theme = readFileSync(path.join(root, "assets/adhq-v4-visual-system.css"), "utf8");
+if (!mainHtml.includes("./assets/adhq-v4-visual-system.css") || !v4Theme.includes("--bg:#f5f3ef") || !v4Theme.includes("@media(max-width:850px)") || !v4Theme.includes("prefers-reduced-motion")) {
+  fail.push("ADHQ V4 visual system must be loaded with responsive and reduced-motion safeguards.");
+}
+
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);
