@@ -1,0 +1,64 @@
+/* Structural alignment with the supplied Stitch 12-screen enterprise UI. */
+:root{--brand-navy:#0F1E3A;--brand-navy-2:#1A2B4C;--brand-teal:#00867B;--canvas:#FAF9F5;--surface:#fff;--line:#C5C6CE}
+html,body{background:var(--canvas)!important}
+#app.shell{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;min-height:100vh}
+#app .sidebar{position:fixed!important;left:0!important;right:auto!important;top:0;bottom:0;width:260px!important;background:var(--brand-navy)!important;color:#e8edf7!important;z-index:50}
+#app .main{grid-column:2!important;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;padding:0 30px 42px!important;background:var(--canvas)!important}
+#app .topbar{position:sticky;top:0;z-index:25;min-height:66px;margin:0 -30px 24px!important;padding:12px 30px!important;background:#fff!important;border-bottom:1px solid var(--line)!important}
+#app .welcome{background:var(--brand-navy)!important;border-radius:10px!important;box-shadow:none!important}
+#app .welcome h2{color:#fff!important}
+#app .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
+#app .stat,#app .panel,#app .ceo-kpi,#app .ceo-chart-card{border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;background:#fff!important}
+#app .stat{min-height:112px;padding:17px!important}
+#app .stat strong,#app .ceo-kpi-value{font-variant-numeric:tabular-nums}
+#app .nav-item.active{background:var(--brand-navy-2)!important}
+#app .nav-item.active:before{background:#18b6a6!important}
+#app .primary{background:var(--brand-navy)!important;border:1px solid var(--brand-navy)!important;border-radius:6px!important;box-shadow:none!important}
+#app .primary:hover{background:#22304d!important}
+#app .ghost{border-radius:6px!important}
+#app .page{max-width:1440px;margin-inline:auto}
+#app .section-intro{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 20px}
+#app .section-intro h2{font-size:23px;margin:0 0 4px;color:#1b1c1a}
+#app .section-intro p{margin:0;color:#667085;font-size:12px}
+.stitch-reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stitch-ref-card{min-width:0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.stitch-ref-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid #e9e8e4}
+.stitch-ref-card-head h3{font-size:14px;margin:0;color:#1b1c1a}
+.stitch-ref-card-head>span{font-size:10px;color:#667085}
+.stitch-agent-list{display:grid;gap:8px}
+.stitch-agent-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0efeb}
+.stitch-agent-row:last-child{border:0}
+.stitch-agent-mark{width:30px;height:30px;display:grid;place-items:center;flex:0 0 auto;border-radius:6px;background:#edf1f7;color:var(--brand-navy);font-size:10px;font-weight:700}
+.stitch-agent-row>span:nth-child(2){display:grid;min-width:0}
+.stitch-agent-row b{font-size:12px}
+.stitch-agent-row small{font-size:10px;color:#667085}
+.stitch-agent-row i{margin-inline-start:auto;color:#087443;font-size:10px;font-style:normal}
+.stitch-empty-state{padding:22px;text-align:center;color:#667085;font-size:12px}
+.stitch-empty-panel{min-height:300px;display:grid;place-items:center}
+.stitch-finance-empty{text-align:center;max-width:460px;padding:30px}
+.stitch-empty-icon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 14px;border-radius:50%;background:#f5f4f0;color:#667085;font-size:23px}
+.stitch-finance-empty h3{margin:0 0 8px;font-size:16px}
+.stitch-finance-empty p{font-size:12px;line-height:1.8;color:#667085}
+.stitch-data-state{display:inline-block;margin-top:9px;padding:6px 9px;background:#f5f4f0;border-radius:4px;color:#667085;font-size:9px;letter-spacing:.7px}
+.stitch-analytics-wide{grid-column:1/-1}
+.stitch-metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stitch-metric-grid>div{padding:13px;background:#f5f4f0;border-radius:6px;display:grid;gap:5px}
+.stitch-metric-grid small{font-size:10px;color:#667085}
+.stitch-metric-grid b{font-size:23px;color:#0f1e3a;font-variant-numeric:tabular-nums}
+.stitch-bars{display:grid;gap:13px;margin-top:18px}
+.stitch-bar-row>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:5px}
+.stitch-bar-row b{font-variant-numeric:tabular-nums}
+.stitch-bar-track{height:7px;background:#efeeea;border-radius:10px;overflow:hidden}
+.stitch-bar-track i{display:block;height:100%;background:var(--brand-teal);border-radius:10px}
+.stitch-notification-list{padding:0!important}
+.stitch-notification{display:flex;align-items:flex-start;gap:13px;padding:17px 19px;border-bottom:1px solid #efeeea}
+.stitch-notification:last-child{border:0}
+.stitch-notification-dot{width:8px;height:8px;margin-top:5px;flex:0 0 auto;border-radius:50%;background:var(--brand-teal)}
+.stitch-notification>div{display:grid;gap:3px;min-width:0}
+.stitch-notification small{font-size:10px;color:#667085}
+.stitch-notification b{font-size:13px}
+.stitch-notification p{margin:0;font-size:11px;color:#667085}
+.stitch-notification time{margin-inline-start:auto;white-space:nowrap;font-size:10px;color:#667085}
+@media(max-width:900px){#app.shell{grid-template-columns:1fr!important}#app .sidebar{position:relative!important;left:auto!important;right:auto!important;width:auto!important;min-height:auto;height:auto;max-height:none}#app .main{grid-column:1!important;padding:0 18px 30px!important}#app .topbar{margin:0 -18px 20px!important;padding:12px 18px!important}.stitch-reference-grid{grid-template-columns:1fr}.stitch-analytics-wide{grid-column:auto}}
+@media(max-width:600px){#app .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stitch-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#app .section-intro{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
