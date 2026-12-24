@@ -247,7 +247,7 @@ for (const key of [
   "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
   "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
   "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
-  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked", "studyStarting", "studyStartedMessage", "studyMissingId", "studyFailed", "unknownError"
 ]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
