@@ -199,6 +199,107 @@ if (currencyApp.includes("openexchangerates.org/api") || currencyApp.includes("a
 }
 
 
+// Executive workflow regression guards: keep analysis-only work separate from task execution.
+const hqCore = readFileSync(path.join(root, "supabase/functions/hq-core-v2/index.ts"), "utf8");
+const hqApp = readFileSync(path.join(root, "assets/app.js"), "utf8");
+const approvalHelper = readFileSync(path.join(root, "supabase/functions/_shared/approval.ts"), "utf8");
+const approvalTests = readFileSync(path.join(root, "supabase/functions/_shared/approval_test.ts"), "utf8");
+const summaryStart = hqCore.indexOf('if (body.mode === "meeting_summary")');
+const summaryEnd = hqCore.indexOf('const { data: agents', summaryStart);
+if (summaryStart < 0 || summaryEnd <= summaryStart) {
+  fail.push("Meeting summary must have a dedicated analysis-only backend mode.");
+} else {
+  const summaryBranch = hqCore.slice(summaryStart, summaryEnd);
+  if (summaryBranch.includes('.from("tasks")') || summaryBranch.includes('.from("agent_runs")') || summaryBranch.includes('.from("approvals")')) {
+    fail.push("Meeting summary mode must not create tasks, agent runs, or approval records.");
+  }
+}
+if (!hqApp.includes('body:{mode:"meeting_summary",task}') || !hqCore.includes("requiresHumanApproval(taskText)")) {
+  fail.push("Frontend summary routing and shared approval policy must stay connected.");
+}
+if (!approvalHelper.includes("export function requiresHumanApproval") ||
+    !approvalTests.includes("ordinary English wording") ||
+    !approvalTests.includes("ordinary Arabic conversion language") ||
+    !approvalTests.includes("explicit sensitive actions")) {
+  fail.push("Approval matching must retain its shared helper and regression tests.");
+}
+if (!hqApp.includes("activePlaybackSources") || !hqApp.includes("if(c.interrupted){stopVoicePlayback()") ||
+    !hqApp.includes("lastTranscriptSpeaker")) {
+  fail.push("Live CEO voice must retain interruption cancellation and transcript grouping.");
+}
+if (!hqApp.includes("voiceStart:") || !hqApp.includes("voiceConnected:") || !hqApp.includes("voiceNote:") ||
+    !staticHtml.includes('data-i18n="voiceStart"') || !staticHtml.includes('data-i18n="voiceNote"')) {
+  fail.push("Live CEO meeting controls and status messages must remain localized in Arabic and English.");
+}
+const v3Theme = readFileSync(path.join(root, "assets/figma-inspired-theme.css"), "utf8");
+if (!v3Theme.includes("#app.shell{") || !v3Theme.includes("@media(max-width:850px)") ||
+    !v3Theme.includes("@media(max-width:580px)") || !v3Theme.includes("prefers-reduced-motion")) {
+  fail.push("V3 responsive layout and reduced-motion safeguards are required.");
+}
+
+const translationStart = hqApp.indexOf("const T={");
+const translationEnd = hqApp.indexOf("};\nfunction tr", translationStart);
+const translationTable = translationStart >= 0 && translationEnd > translationStart
+  ? hqApp.slice(translationStart, translationEnd)
+  : "";
+for (const key of [
+  "skipContent", "ceoAnalyticsTitle", "ceoAnalyticsSub", "ceoKpiCompletedLabel",
+  "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
+  "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
+  "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
+]) {
+  const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
+  const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
+    staticHtml.includes('data-i18n-placeholder="' + key + '"');
+  if (count < 2 || !localizedElement) {
+    fail.push("Arabic and English translations are required for UI key: " + key);
+  }
+}
+
+const executiveDashboard = readFileSync(path.join(root, "assets/executive-dashboard.js"), "utf8");
+if (!executiveDashboard.includes("instance.dispose();charts.delete(id)") ||
+    !executiveDashboard.includes('new ResizeObserver') ||
+    !executiveDashboard.includes('language==="ar"?"ar":"en"') ||
+    !executiveDashboard.includes("latest 100 loaded records")) {
+  fail.push("Executive charts must dispose stale instances, resize with their containers, follow the selected language, and disclose the loaded-record window.");
+}
+
+if (!hqApp.includes('tr("studyStarting")') || !hqApp.includes('tr("studyStartedMessage")') ||
+    !hqApp.includes('tr("studyMissingId")') || !hqApp.includes('tr("studyFailed")') ||
+    !hqApp.includes('tr("unknownError")') || !hqApp.includes('lang==="ar"?"الرياض":"Riyadh"')) {
+  fail.push("Project study workflow messages and city defaults must follow the selected interface language.");
+}
+if (!staticHtml.includes('data-i18n-placeholder="studyExample"')) {
+  fail.push("Project study example placeholders must be localized.");
+}
+if (!hqApp.includes("function renderTasksList()") || !hqApp.includes('$("taskStatusFilter").addEventListener') ||
+    !hqApp.includes("const taskTable=table(") || !hqApp.includes("taskTable+'</div>'") ||
+    !staticHtml.includes('id="taskSearch"') || !staticHtml.includes('id="taskStatusFilter"')) {
+  fail.push("Task search and status filters must remain wired to the live task list.");
+}
+if (!hqApp.includes('class="task-details"><summary>') || !hqApp.includes('tr("noTaskDescription")')) {
+  fail.push("Task records must expose their saved descriptions in expandable details.");
+}
+
+for (const key of ["studyInProgress", "underReview", "studyPartial", "approvedForExecution", "projectInProgress", "projectExecuted", "projectColumn", "projectDetails", "currentStatus", "updateStatus", "viewDetails", "noProjectDescription", "projectNumber", "readOnly", "changeProjectStatus", "projectUnknownStatus",
+  "confirmProjectCompleted", "confirmProjectApproved", "confirmProjectStatus", "projectUpdateError",
+  "approveRequest", "rejectRequest", "approvalConfirm", "decisionNotesPrompt", "approvalSaveError", "approvalSaved",
+  "cancelled", "voiceMeetingType", "generalMeetingType", "sensitiveActionReview", "noTaskDescription"]) {
+  const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
+  if (count < 2) fail.push("Project lifecycle label must be translated in Arabic and English: " + key);
+}
+if (!hqApp.includes("const PROJECT_STATUS_KEYS=Object.freeze") || !hqApp.includes("function projectStatusLabel(status)") || !hqApp.includes("projectStatusLabel(p.status)") || !hqApp.includes("projectStatusLabel(newStatus)")) {
+  fail.push("Project lifecycle controls must render translated status labels.");
+}
+if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a.status)||a.status") || !hqApp.includes("voiceMeetingType")) {
+  fail.push("Approval and meeting records must render translated type and status labels.");
+}
+
+
+
+
+
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);

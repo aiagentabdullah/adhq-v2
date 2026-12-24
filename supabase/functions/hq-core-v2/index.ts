@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 import { enforceMfaAal2IfEnrolled } from "../_shared/mfa.ts";
+import { requiresHumanApproval } from "../_shared/approval.ts";
 
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = Deno.env.get("HQ_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -162,6 +163,15 @@ Deno.serve(async (req: Request) => {
     }
 
     organizationId = membership.organization_id;
+    // Meeting summaries are analysis-only: no task, agent_run, or approval rows are created.
+    if (body.mode === "meeting_summary") {
+      const finalReport = await askGemini(
+        "أنت سكرتير تنفيذي محترف. لخّص محضر الاجتماع بدقة. افصل الملخص التنفيذي والنقاط الرئيسية والقرارات المؤكدة ومهام المتابعة والمسائل المفتوحة. لا تخترع أسماء أو مواعيد أو قرارات أو أرقاماً. اكتب (لم يذكر) عند غياب المعلومة. لا تنفذ إجراءات ولا توزع مهام.",
+        taskText
+      );
+      return response({ ok: true, mode: "meeting_summary", task_created: false, final_report: finalReport }, 200, origin);
+    }
+
     const { data: agents, error: agentsError } = await db
       .from("ai_agents")
       .select("id,name,agent_role,system_prompt,capabilities,enabled,authorized")
@@ -198,7 +208,7 @@ Deno.serve(async (req: Request) => {
     const ceo = activeAgents.find((a: any) => /CEO/i.test(a.name + " " + a.agent_role));
     if (!ceo) return response({ error: "AUTHORIZED_CEO_AGENT_NOT_FOUND" }, 409, origin);
 
-    const sensitive = /(delete|send|publish|deploy|purchase|buy|pay|transfer|sign|grant access|change permissions|حذف|إرسال|ارسال|نشر|شراء|دفع|تحويل|توقيع|صلاحيات|إلغاء حساب)/i.test(taskText);
+    const sensitive = requiresHumanApproval(taskText);
     const title = taskText.replace(/\s+/g, " ").slice(0, 110);
     const { data: taskRow, error: taskError } = await db
       .from("tasks")
