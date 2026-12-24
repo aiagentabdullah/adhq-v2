@@ -237,6 +237,27 @@ if (!v3Theme.includes("#app.shell{") || !v3Theme.includes("@media(max-width:850p
   fail.push("V3 responsive layout and reduced-motion safeguards are required.");
 }
 
+const translationStart = hqApp.indexOf("const T={");
+const translationEnd = hqApp.indexOf("};\nfunction tr", translationStart);
+const translationTable = translationStart >= 0 && translationEnd > translationStart
+  ? hqApp.slice(translationStart, translationEnd)
+  : "";
+for (const key of [
+  "skipContent", "ceoAnalyticsTitle", "ceoAnalyticsSub", "ceoKpiCompletedLabel",
+  "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
+  "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
+  "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch"
+]) {
+  const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
+  if (count < 2 || !staticHtml.includes('data-i18n="' + key + '"') && key !== "skipContent") {
+    fail.push("Arabic and English translations are required for UI key: " + key);
+  }
+}
+if (!hqApp.includes('data-i18n-placeholder="studyExample"') && !staticHtml.includes('data-i18n-placeholder="studyExample"')) {
+  fail.push("Project study example placeholders must be localized.");
+}
+
+
 
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
