@@ -247,7 +247,7 @@ for (const key of [
   "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
   "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
   "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
-  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked", "studyStarting", "studyStartedMessage", "studyMissingId", "studyFailed", "unknownError"
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
 ]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
@@ -265,6 +265,11 @@ if (!executiveDashboard.includes("instance.dispose();charts.delete(id)") ||
   fail.push("Executive charts must dispose stale instances, resize with their containers, follow the selected language, and disclose the loaded-record window.");
 }
 
+if (!hqApp.includes('tr("studyStarting")') || !hqApp.includes('tr("studyStartedMessage")') ||
+    !hqApp.includes('tr("studyMissingId")') || !hqApp.includes('tr("studyFailed")') ||
+    !hqApp.includes('tr("unknownError")') || !hqApp.includes('lang==="ar"?"الرياض":"Riyadh"')) {
+  fail.push("Project study workflow messages and city defaults must follow the selected interface language.");
+}
 if (!staticHtml.includes('data-i18n-placeholder="studyExample"')) {
   fail.push("Project study example placeholders must be localized.");
 }
