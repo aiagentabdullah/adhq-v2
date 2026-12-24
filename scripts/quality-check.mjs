@@ -227,6 +227,10 @@ if (!hqApp.includes("activePlaybackSources") || !hqApp.includes("if(c.interrupte
     !hqApp.includes("lastTranscriptSpeaker")) {
   fail.push("Live CEO voice must retain interruption cancellation and transcript grouping.");
 }
+if (!hqApp.includes("voiceStart:") || !hqApp.includes("voiceConnected:") || !hqApp.includes("voiceNote:") ||
+    !staticHtml.includes('data-i18n="voiceStart"') || !staticHtml.includes('data-i18n="voiceNote"')) {
+  fail.push("Live CEO meeting controls and status messages must remain localized in Arabic and English.");
+}
 const v3Theme = readFileSync(path.join(root, "assets/figma-inspired-theme.css"), "utf8");
 if (!v3Theme.includes("#app.shell{") || !v3Theme.includes("@media(max-width:850px)") ||
     !v3Theme.includes("@media(max-width:580px)") || !v3Theme.includes("prefers-reduced-motion")) {
