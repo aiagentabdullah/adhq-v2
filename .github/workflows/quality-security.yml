@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feat/free-ai-company-upgrade
+      - feat/hq-ux-v3
   workflow_dispatch:
 
 permissions:

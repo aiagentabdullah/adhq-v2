@@ -256,6 +256,15 @@ for (const key of [
     fail.push("Arabic and English translations are required for UI key: " + key);
   }
 }
+
+const executiveDashboard = readFileSync(path.join(root, "assets/executive-dashboard.js"), "utf8");
+if (!executiveDashboard.includes("instance.dispose();charts.delete(id)") ||
+    !executiveDashboard.includes('new ResizeObserver') ||
+    !executiveDashboard.includes('language==="ar"?"ar":"en"') ||
+    !executiveDashboard.includes("latest 100 loaded records")) {
+  fail.push("Executive charts must dispose stale instances, resize with their containers, follow the selected language, and disclose the loaded-record window.");
+}
+
 if (!staticHtml.includes('data-i18n-placeholder="studyExample"')) {
   fail.push("Project study example placeholders must be localized.");
 }
