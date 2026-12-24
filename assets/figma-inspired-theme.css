@@ -449,3 +449,9 @@ pre,code,.report-content,.task-description,.meeting-transcript{
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Task list toolbar */
+.task-toolbar{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(170px,.8fr) auto;gap:10px;align-items:center;margin:0 0 12px;padding:12px}
+.task-toolbar input,.task-toolbar select{width:100%;min-width:0}
+.task-count{white-space:nowrap;color:var(--muted);font-size:12px}
+@media(max-width:580px){.task-toolbar{grid-template-columns:minmax(0,1fr)}.task-count{white-space:normal}}
