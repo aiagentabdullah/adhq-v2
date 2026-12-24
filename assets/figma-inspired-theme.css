@@ -455,3 +455,7 @@ pre,code,.report-content,.task-description,.meeting-transcript{
 .task-toolbar input,.task-toolbar select{width:100%;min-width:0}
 .task-count{white-space:nowrap;color:var(--muted);font-size:12px}
 @media(max-width:580px){.task-toolbar{grid-template-columns:minmax(0,1fr)}.task-count{white-space:normal}}
+
+.task-details summary{cursor:pointer;font-weight:650;color:var(--text);overflow-wrap:anywhere}
+.task-details summary:focus-visible{outline:2px solid var(--adhq-focus);outline-offset:3px}
+.task-details p{margin:8px 0 2px;color:var(--muted);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
