@@ -318,6 +318,11 @@ if (!existsSync(v5ThemePath)) {
       !v5Theme.includes("prefers-reduced-motion")) {
     fail.push("ADHQ V5 must style the real workforce, task, security and currency interfaces responsively.");
   }
+  const sourceText = htmlText + "\n" + jsFiles.map(file => readFileSync(file, "utf8")).join("\n");
+  const sourceClasses = new Set([...sourceText.matchAll(/\bclass(?:Name)?\s*=\s*["\x27`]([^"\x27`]+)["\x27`]/g)].flatMap(match => match[1].split(/\s+/)));
+  const v5Classes = [...new Set([...v5Theme.matchAll(/\.([a-zA-Z_][\\w-]*)/g)].map(match => match[1]))];
+  const orphanClasses = v5Classes.filter(name => !sourceClasses.has(name));
+  if (orphanClasses.length) fail.push("ADHQ V5 contains selectors that do not match application markup: " + orphanClasses.join(", "));
 }
 
 if (fail.length) {
