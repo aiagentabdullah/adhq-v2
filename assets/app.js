@@ -345,7 +345,9 @@ $("runAgentBtn").addEventListener("click",async()=>{
  finally{btn.disabled=false;btn.textContent=tr("runAgents")}
 });// ADHQ Live Voice Meetings
 let activeMeetingId=null, liveSocket=null, micStream=null, micContext=null, micProcessor=null, micSource=null;
-let playbackContext=null, playbackCursor=0, transcriptLines=[], voiceMuted=false, lastTranscriptSpeaker=null;\nconst activePlaybackSources=new Set();\nfunction stopVoicePlayback(){for(const source of activePlaybackSources){try{source.stop()}catch{}}activePlaybackSources.clear();playbackCursor=playbackContext?.currentTime||0;}
+let playbackContext=null, playbackCursor=0, transcriptLines=[], voiceMuted=false, lastTranscriptSpeaker=null;
+const activePlaybackSources=new Set();
+function stopVoicePlayback(){for(const source of activePlaybackSources){try{source.stop()}catch{}}activePlaybackSources.clear();playbackCursor=playbackContext?.currentTime||0;}
 function voiceText(text,speaker){
  const clean=String(text||"").trim();if(!clean)return;
  const box=$("voiceTranscript");box.querySelector(".transcript-empty")?.remove();
