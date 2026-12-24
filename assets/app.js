@@ -111,12 +111,12 @@ function renderTasksList(){
  const count=$("taskCount");
  if(count)count.textContent=tr("showingTasks").replace("{count}",String(rows.length)).replace("{total}",String(cache.tasks.length));
  $("tasksList").innerHTML=rows.length
-  ?table(["taskTitle","status","priority","created"],rows.map(task=>[
+  ?`<div class="table-wrap">${table(["taskTitle","status","priority","created"],rows.map(task=>[
     esc(task.title),
     `<span class="badge ${task.status==="blocked"?"off":""}">${esc(tr(task.status)||task.status)}</span>`,
     esc(tr(task.priority)||task.priority||"—"),
     date(task.created_at)
-   ]))
+   ]))}</div>
   :`<div class="empty-state">${tr("noTaskMatch")}</div>`;
 }
 
