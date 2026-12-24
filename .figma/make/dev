@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Make preview only: serve the existing public pages and assets, not repository metadata.
+public_dir=$(mktemp -d)
+for entry in index.html study.html world.html assets; do
+  ln -s "$PWD/$entry" "$public_dir/$entry"
+done
+exec python3 -m http.server "${PORT:-3000}" --bind 0.0.0.0 --directory "$public_dir"

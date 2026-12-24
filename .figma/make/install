@@ -1,0 +1,4 @@
+#!/bin/sh
+# The existing app runs without a build or local dependencies.
+set -eu
+command -v python3 >/dev/null
