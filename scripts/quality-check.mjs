@@ -265,12 +265,16 @@ if (!hqApp.includes("function renderTasksList()") || !hqApp.includes('$("taskSta
 }
 for (const key of ["studyInProgress", "underReview", "studyPartial", "approvedForExecution", "projectInProgress", "projectExecuted", "projectColumn", "projectDetails", "currentStatus", "updateStatus", "viewDetails", "noProjectDescription", "projectNumber", "readOnly", "changeProjectStatus", "projectUnknownStatus",
   "confirmProjectCompleted", "confirmProjectApproved", "confirmProjectStatus", "projectUpdateError",
-  "approveRequest", "rejectRequest", "approvalConfirm", "decisionNotesPrompt", "approvalSaveError", "approvalSaved"]) {
+  "approveRequest", "rejectRequest", "approvalConfirm", "decisionNotesPrompt", "approvalSaveError", "approvalSaved",
+  "cancelled", "voiceMeetingType", "generalMeetingType", "sensitiveActionReview"]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   if (count < 2) fail.push("Project lifecycle label must be translated in Arabic and English: " + key);
 }
 if (!hqApp.includes('projectStatusOptions=[["active","activeStatus"]') || !hqApp.includes('projectStatusLabels[p.status]')) {
   fail.push("Project lifecycle controls must render translated status labels.");
+}
+if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a.status)||a.status") || !hqApp.includes("voiceMeetingType")) {
+  fail.push("Approval and meeting records must render translated type and status labels.");
 }
 
 
