@@ -180,6 +180,38 @@ if (!mfaMigration.includes("as restrictive for all to authenticated") ||
 }
 
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
+
+const stitchThemePath = path.join(root, "assets/adhq-stitch-enterprise-identity.css");
+if (!existsSync(stitchThemePath)) {
+  fail.push("Stitch enterprise identity stylesheet is missing.");
+} else {
+  const stitchTheme = readFileSync(stitchThemePath, "utf8");
+  const requiredTokens = [
+    "--brand-navy:#0F1E3A", "--brand-turquoise:#00867B", "--bg:#FAF9F5",
+    "--brand-graphite:#3A485B", "--brand-silver:#C5C6CE"
+  ];
+  for (const token of requiredTokens) if (!stitchTheme.includes(token)) fail.push("Stitch identity token missing: " + token);
+  for (const required of [
+    "Afacad+Flux", "Instrument+Sans", "Spline+Sans+Mono", "IBM+Plex+Sans+Arabic",
+    ".sidebar", ".welcome", ".stat", ".agent-card", ".data-table", ".dialog-card",
+    "html[dir=rtl]", "html[dir=ltr]", "@media(max-width:850px)",
+    "@media(max-width:580px)", "prefers-reduced-motion"
+  ]) if (!stitchTheme.includes(required)) fail.push("Stitch identity coverage missing: " + required);
+  if (!mainHtml.includes("./assets/adhq-stitch-enterprise-identity.css") ||
+      mainHtml.indexOf("./assets/adhq-stitch-enterprise-identity.css") < mainHtml.indexOf("./assets/adhq-v5-interface-refinement.css")) {
+    fail.push("Stitch identity must load after the existing V5 component refinement layer.");
+  }
+  let depth = 0;
+  for (const char of stitchTheme) { if (char === "{") depth++; if (char === "}") depth--; if (depth < 0) break; }
+  if (depth !== 0) fail.push("Stitch identity stylesheet has unbalanced CSS braces.");
+  if (/cdn\.tailwindcss\.com|@tailwind/i.test(stitchTheme + mainHtml)) {
+    fail.push("Standalone Stitch Tailwind prototype dependencies must not be introduced into the production app shell.");
+  }
+  if (/Aiden Vance|\$48\.6M|sample revenue|demo data/i.test(stitchTheme)) {
+    fail.push("Stitch prototype sample identities or metrics must not enter the live workspace.");
+  }
+}
+
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);
