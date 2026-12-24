@@ -370,3 +370,82 @@ html[dir=ltr] .nav-item.active{box-shadow:inset -3px 0 0 var(--mint)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* ADHQ V3.1 | Responsive hardening and interaction polish
+   Additive CSS only: no DOM, data, authentication or workflow changes. */
+:root{
+  --adhq-focus:0 0 0 3px rgba(8,127,115,.18);
+  --adhq-card-border:rgba(116,139,166,.18);
+}
+html{min-width:320px;scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-width:320px;overflow-x:hidden}
+#app.shell{
+  display:grid;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  grid-template-columns:minmax(220px,260px) minmax(0,1fr);
+}
+#app.shell>.sidebar,#app.shell>.main{min-width:0;max-width:100%}
+.main,.main>* ,.page,.page>*,
+.panel,.panel-head,.section-intro,.welcome,
+.stats,.grid-two,.home-command-grid,.agent-grid,
+.ceo-kpi-grid,.ceo-chart-grid,.task-breakdown,
+.list,.table-wrap,.table-container{min-width:0;max-width:100%}
+img,svg,canvas,video{max-width:100%}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid #159b87;outline-offset:3px;box-shadow:var(--adhq-focus)
+}
+.panel,.stat,.agent-card,.ceo-kpi,.ceo-chart-card{
+  transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease;
+}
+.panel:hover,.stat:hover,.agent-card:hover,.ceo-kpi:hover,.ceo-chart-card:hover{
+  border-color:rgba(8,127,115,.24);
+}
+.ceo-chart{width:100%;min-width:0;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+pre,code,.report-content,.task-description,.meeting-transcript{
+  max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap
+}
+.empty,.muted{overflow-wrap:anywhere}
+@media(max-width:1100px){
+  #app.shell{grid-template-columns:226px minmax(0,1fr)}
+  .main{padding-inline:20px}
+}
+@media(max-width:850px){
+  #app.shell{grid-template-columns:minmax(0,1fr)}
+  #app.shell>.sidebar{position:relative;width:100%;min-width:0;height:auto}
+  #app.shell>.main{width:100%;min-width:0}
+  #nav{max-width:100%;min-width:0;scrollbar-width:thin}
+  #nav .nav-item{white-space:nowrap}
+  .nav-group{flex:0 0 auto}
+  .topbar{min-width:0}
+}
+@media(max-width:580px){
+  .main{padding-inline:12px}
+  .topbar{min-width:0}
+  .topbar>div:first-child{min-width:0}
+  .top-actions{min-width:0;flex-wrap:wrap}
+  .welcome{min-width:0}
+  .welcome>div{min-width:0}
+  .stats,.ceo-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-two,.home-command-grid,.agent-grid,.ceo-chart-grid{grid-template-columns:minmax(0,1fr)}
+  .ceo-chart-card,.panel,.stat,.agent-card{min-width:0}
+  .command-buttons{grid-template-columns:minmax(0,1fr)}
+  .section-intro{align-items:flex-start;flex-wrap:wrap;gap:12px}
+  .section-intro>*{min-width:0}
+  .table-wrap,.table-container{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:560px}
+}
+@media(max-width:380px){
+  .stats,.ceo-kpi-grid{grid-template-columns:minmax(0,1fr)}
+  .top-actions>*{max-width:100%}
+  .welcome{padding:18px 15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
