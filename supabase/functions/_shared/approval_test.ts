@@ -6,7 +6,8 @@ Deno.test("ordinary English wording does not trigger approval", () => {
     "assign this task to the analyst",
     "payroll report for December",
     "Analyze the payment trends",
-    "Build a deployment readiness dashboard"
+    "Build a deployment readiness dashboard",
+    "Create a wireframe for the new app"
   ]) {
     if (requiresHumanApproval(value)) throw new Error("Unexpected approval for: " + value);
   }
@@ -23,10 +24,15 @@ Deno.test("explicit sensitive actions require human approval", () => {
     "Please pay the invoice",
     "Send the final report",
     "Transfer funds to the supplier",
+    "Transfer $500 to the supplier",
+    "Transfer to the supplier account",
+    "Wire the money to the beneficiary",
     "Publish the final release",
     "Grant access to the contractor",
     "Change permissions for this user",
     "تحويل مبلغ للمورد",
+    "تحويل إلى حساب المستفيد",
+    "تحويل مستحقات المورد",
     "إرسال التقرير النهائي",
     "نشر التقرير",
     "حذف حساب المستخدم"
