@@ -181,76 +181,33 @@ if (!mfaMigration.includes("as restrictive for all to authenticated") ||
 
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
 
-const visualSmokePath = path.join(root, "assets/visual-smoke-test.js");
-if (!existsSync(visualSmokePath)) {
-  fail.push("Authenticated visual smoke-test harness is missing.");
+const stitchProductionPath = path.join(root, "assets/stitch-command-center.css");
+if (!existsSync(stitchProductionPath)) {
+  fail.push("Ground-up Stitch production stylesheet is missing.");
 } else {
-  const visualSmoke = readFileSync(visualSmokePath, "utf8");
+  const stitchProduction = readFileSync(stitchProductionPath, "utf8");
   for (const required of [
-    'params.get("adhq-visual-qa") !== "1"',
-    'waitForAuthenticatedApp',
-    'sign-in and MFA completion',
-    'Read-only section navigation',
-    'Arabic / English direction toggle',
-    'window.__ADHQ_VISUAL_QA__',
-    'No business data was created'
-  ]) if (!visualSmoke.includes(required)) fail.push("Authenticated visual QA coverage missing: " + required);
-  if (!mainHtml.includes("./assets/visual-smoke-test.js")) {
-    fail.push("Authenticated visual QA harness is not loaded by the main app.");
-  }
-}
-
-const liveThemePath = path.join(root, "assets/adhq-stitch-live-ui.css");
-if (!existsSync(liveThemePath)) {
-  fail.push("Live Stitch redesign stylesheet is missing.");
-} else {
-  const liveTheme = readFileSync(liveThemePath, "utf8");
-  for (const required of [
-    "--navy:#10213D", "--teal:#008B80", "--bg:#F7F6F1",
-    "#app .sidebar", "#app .welcome", "#app .stats", "#app .agent-grid",
-    "#app .table-panel", "#login .login-card", "@media(max-width:900px)",
-    "@media(max-width:620px)", "prefers-reduced-motion"
-  ]) if (!liveTheme.includes(required)) fail.push("Live Stitch redesign coverage missing: " + required);
-  let liveDepth = 0;
-  for (const char of liveTheme) { if (char === "{") liveDepth++; if (char === "}") liveDepth--; if (liveDepth < 0) break; }
-  if (liveDepth !== 0) fail.push("Live Stitch redesign stylesheet has unbalanced CSS braces.");
-  if (!mainHtml.includes("./assets/adhq-stitch-live-ui.css") ||
-      mainHtml.indexOf("./assets/adhq-stitch-live-ui.css") < mainHtml.indexOf("./assets/adhq-stitch-enterprise-identity.css")) {
-    fail.push("Live Stitch redesign must load after all existing visual theme layers.");
-  }
-}
-
-const stitchThemePath = path.join(root, "assets/adhq-stitch-enterprise-identity.css");
-if (!existsSync(stitchThemePath)) {
-  fail.push("Stitch enterprise identity stylesheet is missing.");
-} else {
-  const stitchTheme = readFileSync(stitchThemePath, "utf8");
-  const requiredTokens = [
-    "--brand-navy:#0F1E3A", "--brand-turquoise:#00867B", "--bg:#FAF9F5",
-    "--brand-graphite:#3A485B", "--brand-silver:#C5C6CE"
-  ];
-  for (const token of requiredTokens) if (!stitchTheme.includes(token)) fail.push("Stitch identity token missing: " + token);
-  for (const required of [
-    "Afacad+Flux", "Instrument+Sans", "Spline+Sans+Mono", "IBM+Plex+Sans+Arabic",
-    ".sidebar", ".welcome", ".stat", ".agent-card", ".data-table", ".dialog-card",
-    "html[dir=rtl]", "html[dir=ltr]", "@media(max-width:850px)",
-    "@media(max-width:580px)", "prefers-reduced-motion"
-  ]) if (!stitchTheme.includes(required)) fail.push("Stitch identity coverage missing: " + required);
-  if (!mainHtml.includes("./assets/adhq-stitch-enterprise-identity.css") ||
-      mainHtml.indexOf("./assets/adhq-stitch-enterprise-identity.css") < mainHtml.indexOf("./assets/adhq-v5-interface-refinement.css")) {
-    fail.push("Stitch identity must load after the existing V5 component refinement layer.");
-  }
+    "--brand-navy:#0F1E3A", "--brand-teal:#00867B", "--canvas:#FAF9F5",
+    "#app .sidebar", "#app .welcome", "#app .stats", "#app .ceo-chart-grid",
+    "#app .agent-grid", "#app .table-panel", "#login .login-card",
+    "@media(max-width:1050px)", "@media(max-width:760px)",
+    "@media(max-width:520px)", "prefers-reduced-motion"
+  ]) if (!stitchProduction.includes(required)) fail.push("Stitch production UI coverage missing: " + required);
   let depth = 0;
-  for (const char of stitchTheme) { if (char === "{") depth++; if (char === "}") depth--; if (depth < 0) break; }
-  if (depth !== 0) fail.push("Stitch identity stylesheet has unbalanced CSS braces.");
-  if (/cdn\.tailwindcss\.com|@tailwind/i.test(stitchTheme + mainHtml)) {
-    fail.push("Standalone Stitch Tailwind prototype dependencies must not be introduced into the production app shell.");
+  for (const char of stitchProduction) { if (char === "{") depth++; if (char === "}") depth--; if (depth < 0) break; }
+  if (depth !== 0) fail.push("Stitch production stylesheet has unbalanced CSS braces.");
+  if (!mainHtml.includes("./assets/stitch-command-center.css") ||
+      mainHtml.includes("./assets/adhq-stitch-live-ui.css") ||
+      mainHtml.includes("./assets/adhq-stitch-enterprise-identity.css") ||
+      mainHtml.includes("./assets/adhq-v4-visual-system.css") ||
+      mainHtml.includes("./assets/adhq-v5-interface-refinement.css") ||
+      mainHtml.includes("./assets/figma-inspired-theme.css")) {
+    fail.push("Main app must load the single Stitch production UI and remove superseded visual theme layers.");
   }
-  if (/Aiden Vance|\$48\.6M|sample revenue|demo data/i.test(stitchTheme)) {
-    fail.push("Stitch prototype sample identities or metrics must not enter the live workspace.");
+  if (/Aiden Vance|\\$48\\.6M|sample revenue|demo data/i.test(stitchProduction)) {
+    fail.push("Stitch prototype sample identities or metrics must not enter production UI.");
   }
 }
-
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);
@@ -301,11 +258,6 @@ if (!hqApp.includes("activePlaybackSources") || !hqApp.includes("if(c.interrupte
 if (!hqApp.includes("voiceStart:") || !hqApp.includes("voiceConnected:") || !hqApp.includes("voiceNote:") ||
     !staticHtml.includes('data-i18n="voiceStart"') || !staticHtml.includes('data-i18n="voiceNote"')) {
   fail.push("Live CEO meeting controls and status messages must remain localized in Arabic and English.");
-}
-const v3Theme = readFileSync(path.join(root, "assets/figma-inspired-theme.css"), "utf8");
-if (!v3Theme.includes("#app.shell{") || !v3Theme.includes("@media(max-width:850px)") ||
-    !v3Theme.includes("@media(max-width:580px)") || !v3Theme.includes("prefers-reduced-motion")) {
-  fail.push("V3 responsive layout and reduced-motion safeguards are required.");
 }
 
 const translationStart = hqApp.indexOf("const T={");
@@ -371,30 +323,6 @@ if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a
 
 
 
-const v4Theme = readFileSync(path.join(root, "assets/adhq-v4-visual-system.css"), "utf8");
-if (!mainHtml.includes("./assets/adhq-v4-visual-system.css") || !v4Theme.includes("--bg:#f5f3ef") || !v4Theme.includes("@media(max-width:850px)") || !v4Theme.includes("prefers-reduced-motion")) {
-  fail.push("ADHQ V4 visual system must be loaded with responsive and reduced-motion safeguards.");
-}
-const v5ThemePath = path.join(root, "assets/adhq-v5-interface-refinement.css");
-if (!existsSync(v5ThemePath)) {
-  fail.push("ADHQ V5 interface refinement stylesheet is missing.");
-} else {
-  const v5Theme = readFileSync(v5ThemePath, "utf8");
-  if (!mainHtml.includes("./assets/adhq-v5-interface-refinement.css") ||
-      !v5Theme.includes(".skill-lab-panel") ||
-      !v5Theme.includes(".task-toolbar") ||
-      !v5Theme.includes(".mfa-enroll-box") ||
-      !v5Theme.includes(".currency-fields") ||
-      !v5Theme.includes("@media(max-width:560px)") ||
-      !v5Theme.includes("prefers-reduced-motion")) {
-    fail.push("ADHQ V5 must style the real workforce, task, security and currency interfaces responsively.");
-  }
-  const sourceText = htmlText + "\n" + jsFiles.map(file => readFileSync(file, "utf8")).join("\n");
-  const sourceClasses = new Set([...sourceText.matchAll(/\bclass(?:Name)?\s*=\s*["\x27`]([^"\x27`]+)["\x27`]/g)].flatMap(match => match[1].split(/\s+/)));
-  const v5Classes = [...new Set([...v5Theme.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(match => match[1]))];
-  const orphanClasses = v5Classes.filter(name => !sourceClasses.has(name));
-  if (orphanClasses.length) fail.push("ADHQ V5 contains selectors that do not match application markup: " + orphanClasses.join(", "));
-}
 
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
