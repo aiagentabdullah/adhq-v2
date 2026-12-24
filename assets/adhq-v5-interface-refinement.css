@@ -140,7 +140,11 @@ button:disabled{cursor:not-allowed;opacity:.58}
  .voice-controls button{flex:1}
  .minutes-card{padding:18px}
 }
-@media(forced-colors:active){\n :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid Highlight;box-shadow:none}\n .agent-card,.panel,.dialog-card,.currency-picker-menu{border:1px solid CanvasText}\n}\n@media(prefers-reduced-motion:reduce){
+@media(forced-colors:active){
+ :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid Highlight;box-shadow:none}
+ .agent-card,.panel,.dialog-card,.currency-picker-menu{border:1px solid CanvasText}
+}
+@media(prefers-reduced-motion:reduce){
  .page{animation:none}
  .agent-card,.currency-swap{transition:none}
 }
