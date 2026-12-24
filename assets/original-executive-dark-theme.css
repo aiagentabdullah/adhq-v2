@@ -166,3 +166,34 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); opacity: 1; }
 @media (max-width: 350px) {
   .sidebar #nav { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Existing executive dashboard: section hierarchy and responsive details. */
+#ceoAnalytics { margin-block: clamp(24px, 3vw, 40px); }
+.ceo-analytics-head, .section-intro {
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--line);
+}
+#ceoAnalyticsTitle, .section-intro h2 { font-size: clamp(22px, 2.2vw, 28px); }
+.ceo-kpi { border-block-start: 2px solid #a58750; }
+.ceo-kpi-label { font-weight: 600; }
+.ceo-chart-title { margin-block-end: 14px; }
+.welcome > div, .panel-head > div { min-inline-size: 0; }
+.data-table tbody tr:nth-child(even):not(:hover):not(:focus-within) {
+  background: #17253a;
+}
+
+/* Keep the existing currency controls usable beside the desktop sidebar. */
+.currency-result > span { color: var(--text); font-size: 14px; }
+.currency-meta, .currency-message, .currency-footnote :is(p, div) { font-size: 14px; }
+.currency-picker-option { min-block-size: 44px; font-size: 14px; }
+.currency-picker-menu .currency-search:focus-visible {
+  outline: 2px solid #f2ce86;
+  outline-offset: 2px;
+}
+@media (581px <= width <= 1100px) {
+  .currency-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .currency-swap { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+}
+@media (max-width: 350px) {
+  .stats, .ceo-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+}
