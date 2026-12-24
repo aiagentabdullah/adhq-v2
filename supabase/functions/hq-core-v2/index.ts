@@ -207,7 +207,7 @@ Deno.serve(async (req: Request) => {
     const ceo = activeAgents.find((a: any) => /CEO/i.test(a.name + " " + a.agent_role));
     if (!ceo) return response({ error: "AUTHORIZED_CEO_AGENT_NOT_FOUND" }, 409, origin);
 
-    const sensitive = /\b(?:delete|send|publish|deploy|purchase|buy|pay|transfer|sign)\b|\bgrant\s+access\b|\bchange\s+permissions\b|(?:^|[\s،؛,.])(?:حذف|إرسال|ارسال|نشر|شراء|دفع|تحويل|توقيع|صلاحيات|إلغاء\s+حساب)(?=$|[\s،؛,.])/i.test(taskText);
+    const sensitive = /\b(?:delete|send|publish|deploy|purchase|buy|pay|sign)\b|\b(?:bank\s+transfer|transfer\s+(?:funds|money|payment|ownership|account))\b|\bgrant\s+access\b|\bchange\s+permissions\b|(?:^|[\s،؛,.])(?:حذف|إرسال|ارسال|نشر|شراء|دفع|توقيع|صلاحيات|إلغاء\s+حساب|تحويل\s+(?:مبلغ|أموال|اموال|بنكي|ملكية|رصيد))(?=$|[\s،؛,.])/i.test(taskText);
     const title = taskText.replace(/\s+/g, " ").slice(0, 110);
     const { data: taskRow, error: taskError } = await db
       .from("tasks")
