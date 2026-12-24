@@ -181,6 +181,45 @@ if (!mfaMigration.includes("as restrictive for all to authenticated") ||
 
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
 
+const visualSmokePath = path.join(root, "assets/visual-smoke-test.js");
+if (!existsSync(visualSmokePath)) {
+  fail.push("Authenticated visual smoke-test harness is missing.");
+} else {
+  const visualSmoke = readFileSync(visualSmokePath, "utf8");
+  for (const required of [
+    'params.get("adhq-visual-qa") !== "1"',
+    'waitForAuthenticatedApp',
+    'sign-in and MFA completion',
+    'Read-only section navigation',
+    'Arabic / English direction toggle',
+    'window.__ADHQ_VISUAL_QA__',
+    'No business data was created'
+  ]) if (!visualSmoke.includes(required)) fail.push("Authenticated visual QA coverage missing: " + required);
+  if (!mainHtml.includes("./assets/visual-smoke-test.js")) {
+    fail.push("Authenticated visual QA harness is not loaded by the main app.");
+  }
+}
+
+const liveThemePath = path.join(root, "assets/adhq-stitch-live-ui.css");
+if (!existsSync(liveThemePath)) {
+  fail.push("Live Stitch redesign stylesheet is missing.");
+} else {
+  const liveTheme = readFileSync(liveThemePath, "utf8");
+  for (const required of [
+    "--navy:#10213D", "--teal:#008B80", "--bg:#F7F6F1",
+    "#app .sidebar", "#app .welcome", "#app .stats", "#app .agent-grid",
+    "#app .table-panel", "#login .login-card", "@media(max-width:900px)",
+    "@media(max-width:620px)", "prefers-reduced-motion"
+  ]) if (!liveTheme.includes(required)) fail.push("Live Stitch redesign coverage missing: " + required);
+  let liveDepth = 0;
+  for (const char of liveTheme) { if (char === "{") liveDepth++; if (char === "}") liveDepth--; if (liveDepth < 0) break; }
+  if (liveDepth !== 0) fail.push("Live Stitch redesign stylesheet has unbalanced CSS braces.");
+  if (!mainHtml.includes("./assets/adhq-stitch-live-ui.css") ||
+      mainHtml.indexOf("./assets/adhq-stitch-live-ui.css") < mainHtml.indexOf("./assets/adhq-stitch-enterprise-identity.css")) {
+    fail.push("Live Stitch redesign must load after all existing visual theme layers.");
+  }
+}
+
 const stitchThemePath = path.join(root, "assets/adhq-stitch-enterprise-identity.css");
 if (!existsSync(stitchThemePath)) {
   fail.push("Stitch enterprise identity stylesheet is missing.");
