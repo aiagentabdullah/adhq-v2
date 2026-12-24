@@ -253,7 +253,7 @@ for (const key of [
     fail.push("Arabic and English translations are required for UI key: " + key);
   }
 }
-if (!hqApp.includes('data-i18n-placeholder="studyExample"') && !staticHtml.includes('data-i18n-placeholder="studyExample"')) {
+if (!staticHtml.includes('data-i18n-placeholder="studyExample"')) {
   fail.push("Project study example placeholders must be localized.");
 }
 
