@@ -1,0 +1,150 @@
+/* ADHQ V5 | Interface refinement
+   Targets the real workspace components, including the workforce, security and project tools.
+   CSS only: no application logic, data, authentication or permissions are changed. */
+:root{
+  --v5-ink:#1d2d3c;
+  --v5-muted:#71808c;
+  --v5-border:#e3e7e8;
+  --v5-surface:#fffefa;
+  --v5-soft:#f4f7f7;
+  --v5-accent:#426f91;
+  --v5-accent-soft:#eaf1f5;
+}
+body{letter-spacing:0}
+button,a,input,textarea,select{ -webkit-tap-highlight-color:transparent }
+button:disabled{cursor:not-allowed;opacity:.58}
+.page{animation:adhq-page-in .22s ease-out both}
+@keyframes adhq-page-in{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.section-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:4px 0 20px}
+.section-intro h2{margin:0 0 5px;font-size:clamp(20px,2vw,25px);font-weight:750;letter-spacing:-.035em}
+.section-intro p{margin:0;max-width:680px;color:var(--v5-muted);font-size:12px;line-height:1.8}
+.section-intro>div{min-width:0}
+.section-intro>.primary,.section-intro>.meeting-actions,.section-intro>.project-actions{flex:0 0 auto}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
+.panel-head h3{margin:0;font-weight:700}
+.text-btn{border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;text-decoration:none}
+.text-btn:hover{text-decoration:underline;text-underline-offset:4px}
+.list:empty,.empty-state{display:grid;place-items:center;min-height:90px;color:var(--v5-muted);font-size:12px}
+.agent-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.agent-card{padding:18px;border-radius:15px;min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.agent-card:hover{transform:translateY(-2px)}
+.agent-card h3{font-size:14px;line-height:1.45}
+.agent-card p,.agent-card small{color:var(--v5-muted);line-height:1.75}
+.agent-run-panel{margin-bottom:14px;background:linear-gradient(145deg,#fffefa 0%,#f7f9f8 100%)}
+.agent-run-panel>p{font-size:12px;line-height:1.8}
+.agent-run-panel textarea{min-height:112px;resize:vertical}
+.run-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.agent-run-result{margin:14px 0 0;padding:16px;border:1px solid var(--v5-border);border-radius:12px;background:#f7f9f8;color:var(--v5-ink);font:inherit;font-size:12px;line-height:1.9;white-space:pre-wrap}
+.task-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,220px) auto;align-items:center;gap:12px;margin-bottom:12px;padding:13px}
+.task-toolbar input,.task-toolbar select{min-width:0}
+.task-count{color:var(--v5-muted);font-size:11px;white-space:nowrap}
+.table-panel{overflow-x:auto;overscroll-behavior-inline:contain}
+.table-panel table{width:100%;border-collapse:separate;border-spacing:0}
+.table-panel th{font-size:10px;font-weight:750;letter-spacing:.025em}
+.table-panel td{font-size:12px;line-height:1.7;vertical-align:middle}
+.table-panel th,.table-panel td{padding:12px 13px}
+.table-panel tbody tr:last-child td{border-bottom:0}
+.table-panel button{white-space:nowrap}
+.skill-lab-panel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:18px;margin-bottom:16px;padding:22px;background:linear-gradient(120deg,#f4f7f7,#fffefa 70%);border-color:#dce6e8}
+.skill-lab-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#e4eef1;color:#426f91;font-size:24px}
+.skill-lab-copy{min-width:0}
+.skill-lab-copy h3{margin:4px 0 7px;font-size:16px}
+.skill-lab-copy p{max-width:850px;margin:0;color:var(--v5-muted);font-size:12px;line-height:1.9}
+.skill-lab-flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:15px}
+.skill-lab-flow span{padding:6px 10px;border:1px solid #dce5e7;border-radius:999px;background:#fff;color:#42596a;font-size:10px;font-weight:700}
+.skill-lab-flow i{color:#91a2ad;font-size:11px;font-style:normal}
+.workforce-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.workforce-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;margin:14px 0}
+.workforce-summary-panel,.study-records-panel{margin-top:14px}
+.workforce-summary{color:var(--v5-ink);font-size:12px;line-height:1.95;overflow-wrap:anywhere}
+.workforce-summary-panel .panel-head,.study-records-panel .panel-head{margin-bottom:14px}
+.workforce-reports,.study-records,.learning-list{display:grid;gap:10px}
+.workforce-footnote{margin:14px 2px;color:var(--v5-muted);font-size:11px;line-height:1.85}
+.security-panel{margin-bottom:14px}
+.security-panel>p{font-size:12px;line-height:1.9}
+.security-notes{display:grid;gap:8px;margin:14px 0 0;padding-inline-start:20px;color:var(--v5-muted);font-size:12px;line-height:1.8}
+.mfa-factors{display:grid;gap:8px;margin:14px 0}
+.mfa-enroll-box{margin-top:15px;padding:17px;border:1px solid var(--v5-border);border-radius:13px;background:#f7f9f8}
+.mfa-enroll-box p{font-size:12px;line-height:1.8}
+.mfa-qr{display:block;width:min(220px,100%);height:auto;margin:12px auto;padding:10px;border:1px solid var(--v5-border);border-radius:10px;background:white}
+.mfa-secret{display:block;max-width:100%;padding:11px;border:1px dashed #cbd7dd;border-radius:9px;background:#fff;color:#344d60;overflow-wrap:anywhere;user-select:all}
+.mfa-enroll-box form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:10px}
+.mfa-enroll-box form label{grid-column:1/-1;margin-bottom:-5px}
+.minutes-card{max-height:min(88vh,900px);overflow:auto}
+.minutes-section{min-width:0}
+.minutes-section h3{font-size:13px}
+.minutes-summary,.minutes-meta-text,.minutes-content{font-size:12px;line-height:1.9;overflow-wrap:anywhere}
+.minutes-content{white-space:pre-wrap}
+.minutes-meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.currency-shell{padding:clamp(17px,2.5vw,28px)}
+.currency-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.currency-topline h3{margin:3px 0 0}
+.currency-fields{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:14px}
+.currency-field{min-width:0}
+.currency-picker{position:relative;min-width:0}
+.currency-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--v5-border);border-radius:10px;background:#fff;color:var(--v5-ink);text-align:start}
+.currency-picker-menu{position:absolute;z-index:30;inset:calc(100% + 6px) 0 auto;max-height:300px;padding:8px;border:1px solid var(--v5-border);border-radius:12px;background:#fff;box-shadow:0 16px 38px rgba(24,42,55,.14)}
+.currency-picker-options{max-height:220px;overflow:auto}
+.currency-picker-options button{width:100%;padding:9px;border:0;border-radius:7px;background:transparent;color:var(--v5-ink);text-align:start}
+.currency-picker-options button:hover,.currency-picker-options button[aria-selected=true]{background:var(--v5-accent-soft)}
+.currency-swap{display:grid;place-items:center;width:43px;height:43px;margin-bottom:2px;border:1px solid var(--v5-border);border-radius:50%;background:#fff;color:var(--v5-accent);font-size:19px}
+.currency-swap:hover{background:var(--v5-accent-soft);transform:rotate(180deg)}
+.currency-result{margin-top:18px;padding:20px;border-radius:13px}
+.currency-result strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.currency-footnote{margin-top:14px;padding:14px;border:1px solid var(--v5-border);border-radius:12px;color:var(--v5-muted);font-size:11px;line-height:1.85}
+.project-actions,.meeting-actions{display:flex;gap:9px;flex-wrap:wrap}
+.study-records-panel{overflow:hidden}
+.study-privacy-note{padding:12px 14px;border:1px solid #e7dfce;border-radius:10px;background:#faf6ed;color:#775e39;font-size:11px;line-height:1.85}
+.dialog-card{position:relative;width:min(560px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:clamp(20px,4vw,30px)}
+.dialog-card>h2{margin:0 35px 16px 0;font-size:20px}
+.dialog-card .close{position:absolute;inset-block-start:13px;inset-inline-end:14px}
+.dialog-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:17px}
+.dialog-actions button{min-width:90px}
+.notice{padding:12px 15px;border-radius:11px;font-size:12px;line-height:1.8}
+.voice-room{padding:clamp(17px,2.5vw,26px);border-radius:17px}
+.voice-transcript{max-height:420px;overflow:auto;overscroll-behavior:contain}
+.voice-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.voice-note{display:block;margin-top:12px;line-height:1.8}
+:where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #527d9e;outline-offset:3px;box-shadow:0 0 0 3px rgba(82,125,158,.17)}
+@media(max-width:1100px){
+ .agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workforce-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ .section-intro{align-items:flex-start;flex-direction:column}
+ .section-intro>.primary,.section-intro>.meeting-actions,.section-intro>.project-actions{width:100%}
+ .section-intro>.primary{width:auto}
+ .meeting-actions button,.project-actions button{flex:1}
+ .task-toolbar{grid-template-columns:minmax(0,1fr) minmax(130px,.65fr)}
+ .task-count{grid-column:1/-1}
+ .workforce-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .minutes-meta-grid{grid-template-columns:minmax(0,1fr)}
+ .currency-fields{grid-template-columns:minmax(0,1fr)}
+ .currency-swap{justify-self:center;transform:rotate(90deg)}
+ .currency-swap:hover{transform:rotate(270deg)}
+ .mfa-enroll-box form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mfa-enroll-box form label{grid-column:1/-1}
+}
+@media(max-width:560px){
+ .agent-grid{grid-template-columns:minmax(0,1fr)}
+ .task-toolbar{grid-template-columns:minmax(0,1fr)}
+ .task-count{grid-column:auto}
+ .skill-lab-panel{grid-template-columns:minmax(0,1fr);gap:12px;padding:17px}
+ .skill-lab-flow{gap:6px}
+ .skill-lab-flow span{font-size:9px}
+ .workforce-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .currency-topline{align-items:flex-start;flex-direction:column}
+ .currency-topline button{width:100%}
+ .dialog-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dialog-actions button{width:100%}
+ .voice-controls button{flex:1}
+ .minutes-card{padding:18px}
+}
+@media(forced-colors:active){
+ :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid Highlight;box-shadow:none}
+ .agent-card,.panel,.dialog-card,.currency-picker-menu{border:1px solid CanvasText}
+}
+@media(prefers-reduced-motion:reduce){
+ .page{animation:none}
+ .agent-card,.currency-swap{transition:none}
+}

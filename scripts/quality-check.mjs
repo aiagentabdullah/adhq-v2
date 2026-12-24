@@ -180,6 +180,38 @@ if (!mfaMigration.includes("as restrictive for all to authenticated") ||
 }
 
 console.log("Checked " + jsFiles.length + " JavaScript files, " + inlineScriptCount + " inline scripts, and " + localReferenceCount + " local HTML references.");
+
+const stitchThemePath = path.join(root, "assets/adhq-stitch-enterprise-identity.css");
+if (!existsSync(stitchThemePath)) {
+  fail.push("Stitch enterprise identity stylesheet is missing.");
+} else {
+  const stitchTheme = readFileSync(stitchThemePath, "utf8");
+  const requiredTokens = [
+    "--brand-navy:#0F1E3A", "--brand-turquoise:#00867B", "--bg:#FAF9F5",
+    "--brand-graphite:#3A485B", "--brand-silver:#C5C6CE"
+  ];
+  for (const token of requiredTokens) if (!stitchTheme.includes(token)) fail.push("Stitch identity token missing: " + token);
+  for (const required of [
+    "Afacad+Flux", "Instrument+Sans", "Spline+Sans+Mono", "IBM+Plex+Sans+Arabic",
+    ".sidebar", ".welcome", ".stat", ".agent-card", ".data-table", ".dialog-card",
+    "html[dir=rtl]", "html[dir=ltr]", "@media(max-width:850px)",
+    "@media(max-width:580px)", "prefers-reduced-motion"
+  ]) if (!stitchTheme.includes(required)) fail.push("Stitch identity coverage missing: " + required);
+  if (!mainHtml.includes("./assets/adhq-stitch-enterprise-identity.css") ||
+      mainHtml.indexOf("./assets/adhq-stitch-enterprise-identity.css") < mainHtml.indexOf("./assets/adhq-v5-interface-refinement.css")) {
+    fail.push("Stitch identity must load after the existing V5 component refinement layer.");
+  }
+  let depth = 0;
+  for (const char of stitchTheme) { if (char === "{") depth++; if (char === "}") depth--; if (depth < 0) break; }
+  if (depth !== 0) fail.push("Stitch identity stylesheet has unbalanced CSS braces.");
+  if (/cdn\.tailwindcss\.com|@tailwind/i.test(stitchTheme + mainHtml)) {
+    fail.push("Standalone Stitch Tailwind prototype dependencies must not be introduced into the production app shell.");
+  }
+  if (/Aiden Vance|\$48\.6M|sample revenue|demo data/i.test(stitchTheme)) {
+    fail.push("Stitch prototype sample identities or metrics must not enter the live workspace.");
+  }
+}
+
 if (fail.length) {
   console.error(fail.map((item, index) => (index + 1) + ". " + item).join("\n"));
   process.exit(1);
@@ -303,6 +335,26 @@ if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a
 const v4Theme = readFileSync(path.join(root, "assets/adhq-v4-visual-system.css"), "utf8");
 if (!mainHtml.includes("./assets/adhq-v4-visual-system.css") || !v4Theme.includes("--bg:#f5f3ef") || !v4Theme.includes("@media(max-width:850px)") || !v4Theme.includes("prefers-reduced-motion")) {
   fail.push("ADHQ V4 visual system must be loaded with responsive and reduced-motion safeguards.");
+}
+const v5ThemePath = path.join(root, "assets/adhq-v5-interface-refinement.css");
+if (!existsSync(v5ThemePath)) {
+  fail.push("ADHQ V5 interface refinement stylesheet is missing.");
+} else {
+  const v5Theme = readFileSync(v5ThemePath, "utf8");
+  if (!mainHtml.includes("./assets/adhq-v5-interface-refinement.css") ||
+      !v5Theme.includes(".skill-lab-panel") ||
+      !v5Theme.includes(".task-toolbar") ||
+      !v5Theme.includes(".mfa-enroll-box") ||
+      !v5Theme.includes(".currency-fields") ||
+      !v5Theme.includes("@media(max-width:560px)") ||
+      !v5Theme.includes("prefers-reduced-motion")) {
+    fail.push("ADHQ V5 must style the real workforce, task, security and currency interfaces responsively.");
+  }
+  const sourceText = htmlText + "\n" + jsFiles.map(file => readFileSync(file, "utf8")).join("\n");
+  const sourceClasses = new Set([...sourceText.matchAll(/\bclass(?:Name)?\s*=\s*["\x27`]([^"\x27`]+)["\x27`]/g)].flatMap(match => match[1].split(/\s+/)));
+  const v5Classes = [...new Set([...v5Theme.matchAll(/\.([a-zA-Z_][\w-]*)/g)].map(match => match[1]))];
+  const orphanClasses = v5Classes.filter(name => !sourceClasses.has(name));
+  if (orphanClasses.length) fail.push("ADHQ V5 contains selectors that do not match application markup: " + orphanClasses.join(", "));
 }
 
 if (fail.length) {
