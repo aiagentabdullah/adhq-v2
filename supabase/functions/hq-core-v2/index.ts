@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 import { enforceMfaAal2IfEnrolled } from "../_shared/mfa.ts";
+import { requiresHumanApproval } from "../_shared/approval.ts";
 
 const SUPABASE_URL = "https://ujrfygzdgeavokyiruuy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = Deno.env.get("HQ_PUBLISHABLE_KEY") || Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -207,7 +208,7 @@ Deno.serve(async (req: Request) => {
     const ceo = activeAgents.find((a: any) => /CEO/i.test(a.name + " " + a.agent_role));
     if (!ceo) return response({ error: "AUTHORIZED_CEO_AGENT_NOT_FOUND" }, 409, origin);
 
-    const sensitive = /\b(?:delete|send|publish|deploy|purchase|buy|pay|sign)\b|\b(?:bank\s+transfer|transfer\s+(?:funds|money|payment|ownership|account))\b|\bgrant\s+access\b|\bchange\s+permissions\b|(?:^|[\s،؛,.])(?:حذف|إرسال|ارسال|نشر|شراء|دفع|توقيع|صلاحيات|إلغاء\s+حساب|تحويل\s+(?:مبلغ|أموال|اموال|بنكي|ملكية|رصيد))(?=$|[\s،؛,.])/i.test(taskText);
+    const sensitive = requiresHumanApproval(taskText);
     const title = taskText.replace(/\s+/g, " ").slice(0, 110);
     const { data: taskRow, error: taskError } = await db
       .from("tasks")
