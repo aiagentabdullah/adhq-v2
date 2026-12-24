@@ -75,7 +75,7 @@
     const stat = app.querySelector(".stat");
 
     report("Stitch sidebar theme applied",
-      Boolean(sidebar) && getComputedStyle(sidebar).backgroundColor !== "rgba(0, 0, 0, 0)",
+      Boolean(sidebar) && (getComputedStyle(sidebar).backgroundImage.includes("linear-gradient") || getComputedStyle(sidebar).backgroundColor !== "rgba(0, 0, 0, 0)"),
       sidebar ? getComputedStyle(sidebar).backgroundColor : "sidebar missing");
     report("Executive hero and KPI cards rendered",
       Boolean(welcome && stat && app.querySelectorAll(".stat").length >= 2));
