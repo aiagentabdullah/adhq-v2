@@ -397,7 +397,7 @@ img,svg,canvas,video{max-width:100%}
 button,input,select,textarea{font:inherit}
 button{touch-action:manipulation}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{
-  outline:2px solid #159b87;outline-offset:3px;box-shadow:var(--adhq-focus)
+  outline:2px solid #159b87;outline-offset:3px;box-shadow:var(--accent)
 }
 .panel,.stat,.agent-card,.ceo-kpi,.ceo-chart-card{
   transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease;
