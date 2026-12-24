@@ -270,7 +270,7 @@ for (const key of ["studyInProgress", "underReview", "studyPartial", "approvedFo
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   if (count < 2) fail.push("Project lifecycle label must be translated in Arabic and English: " + key);
 }
-if (!hqApp.includes('projectStatusOptions=[["active","activeStatus"]') || !hqApp.includes('projectStatusLabels[p.status]')) {
+if (!hqApp.includes("const PROJECT_STATUS_KEYS=Object.freeze") || !hqApp.includes("function projectStatusLabel(status)") || !hqApp.includes("projectStatusLabel(p.status)") || !hqApp.includes("projectStatusLabel(newStatus)")) {
   fail.push("Project lifecycle controls must render translated status labels.");
 }
 if (!hqApp.includes("tr(a.action_type)||a.action_type") || !hqApp.includes("tr(a.status)||a.status") || !hqApp.includes("voiceMeetingType")) {
