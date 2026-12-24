@@ -247,7 +247,7 @@ for (const key of [
   "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
   "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
   "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
-  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked", "noTaskDescription"
 ]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
@@ -264,6 +264,10 @@ if (!hqApp.includes("function renderTasksList()") || !hqApp.includes('$("taskSta
     !staticHtml.includes('id="taskSearch"') || !staticHtml.includes('id="taskStatusFilter"')) {
   fail.push("Task search and status filters must remain wired to the live task list.");
 }
+if (!hqApp.includes('class="task-details"><summary>') || !hqApp.includes('tr("noTaskDescription")')) {
+  fail.push("Task records must expose their saved descriptions in expandable details.");
+}
+
 for (const key of ["studyInProgress", "underReview", "studyPartial", "approvedForExecution", "projectInProgress", "projectExecuted", "projectColumn", "projectDetails", "currentStatus", "updateStatus", "viewDetails", "noProjectDescription", "projectNumber", "readOnly", "changeProjectStatus", "projectUnknownStatus",
   "confirmProjectCompleted", "confirmProjectApproved", "confirmProjectStatus", "projectUpdateError",
   "approveRequest", "rejectRequest", "approvalConfirm", "decisionNotesPrompt", "approvalSaveError", "approvalSaved",
