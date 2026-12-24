@@ -247,7 +247,7 @@ for (const key of [
   "ceoKpiBlockedLabel", "ceoKpiProjectsLabel", "ceoKpiMeetingsLabel",
   "quickActionsTitle", "homeVoiceTitle", "homeTaskTitle", "homeAgentsTitle",
   "createProject", "launchProjectStudy", "studyPrivacyNote", "startResearch",
-  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked", "noTaskDescription"
+  "taskSearchPlaceholder", "allStatuses", "in_progress", "blocked"
 ]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   const localizedElement = staticHtml.includes('data-i18n="' + key + '"') ||
@@ -271,7 +271,7 @@ if (!hqApp.includes('class="task-details"><summary>') || !hqApp.includes('tr("no
 for (const key of ["studyInProgress", "underReview", "studyPartial", "approvedForExecution", "projectInProgress", "projectExecuted", "projectColumn", "projectDetails", "currentStatus", "updateStatus", "viewDetails", "noProjectDescription", "projectNumber", "readOnly", "changeProjectStatus", "projectUnknownStatus",
   "confirmProjectCompleted", "confirmProjectApproved", "confirmProjectStatus", "projectUpdateError",
   "approveRequest", "rejectRequest", "approvalConfirm", "decisionNotesPrompt", "approvalSaveError", "approvalSaved",
-  "cancelled", "voiceMeetingType", "generalMeetingType", "sensitiveActionReview"]) {
+  "cancelled", "voiceMeetingType", "generalMeetingType", "sensitiveActionReview", "noTaskDescription"]) {
   const count = [...translationTable.matchAll(new RegExp("\\b" + key + ":", "g"))].length;
   if (count < 2) fail.push("Project lifecycle label must be translated in Arabic and English: " + key);
 }
