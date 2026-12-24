@@ -256,6 +256,11 @@ for (const key of [
 if (!staticHtml.includes('data-i18n-placeholder="studyExample"')) {
   fail.push("Project study example placeholders must be localized.");
 }
+if (!hqApp.includes("function renderTasksList()") || !hqApp.includes('$("taskStatusFilter").addEventListener') ||
+    !staticHtml.includes('id="taskSearch"') || !staticHtml.includes('id="taskStatusFilter"')) {
+  fail.push("Task search and status filters must remain wired to the live task list.");
+}
+
 
 
 
