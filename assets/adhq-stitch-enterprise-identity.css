@@ -43,15 +43,15 @@ nav{gap:4px}
 .eyebrow{font-family:"Spline Sans Mono","IBM Plex Sans Arabic",sans-serif;font-size:9px;letter-spacing:.08em;color:var(--brand-turquoise);font-weight:600}
 .live-dot{padding:6px 10px;border-radius:6px;background:var(--brand-turquoise-soft);border:1px solid #C7E8E3;color:#006A61}
 .live-dot:before{background:var(--brand-turquoise);box-shadow:none}
-.welcome{min-height:164px;padding:26px 29px;border:1px solid var(--brand-navy);border-radius:8px;background:var(--brand-navy);box-shadow:none}
+.welcome{position:relative;isolation:isolate;overflow:hidden;min-height:164px;padding:26px 29px;border:1px solid var(--brand-navy);border-radius:8px;background:var(--brand-navy);box-shadow:none}
 .welcome:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(90deg,transparent 10%,#000)}
-.welcome:after{color:rgba(255,255,255,.055);font-size:clamp(60px,7vw,94px)}
+.welcome:after{color:rgba(255,255,255,.055);font-size:clamp(60px,7vw,94px);pointer-events:none}.welcome>*{position:relative;z-index:1}
 .welcome .eyebrow{color:#83D7CE}.welcome h2{color:#fff}.welcome p{color:#D8E2FF}
 .date-pill{border:1px solid rgba(255,255,255,.2);border-radius:6px;background:rgba(255,255,255,.08);color:#fff}
 .stats{gap:12px}
 .stat,.panel,.agent-card,.ceo-kpi,.ceo-chart-card{background:#fff;border:1px solid #E1E1DC;border-radius:8px;box-shadow:none}
 .stat{padding:17px 18px;min-height:118px}
-.stat:before{inset:16px auto 16px 0;width:3px;background:var(--brand-turquoise)}
+.stat:before{inset-block:16px;inset-inline-start:0;width:3px;background:var(--brand-turquoise)}
 .stat:nth-child(n):before{background:var(--brand-turquoise)}
 .stat span{color:var(--muted);font-size:11px}
 .stat strong{font-family:"Spline Sans Mono","Instrument Sans",sans-serif;font-size:clamp(25px,2.3vw,32px);font-weight:600;color:var(--brand-navy);font-variant-numeric:tabular-nums}
@@ -110,4 +110,36 @@ html[dir=ltr] .nav-item.active{box-shadow:inset -3px 0 0 var(--brand-turquoise)}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Stitch finish pass: consistent surfaces across the existing live workspace. */
+.page{min-width:0}
+.page .panel,.page .stat,.page .agent-card,.page .ceo-kpi,.page .ceo-chart-card{border-radius:8px}
+.approval-record,.meeting-card,.project-card,.task-card{border:1px solid #E1E1DC;border-radius:8px;background:#fff;box-shadow:none}
+.approval-record:hover,.meeting-card:hover,.project-card:hover,.task-card:hover{border-color:#C5C6CE}
+.approval-actions button,.meeting-actions button,.project-actions button{border-radius:6px}
+.task-toolbar,.agent-run-panel,.security-panel,.currency-shell{border-radius:8px}
+.task-toolbar input,.task-toolbar select,.dialog-card input,.dialog-card select,.dialog-card textarea{border-radius:6px}
+.table-panel{border:1px solid #E1E1DC;background:#fff}
+.table-panel table{border-collapse:separate;border-spacing:0}
+.table-panel th:first-child{border-start-start-radius:6px}
+.table-panel th:last-child{border-start-end-radius:6px}
+.nav-submenu{border-inline-start-color:rgba(103,211,199,.32)}
+.nav-subitem{border-radius:6px}
+.voice-room{box-shadow:none}
+.voice-transcript{border-radius:6px}
+.notice{border:1px solid #D9E5E2;background:#F4FAF8;color:#315F59}
+.notice.error,.notice.danger{border-color:#F1D0CB;background:#FCEBE8;color:#9C2922}
+@media(max-width:850px){
+ .sidebar{z-index:2}
+ .nav-item{flex:0 0 auto}
+ .main{min-width:0}
+}
+@media(max-width:580px){
+ .section-intro{align-items:flex-start;flex-direction:column}
+ .section-intro>.primary,.section-intro>.meeting-actions,.section-intro>.project-actions{width:100%}
+ .section-intro>.primary{justify-content:center}
+ .task-toolbar{grid-template-columns:minmax(0,1fr)}
+ .mfa-enroll-box form{grid-template-columns:minmax(0,1fr)}
+ .dialog-actions>*{flex:1}
 }
