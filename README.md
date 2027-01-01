@@ -18,7 +18,7 @@ The full institutional workspace is maintained in this repository and deployed t
 4. Run the repository quality checks and verify the published project link before announcing it.
 
 ## Safety and preservation
-- Keep the production branch `main) as the approved release branch. Reorganization work is prepared on a separate branch and must pass checks before merging.
+- Keep the production branch `main` as the approved release branch. Reorganization work is prepared on a separate branch and must pass checks before merging.
 - Do not delete legacy pages, database records, migrations, or project folders during UI reorganization.
 - Never put service-role keys, Gemini secrets, or private API keys in browser files.
 - CEO approvals are human-controlled. The workspace does not execute payments, transfers, purchases, external messages, or deployments.
@@ -29,4 +29,5 @@ The full institutional workspace is maintained in this repository and deployed t
 Serve the repository over HTTP, then run:
 ```bash
 node scripts/quality-check.mjs
+node tests/archivision-smoke.mjs
 ```
