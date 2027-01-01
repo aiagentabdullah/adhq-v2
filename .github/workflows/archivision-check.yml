@@ -1,0 +1,25 @@
+name: ArchiVision quality checks
+on:
+  pull_request:
+    paths:
+      - "projects/archivision/**"
+      - "tests/archivision-smoke.mjs"
+      - ".github/workflows/archivision-check.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "projects/archivision/**"
+      - "tests/archivision-smoke.mjs"
+      - ".github/workflows/archivision-check.yml"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check projects/archivision/app.js
+      - name: Run UI smoke checks
+        run: node tests/archivision-smoke.mjs

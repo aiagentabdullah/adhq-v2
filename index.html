@@ -41,8 +41,7 @@
       <button class="nav-item" data-page="agents">◇ <span data-i18n="agents">القوى العاملة الذكية</span></button>
       <button class="nav-item" data-page="workforce" data-admin-only>✧ <span data-i18n="workforce">تطوير القوى العاملة</span></button>
       <button class="nav-item" data-page="departments">▦ <span>الإدارات والهيكل</span></button>
-      <button class="nav-item" data-page="projects">▣ <span data-i18n="projects">المشاريع</span></button>
-      <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام والتسليمات</span></button>
+            <button class="nav-item" data-page="tasks">▤ <span data-i18n="tasks">المهام والتسليمات</span></button>
       <button class="nav-item" data-page="approvals">✓ <span data-i18n="approvals">موافقات الرئيس</span></button>
       <button class="nav-item" data-page="finance">◉ <span>المالية والخزينة</span></button>
       <button class="nav-item" data-page="analytics">▥ <span>التحليلات والمؤشرات</span></button>
@@ -52,7 +51,10 @@
       <div class="nav-group" id="projectsNavGroup">
         <button class="nav-item" data-page="projects" data-projects-toggle aria-expanded="false">▣ <span data-i18n="projects">المشاريع</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
         <div class="nav-submenu hidden" id="projectsSubnav">
-          <button class="nav-subitem" data-page="currency" data-i18n="currencyNav">⇄ <span>تحويل العملات</span></button>
+          <button class="nav-subitem" data-page="currency" data-i18n="currencyNav">⇄ <span>محول العملات الداخلي</span></button>
+          <a class="nav-subitem" href="https://aiagentabdullah.github.io/ratelyn-fx/" target="_blank" rel="noopener noreferrer">↗ <span data-i18n="ratelynNav">Ratelyn FX</span></a>
+          <a class="nav-subitem" href="./projects/archivision/">⌂ <span data-i18n="archivisionNav">ArchiVision AI</span></a>
+          <button class="nav-subitem" type="button" data-page="projects" data-project-studies>▤ <span data-i18n="projectStudiesNav">دراسات الجدوى</span></button>
         </div>
       </div>
       <a class="nav-item world-nav" href="./world.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">✧ <span data-i18n="worldNav">عالم الشركة ثلاثي الأبعاد</span></a>
@@ -135,7 +137,7 @@
       </section>
       <div class="currency-footnote panel"><b data-i18n="currencyDisclaimerTitle">ملاحظة مهمة</b><p data-i18n="currencyDisclaimer">الأسعار مرجعية وليست أسعار شراء أو بيع ملزمة لدى البنوك أو شركات الصرافة. قد تختلف الأسعار الفعلية بسبب الهامش والرسوم، كما أن تحديث بعض العملات يعتمد على أيام عمل ومواعيد نشر مصادرها.</p><div><span data-i18n="currencySourceLabel">المصدر</span>: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter API</a> · <a href="https://www.ecb.europa.eu/" target="_blank" rel="noopener noreferrer">European Central Bank</a> ومصادر بنوك مركزية أخرى.</div></div>
     </section>
-    <section id="page-projects" class="page hidden"><div class="section-intro"><div><h2 data-i18n="projects">المشاريع</h2><p data-i18n="projectsDesc">المشاريع المسجلة في مساحة العمل.</p></div><div class="project-actions"><button id="newStudyBtn" data-admin-only class="primary">✦ دراسة جدوى جديدة</button><button id="newProjectBtn" data-admin-only class="ghost">+ مشروع جديد</button></div></div><div id="projectsList" class="panel table-panel"></div><article class="panel study-records-panel"><div class="panel-head"><div><span class="eyebrow">PROJECT INTELLIGENCE</span><h3>دراسات المشاريع المحفوظة</h3></div><span class="badge">RESEARCH ARCHIVE</span></div><div id="studyRecords" class="study-records"></div></article></section>
+    <section id="page-projects" class="page hidden"><div class="section-intro"><div><h2 data-i18n="projects">المشاريع</h2><p data-i18n="projectsDesc">المشاريع المسجلة في مساحة العمل.</p></div><div class="project-actions"><button id="newStudyBtn" data-admin-only class="primary">✦ دراسة جدوى جديدة</button><button id="newProjectBtn" data-admin-only class="ghost">+ مشروع جديد</button></div></div><section id="hqProjectPortfolio" class="hq-project-portfolio" aria-label="مشاريع المؤسسة"></section><div id="projectsList" class="panel table-panel"></div><article class="panel study-records-panel"><div class="panel-head"><div><span class="eyebrow">PROJECT INTELLIGENCE</span><h3>دراسات المشاريع المحفوظة</h3></div><span class="badge">RESEARCH ARCHIVE</span></div><div id="studyRecords" class="study-records"></div></article></section>
     <section id="page-departments" class="page hidden">
       <div class="section-intro"><div><h2>الإدارات والهيكل التنظيمي</h2><p>توزيع الوكلاء التنفيذيين حسب الاختصاص، من بيانات القوى العاملة الفعلية.</p></div></div>
       <div id="stitchDepartments" class="stitch-reference-grid"></div>

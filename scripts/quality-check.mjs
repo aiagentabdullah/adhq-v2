@@ -226,6 +226,34 @@ if (currencyApp.includes("openexchangerates.org/api") || currencyApp.includes("a
   fail.push("Currency converter must not depend on an API key or paid exchange-rate service.");
 }
 
+const projectRegistryPath = path.join(root, "projects/registry.json");
+const projectRegistry = JSON.parse(readFileSync(projectRegistryPath, "utf8"));
+const portfolioHtml = readFileSync(path.join(root, "index.html"), "utf8");
+const portfolioCss = readFileSync(path.join(root, "assets/stitch-reference-pages.css"), "utf8");
+const archiHtml = readFileSync(path.join(root, "projects/archivision/index.html"), "utf8");
+if (!Array.isArray(projectRegistry) || !projectRegistry.some(project => project.id === "ratelyn-fx" && project.url === "https://aiagentabdullah.github.io/ratelyn-fx/") ||
+    !projectRegistry.some(project => project.id === "archivision-ai" && project.url === "./projects/archivision/")) {
+  fail.push("The central project registry must retain Ratelyn FX and ArchiVision AI.");
+}
+if (!portfolioHtml.includes('id="hqProjectPortfolio"') || !portfolioHtml.includes('id="projectsSubnav"') ||
+    !portfolioHtml.includes('href="https://aiagentabdullah.github.io/ratelyn-fx/"') ||
+    !portfolioHtml.includes('href="./projects/archivision/"') ||
+    (portfolioHtml.match(/data-projects-toggle/g) || []).length !== 1) {
+  fail.push("The projects menu and portfolio must expose each registered project once.");
+}
+if (!appSource.includes("async function loadProjectPortfolio") || !appSource.includes("./projects/registry.json") ||
+    !appSource.includes('if(page==="projects")loadProjectPortfolio()')) {
+  fail.push("The portfolio must load its project cards from the central registry.");
+}
+if (!portfolioCss.includes("#app .hq-project-portfolio") || !portfolioCss.includes("overflow-wrap:anywhere") ||
+    !portfolioCss.includes("@media(max-width:760px)") || !portfolioCss.includes("position:static")) {
+  fail.push("The portfolio and responsive overflow safeguards are missing.");
+}
+if (!archiHtml.includes('class="validation-head"') || archiHtml.includes('class="validation-head><div>')) {
+  fail.push("ArchiVision AI must retain valid validation section markup.");
+}
+
+
 
 // Executive workflow regression guards: keep analysis-only work separate from task execution.
 const hqCore = readFileSync(path.join(root, "supabase/functions/hq-core-v2/index.ts"), "utf8");
