@@ -13,3 +13,6 @@ Prototype clothing-size assistant embedded in Abdullah HQ.
 - No paid APIs or subscriptions.
 
 Camera mode requires HTTPS or localhost. Test manual entry, save/clear, size guidance and store search links on desktop and mobile.
+
+- Personal color guide: user-selected skin depth and undertone, occasion-based palette, contrast tips, and local-only preference saving. Suggestions are exploratory styling guidance, not rules; all colors remain available to the user.
+- Skin tone and undertone are selected by the user; no face image is captured or analyzed for color matching.
