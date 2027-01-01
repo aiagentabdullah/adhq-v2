@@ -234,7 +234,7 @@ const archiHtml = readFileSync(path.join(root, "projects/archivision/index.html"
 if (!Array.isArray(projectRegistry) || !projectRegistry.some(project => project.id === "ratelyn-fx" && project.url === "https://aiagentabdullah.github.io/ratelyn-fx/") ||
     !projectRegistry.some(project => project.id === "archivision-ai" && project.url === "./projects/archivision/") ||
     !projectRegistry.some(project => project.id === "fitmatch-ai" && project.url === "./projects/fitmatch/")) {
-  fail.push("The central project registry must retain Ratelyn FX and ArchiVision AI.");
+  fail.push("The central project registry must retain Ratelyn FX, ArchiVision AI and FitMatch AI.");
 }
 if (!portfolioHtml.includes('id="hqProjectPortfolio"') || !portfolioHtml.includes('id="projectsSubnav"') ||
     !portfolioHtml.includes('href="https://aiagentabdullah.github.io/ratelyn-fx/"') ||
