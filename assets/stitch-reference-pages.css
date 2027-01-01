@@ -106,3 +106,10 @@ html[dir="ltr"] #app .main{direction:ltr!important;text-align:left!important}
  #app .project-actions{width:100%}
  #app .project-actions button{flex:1 1 150px}
 }
+
+@media(max-width:760px){
+ #app #nav .nav-group{display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto}
+ #app #nav .nav-group>[data-projects-toggle]{flex:0 0 auto}
+ #app #nav .nav-submenu{position:static;inset:auto;display:grid;width:max-content;min-width:210px;max-width:82vw;max-height:55vh;overflow-y:auto;margin:5px 0 0;padding:8px;border:1px solid rgba(255,255,255,.14);border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.24)}
+ #app #nav .nav-subitem{white-space:normal;min-height:36px}
+}
