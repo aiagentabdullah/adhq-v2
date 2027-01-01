@@ -246,7 +246,7 @@ if (!appSource.includes("async function loadProjectPortfolio") || !appSource.inc
   fail.push("The portfolio must load its project cards from the central registry.");
 }
 if (!portfolioCss.includes("#app .hq-project-portfolio") || !portfolioCss.includes("overflow-wrap:anywhere") ||
-    !portfolioCss.includes("@media(max-width:760px)")) {
+    !portfolioCss.includes("@media(max-width:760px)") || !portfolioCss.includes("position:static")) {
   fail.push("The portfolio and responsive overflow safeguards are missing.");
 }
 if (!archiHtml.includes('class="validation-head"') || archiHtml.includes('class="validation-head><div>')) {
