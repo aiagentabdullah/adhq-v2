@@ -1,0 +1,29 @@
+name: FitMatch AI quality checks
+on:
+  pull_request:
+    paths:
+      - "projects/fitmatch/**"
+      - "tests/fitmatch-smoke.mjs"
+      - "projects/registry.json"
+      - "scripts/quality-check.mjs"
+  push:
+    branches: ["**"]
+    paths:
+      - "projects/fitmatch/**"
+      - "tests/fitmatch-smoke.mjs"
+      - "projects/registry.json"
+      - "scripts/quality-check.mjs"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check projects/fitmatch/app.js
+      - name: Run FitMatch smoke checks
+        run: node tests/fitmatch-smoke.mjs
+      - name: Run portfolio quality checks
+        run: node scripts/quality-check.mjs

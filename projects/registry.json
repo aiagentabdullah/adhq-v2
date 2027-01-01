@@ -20,5 +20,16 @@
     "kind": "internal",
     "status": "active",
     "category": "Architecture"
+  },
+  {
+    "id": "fitmatch-ai",
+    "name": "FitMatch AI",
+    "name_ar": "مقاسي | FitMatch AI",
+    "description_ar": "مساعد ذكي لقياسات الجسم وتحويل مقاسات الملابس واكتشاف روابط التسوق المناسبة.",
+    "description_en": "Personal clothing measurement profile, international size guidance and retailer search discovery.",
+    "url": "./projects/fitmatch/",
+    "kind": "internal",
+    "status": "prototype",
+    "category": "Lifestyle"
   }
 ]
