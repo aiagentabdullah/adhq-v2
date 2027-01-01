@@ -1,0 +1,14 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const root=".";
+const html=fs.readFileSync(root+"/projects/fitmatch/index.html","utf8");
+const app=fs.readFileSync(root+"/projects/fitmatch/app.js","utf8");
+const css=fs.readFileSync(root+"/projects/fitmatch/style.css","utf8");
+const registry=JSON.parse(fs.readFileSync(root+"/projects/registry.json","utf8"));
+for(const id of ["audience","age","height","heightUnit","unit","chest","waist","hips","shoulder","inseam","neck","startCam","stopCam","video","estimate","save","clear","calc","garment","fit","result","conversion","query","shops","storeResults"]) assert.ok(html.includes('id="'+id+'"'),"Missing UI element "+id);
+for(const marker of ["function measurements()","function calculate()","function stores()","function start()","function estimate()","localStorage.setItem","getUserMedia","PoseLandmarker.createFromOptions"]) assert.ok(app.includes(marker),"Missing capability "+marker);
+for(const name of ["Noon","Centrepoint","Splash","American Eagle","Nike","Adidas"]) assert.ok(app.includes(name),"Missing retailer "+name);
+assert.ok(css.includes("@media(max-width:600px)")&&css.includes(".stage video"),"Responsive camera styling missing");
+assert.ok(registry.some(p=>p.id==="fitmatch-ai"&&p.url==="./projects/fitmatch/"),"FitMatch AI missing from portfolio registry");
+assert.ok(html.includes("camera=(self)")&&html.includes("MediaPipe")===false,"Camera permissions metadata missing or misleading");
+console.log("FitMatch AI smoke checks passed.");
