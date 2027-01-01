@@ -215,6 +215,29 @@ $("currencySwap").addEventListener("click",()=>{
  const from=$("currencyFrom").value;$("currencyFrom").value=$("currencyTo").value;$("currencyTo").value=from;updateCurrencyRate(false);
 });
 
+let portfolioEntries=null;
+async function loadProjectPortfolio(){
+ const root=$("hqProjectPortfolio");if(!root)return;
+ if(!portfolioEntries){
+  try{
+   const response=await fetch("./projects/registry.json",{headers:{Accept:"application/json"},cache:"no-store"});
+   if(!response.ok)throw new Error("Project registry request failed");
+   const entries=await response.json();
+   if(!Array.isArray(entries))throw new Error("Invalid project registry");
+   portfolioEntries=entries.filter(p=>p&&typeof p.name==="string"&&typeof p.url==="string"&&(p.url.startsWith("./")||/^https:\/\//i.test(p.url)));
+  }catch(error){
+   root.innerHTML='<div class="empty-state">تعذر تحميل سجل المشاريع. أعد تحديث الصفحة للمحاولة مرة أخرى.</div>';
+   return;
+  }
+ }
+ root.innerHTML=portfolioEntries.map(p=>{
+  const external=/^https:\/\//i.test(p.url);
+  const title=lang==="ar"?(p.name_ar||p.name):p.name;
+  const description=lang==="ar"?(p.description_ar||p.description_en||""):(p.description_en||p.description_ar||"");
+  const status=lang==="ar"?(p.status==="live"?"مباشر":p.status==="active"?"نشط":"قيد التطوير"):(p.status==="live"?"Live":p.status==="active"?"Active":"In development");
+  return '<article class="hq-project-card"><div class="hq-project-card-top"><span class="hq-project-kind">'+esc(p.category||"PROJECT")+'</span><span class="hq-project-status">'+esc(status)+'</span></div><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p><a href="'+esc(p.url)+'"'+(external?' target="_blank" rel="noopener noreferrer"':'')+'>'+ (lang==="ar"?"فتح المشروع":"Open project") +' ↗</a></article>';
+ }).join("")||'<div class="empty-state">لا توجد مشاريع في السجل حتى الآن.</div>';
+}
 function goto(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
  const target=$("page-"+page);if(!target)return;
@@ -225,6 +248,7 @@ function goto(page){
  $("projectsNavGroup")?.classList.toggle("is-expanded",projectsOpen);
  $("projectsNavGroup")?.querySelector("[data-projects-toggle]")?.setAttribute("aria-expanded",String(projectsOpen));
  $("pageTitle").textContent=tr(page==="currency"?"currencyTitle":page);
+ if(page==="projects")loadProjectPortfolio();
  if(page==="currency")loadCurrencyTools();if(page==="security")refreshMfaStatus();
 }
 async function enterApp(s, mfaVerified=false){
@@ -327,7 +351,17 @@ $("mfaEnrollForm").addEventListener("submit",async e=>{
 });
 
 $("signOut").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
-$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)goto(b.dataset.page)});
+$("nav").addEventListener("click",e=>{
+ const toggle=e.target.closest("[data-projects-toggle]");
+ if(toggle){
+  const submenu=$("projectsSubnav"),isProjectsPage=!$("page-projects").classList.contains("hidden");
+  if(isProjectsPage&&!submenu.classList.contains("hidden")){
+   submenu.classList.add("hidden");$("projectsNavGroup").classList.remove("is-expanded");toggle.setAttribute("aria-expanded","false");
+  }else goto("projects");
+  return;
+ }
+ const b=e.target.closest("[data-page]");if(b)goto(b.dataset.page);
+});
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>goto(b.dataset.goto)));
 $("refreshBtn").addEventListener("click",loadData);
 $("generateWorkforceBtn").addEventListener("click",async()=>{
