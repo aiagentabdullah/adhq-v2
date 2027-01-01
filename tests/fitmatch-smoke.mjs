@@ -11,7 +11,7 @@ for(const name of ["Noon","Centrepoint","Splash","American Eagle","Nike","Adidas
 assert.ok(css.includes("@media(max-width:600px)")&&css.includes(".stage video"),"Responsive camera styling missing");
 assert.ok(registry.some(p=>p.id==="fitmatch-ai"&&p.url==="./projects/fitmatch/"),"FitMatch AI missing from portfolio registry");
 assert.ok(html.includes("camera=(self)")&&html.includes("MediaPipe")===false,"Camera permissions metadata missing or misleading");
-assert.ok(html.includes("مستشارك اللوني")&&html.includes("ألوانك المقترحة"),"Color match section missing");
+assert.ok(html.includes("مستشارك اللوني")&&html.includes("paletteResult"),"Color match section missing");
 assert.ok(app.includes("fitmatch-color-profile")&&app.includes("function renderPalette()"),"Color palette persistence or rendering missing");
 assert.ok(["warm","cool","neutral","olive","unsure"].every(k=>app.includes(k)),"Undertone options missing");
 assert.ok(css.includes(".swatches")&&css.includes("@media(max-width:700px)"),"Responsive palette styling missing");
