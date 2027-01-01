@@ -1,0 +1,24 @@
+[
+  {
+    "id": "ratelyn-fx",
+    "name": "Ratelyn FX",
+    "name_ar": "Ratelyn FX",
+    "description_ar": "منصة مستقلة لتحويل العملات العالمية ومتابعة أسعار الصرف.",
+    "description_en": "Independent global currency converter and exchange-rate platform.",
+    "url": "https://aiagentabdullah.github.io/ratelyn-fx/",
+    "kind": "external",
+    "status": "live",
+    "category": "Finance"
+  },
+  {
+    "id": "archivision-ai",
+    "name": "ArchiVision AI",
+    "name_ar": "ArchiVision AI",
+    "description_ar": "استوديو معماري لإنشاء وتحرير المخططات ثنائية الأبعاد مع طبقات وأبعاد وأثاث.",
+    "description_en": "Architectural studio for editable 2D plans, layers, dimensions and furniture.",
+    "url": "./projects/archivision/",
+    "kind": "internal",
+    "status": "active",
+    "category": "Architecture"
+  }
+]
