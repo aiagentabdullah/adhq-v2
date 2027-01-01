@@ -242,7 +242,7 @@ if (!portfolioHtml.includes('id="hqProjectPortfolio"') || !portfolioHtml.include
   fail.push("The projects menu and portfolio must expose each registered project once.");
 }
 if (!appSource.includes("async function loadProjectPortfolio") || !appSource.includes("./projects/registry.json") ||
-    !appSource.includes("if(page===\\"projects\\")loadProjectPortfolio()")) {
+    !appSource.includes('if(page==="projects")loadProjectPortfolio()')) {
   fail.push("The portfolio must load its project cards from the central registry.");
 }
 if (!portfolioCss.includes("#app .hq-project-portfolio") || !portfolioCss.includes("overflow-wrap:anywhere") ||
